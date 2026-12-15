@@ -1,0 +1,6 @@
+{
+  "name": "Accrington Surgical",
+  "description": "International ecommerce and clinical procurement storefront for Accrington Surgical Instrument Suppliers Ltd, UK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
