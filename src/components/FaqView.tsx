@@ -11,8 +11,8 @@ export function FaqView({ onContact }: FaqViewProps) {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <p className="text-xs font-medium text-[#0E3B75]">Customer Information</p>
-      <h1 className="mt-1.5 font-display text-3xl font-bold text-[#0B2A52]">
+      <p className="text-xs font-medium text-[#0B4C8C]">Customer Information</p>
+      <h1 className="mt-1.5 font-display text-3xl font-bold text-[#0B4C8C]">
         Frequently Asked Questions
       </h1>
       <p className="mt-2.5 text-sm sm:text-base text-[#4A5B70] leading-relaxed">
@@ -20,7 +20,7 @@ export function FaqView({ onContact }: FaqViewProps) {
         imagery, and payment security.
       </p>
 
-      <div className="mt-8 divide-y divide-[#DCE4EF] border-y border-[#DCE4EF]">
+      <div className="mt-8 divide-y divide-[#D4DEEA] border-y border-[#D4DEEA]">
         {VERIFIED_FAQS.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
@@ -31,11 +31,11 @@ export function FaqView({ onContact }: FaqViewProps) {
                 aria-expanded={isOpen}
                 className="w-full flex items-center justify-between gap-4 text-left"
               >
-                <span className="font-display text-base font-semibold text-[#0B2A52]">
+                <span className="font-display text-base font-semibold text-[#0B4C8C]">
                   {item.question}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#0E3B75] shrink-0 transition-transform duration-150 ${
+                  className={`w-4 h-4 text-[#0B4C8C] shrink-0 transition-transform duration-150 ${
                     isOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -48,9 +48,9 @@ export function FaqView({ onContact }: FaqViewProps) {
         })}
       </div>
 
-      <div className="mt-10 bg-[#F6F8FB] border border-[#DCE4EF] rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="mt-10 bg-[#F6F8FB] border border-[#D4DEEA] rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-base font-semibold text-[#0B2A52]">
+          <h2 className="font-display text-base font-semibold text-[#0B4C8C]">
             Need specific instrument documentation or international export advice?
           </h2>
           <p className="mt-1 text-sm text-[#4A5B70]">
@@ -60,7 +60,7 @@ export function FaqView({ onContact }: FaqViewProps) {
         <button
           type="button"
           onClick={onContact}
-          className="px-4 py-2.5 rounded-md bg-[#0E3B75] text-white text-sm font-medium hover:bg-[#0B2A52] whitespace-nowrap shrink-0"
+          className="px-4 py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-medium hover:bg-[#0B4C8C] whitespace-nowrap shrink-0"
         >
           Contact us
         </button>

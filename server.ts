@@ -906,6 +906,49 @@ export async function createApp() {
   });
 
   // -------------------------------------------------------------------------
+  // SEO: robots.txt & dynamic sitemap.xml
+  // -------------------------------------------------------------------------
+  app.get('/robots.txt', (req, res) => {
+    const origin = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+    res.type('text/plain').send(
+      `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /checkout\n\nSitemap: ${origin}/sitemap.xml\n`
+    );
+  });
+
+  app.get('/sitemap.xml', async (req, res) => {
+    const origin = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+    const [categories, products, cmsPages] = await Promise.all([
+      storeService.getCategories(),
+      storeService.getProducts({}),
+      storeService.getCmsPages(),
+    ]);
+    const staticPaths = [
+      '/',
+      '/about',
+      '/services',
+      '/shop',
+      '/news',
+      '/quality',
+      '/faq',
+      '/contact',
+      '/payment-options',
+      '/credit-account',
+      '/track-order',
+    ];
+    const dynamicPaths = [
+      ...categories.map((c) => `/category/${encodeURIComponent(c.slug)}`),
+      ...products.map((p) => `/product/${encodeURIComponent(p.slug)}`),
+      ...cmsPages.map((p) => `/policy/${encodeURIComponent(p.slug)}`),
+    ];
+    const urls = [...staticPaths, ...dynamicPaths]
+      .map((p) => `  <url><loc>${origin}${p}</loc></url>`)
+      .join('\n');
+    res
+      .type('application/xml')
+      .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  });
+
+  // -------------------------------------------------------------------------
   // Vite Dev Middleware / Production Static Serving
   // -------------------------------------------------------------------------
   const isProd = process.env.NODE_ENV === 'production';
@@ -918,14 +961,110 @@ export async function createApp() {
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
-    app.get('*', (req, res, next) => {
+    app.get('*', async (req, res, next) => {
       if (req.path.startsWith('/api/')) return next();
       const indexFile = path.join(distDir, 'index.html');
-      if (fs.existsSync(indexFile)) {
-        res.sendFile(indexFile);
-      } else {
+      if (!fs.existsSync(indexFile)) {
         res.status(404).send('Build output not found.');
+        return;
       }
+      const esc = (s: string) =>
+        s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const origin = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+      const canonical = `${origin}${req.path === '/' ? '/' : req.path.replace(/\/+$/, '')}`;
+
+      const routeMeta: Record<string, { title: string; desc: string }> = {
+        '/about': {
+          title: 'About Us — Accrington Surgical',
+          desc: 'Learn about Accrington Surgical Instrument Suppliers Ltd in Lancashire, UK.',
+        },
+        '/services': {
+          title: 'Services — Accrington Surgical',
+          desc: 'Surgical instrument supply, cleanroom packing, and dedicated ETO sterilisation.',
+        },
+        '/shop': {
+          title: 'Online Shop — Accrington Surgical',
+          desc: 'Buy reusable stainless steel, tungsten carbide, and sterile surgical instruments online.',
+        },
+        '/quality': {
+          title: 'Quality & Sterilisation — Accrington Surgical',
+          desc: 'Inspection, cleanroom assembly, batch traceability, and sterilisation quality standards.',
+        },
+        '/news': {
+          title: 'News & Updates — Accrington Surgical',
+          desc: 'Latest store updates, bulk discounts, and payment options from Accrington Surgical.',
+        },
+        '/faq': {
+          title: "FAQ's — Accrington Surgical",
+          desc: 'Answers on online ordering, delivery, bulk discounts, returns, and sterilisation.',
+        },
+        '/contact': {
+          title: 'Contact Us — Accrington Surgical',
+          desc: 'Request formal quotations, part code matching, or export shipping details.',
+        },
+        '/payment-options': {
+          title: 'Payment Options — Accrington Surgical',
+          desc: 'Pay with debit card, credit card, PayPal, Klarna, Clearpay, or trade transfer.',
+        },
+        '/credit-account': {
+          title: 'Credit Account — Accrington Surgical',
+          desc: 'Apply for trade credit terms for clinics, practices, hospitals, and distributors.',
+        },
+      };
+
+      let title = 'Accrington Surgical — UK Surgical Instruments & Procedure Packs';
+      let desc =
+        'Buy reusable stainless steel, tungsten carbide, and sterile single-use surgical instruments direct from Accrington Surgical Instrument Suppliers Ltd, Lancashire, UK.';
+
+      const normalizedPath = req.path.replace(/\/+$/, '') || '/';
+      if (routeMeta[normalizedPath]) {
+        title = routeMeta[normalizedPath].title;
+        desc = routeMeta[normalizedPath].desc;
+      } else if (normalizedPath.startsWith('/category/')) {
+        const slug = decodeURIComponent(normalizedPath.slice('/category/'.length));
+        const cats = await storeService.getCategories();
+        const cat = cats.find((c) => c.slug === slug);
+        if (cat) {
+          title = `${cat.name} — Accrington Surgical`;
+          desc = cat.description;
+        }
+      } else if (normalizedPath.startsWith('/product/')) {
+        const slug = decodeURIComponent(normalizedPath.slice('/product/'.length));
+        const prod = await storeService.getProductBySlug(slug);
+        if (prod) {
+          title = `${prod.name} (${prod.sku}) — Accrington Surgical`;
+          desc = prod.shortDescription;
+        }
+      }
+
+      let html = fs.readFileSync(indexFile, 'utf8');
+      html = html
+        .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
+        .replace(
+          /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+          `<meta name="description" content="${esc(desc)}" />`
+        )
+        .replace(
+          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
+          `<meta property="og:title" content="${esc(title)}" />`
+        )
+        .replace(
+          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
+          `<meta property="og:description" content="${esc(desc)}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
+          `<meta name="twitter:title" content="${esc(title)}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/,
+          `<meta name="twitter:description" content="${esc(desc)}" />`
+        )
+        .replace(
+          '</head>',
+          `  <link rel="canonical" href="${esc(canonical)}" />\n    <meta property="og:url" content="${esc(canonical)}" />\n  </head>`
+        );
+      res.status(200).type('html').send(html);
     });
   }
 

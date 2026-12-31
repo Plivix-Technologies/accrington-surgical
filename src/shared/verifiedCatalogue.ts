@@ -41,14 +41,14 @@ export const VERIFIED_COMPANY_INFO = {
     {
       title: 'Theatre-Quality Reusable & Single-Use Instruments',
       summary:
-        'Comprehensive UK-stocked range of precision stainless steel and tungsten-carbide instruments across major surgical specialties.',
+        'UK-stocked range of reusable stainless steel and tungsten-carbide instruments across core surgical specialties.',
       imageUrl: ACCRINGTON_BRAND_ASSETS.tcSetShowcaseUrl,
       imageAlt: 'Accrington Surgical gold-handled tungsten carbide scissors and needle holder set',
     },
     {
       title: 'Cleanroom Packing & Custom Procedure Packs',
       summary:
-        'On-site controlled cleanroom packing and heat-sealing for bespoke sterile single-use packs tailored to clinic and theatre protocols.',
+        'On-site controlled cleanroom packing and heat-sealing for custom sterile single-use packs made to your clinic or theatre list.',
       imageUrl: ACCRINGTON_BRAND_ASSETS.cleanroomPackingUrl,
       imageAlt: 'Accrington Surgical cleanroom team inspecting and packing surgical instruments',
     },
@@ -329,7 +329,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Theatre-grade perforated stainless steel instrument basket with woven wire mesh base and folding carry handles for autoclave sterilisation.',
     fullDescription:
-      'Heavy-duty perforated wall and woven wire-mesh base sterilisation basket engineered for full steam penetration, ultrasonic washing, and secure theatre set organisation. Available in verified Accrington Surgical tray dimensions including 250 × 150 × 51 mm and 270 × 150 × 30 mm.',
+      'Heavy-duty perforated wall and woven wire-mesh base sterilisation basket built for steam penetration, ultrasonic washing, and theatre set organisation. Available in verified Accrington Surgical tray dimensions including 250 × 150 × 51 mm and 270 × 150 × 30 mm.',
     instrumentUsageType: 'equipment',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -434,7 +434,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Reusable satin-finish stainless steel box-joint podiatry nail nipper with double leaf spring and grooved non-slip grip handles.',
     fullDescription:
-      'Precision-forged Accrington Surgical PCT- series podiatry nail nipper engineered for clinical chiropody and NHS podiatry departments. Features a smooth double-leaf return spring, box-joint stability, and razor-honed concave cutting jaws.',
+      'Accrington Surgical PCT- series podiatry nail nipper for clinic chiropody and podiatry work, with a smooth double-leaf return spring, box joint, and concave cutting jaws.',
     instrumentUsageType: 'reusable',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,

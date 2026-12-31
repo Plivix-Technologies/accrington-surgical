@@ -69,25 +69,25 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
       <div className="space-y-3">
-        <p className="font-mono text-xs uppercase tracking-wider text-[#0E3B75]">
+        <p className="font-mono text-xs uppercase tracking-wider text-[#0B4C8C]">
           Order Status &amp; Dispatch
         </p>
-        <h1 className="font-display text-3xl font-bold text-[#0B2A52]">
+        <h1 className="font-display text-3xl font-bold text-[#0B4C8C]">
           Track an Accrington Surgical Order
         </h1>
         <p className="text-sm text-[#4A5B70] max-w-[62ch] leading-relaxed">
           Enter both your Accrington Surgical order reference (for example,{' '}
-          <span className="font-mono text-[#0B2A52]">AS-2026-1001</span>) and the email address used
+          <span className="font-mono text-[#0B4C8C]">AS-2026-1001</span>) and the email address used
           at checkout to inspect fulfilment progress.
         </p>
       </div>
 
       <form
         onSubmit={handleLookup}
-        className="bg-[#F8FAFD] border border-[#DCE4EF] rounded-xl p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-4 items-end"
+        className="bg-[#F8FAFD] border border-[#D4DEEA] rounded-xl p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-4 items-end"
       >
         <div className="sm:col-span-5">
-          <label htmlFor="track-order-number" className="block text-xs font-semibold text-[#0B2A52] mb-1.5">
+          <label htmlFor="track-order-number" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
             Order Reference Number
           </label>
           <input
@@ -97,12 +97,12 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value)}
             placeholder="AS-2026-1001"
-            className="w-full h-10 px-3.5 rounded-md border border-[#C6D3E3] bg-white font-mono text-sm text-[#0B2A52]"
+            className="w-full h-10 px-3.5 rounded-md border border-[#C6D3E3] bg-white font-mono text-sm text-[#0B4C8C]"
           />
         </div>
 
         <div className="sm:col-span-5">
-          <label htmlFor="track-order-email" className="block text-xs font-semibold text-[#0B2A52] mb-1.5">
+          <label htmlFor="track-order-email" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
             Checkout Email Address
           </label>
           <input
@@ -112,7 +112,7 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
             value={customerEmail}
             onChange={(e) => setCustomerEmail(e.target.value)}
             placeholder="procurement@hospital.nhs.uk"
-            className="w-full h-10 px-3.5 rounded-md border border-[#C6D3E3] bg-white text-sm text-[#0B2A52]"
+            className="w-full h-10 px-3.5 rounded-md border border-[#C6D3E3] bg-white text-sm text-[#0B4C8C]"
           />
         </div>
 
@@ -120,7 +120,7 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-10 px-4 rounded-md bg-[#0E3B75] text-white text-sm font-semibold hover:bg-[#0B2A52] transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+            className="w-full h-10 px-4 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold hover:bg-[#0B4C8C] transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
           >
             <Search className="w-4 h-4" />
             {loading ? 'Checking...' : 'Track'}
@@ -135,8 +135,8 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
       </form>
 
       {tracking && (
-        <div className="bg-white border border-[#DCE4EF] rounded-xl overflow-hidden shadow-xs">
-          <div className="px-6 py-5 bg-[#0B2A52] text-white flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-white border border-[#D4DEEA] rounded-xl overflow-hidden shadow-xs">
+          <div className="px-6 py-5 bg-[#0B4C8C] text-white flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="font-mono text-xs text-[#9BC0EE]">Verified Order Reference</p>
               <h2 className="font-display text-xl font-bold mt-0.5">{tracking.orderNumber}</h2>
@@ -177,7 +177,7 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
                       key={step.key}
                       className={`p-3.5 rounded-lg border ${
                         isCurrent
-                          ? 'border-[#0E3B75] bg-[#F2F6FC]'
+                          ? 'border-[#0B4C8C] bg-[#F2F6FC]'
                           : completed
                             ? 'border-[#C8D8EC] bg-white'
                             : 'border-[#E6ECF4] bg-[#FAFBFD] opacity-70'
@@ -185,15 +185,15 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
                     >
                       <div className="flex items-center gap-2">
                         {idx === 3 ? (
-                          <Truck className={`w-4 h-4 ${completed ? 'text-[#0E3B75]' : 'text-[#8B9BB0]'}`} />
+                          <Truck className={`w-4 h-4 ${completed ? 'text-[#0B4C8C]' : 'text-[#8B9BB0]'}`} />
                         ) : idx === 2 ? (
-                          <Package className={`w-4 h-4 ${completed ? 'text-[#0E3B75]' : 'text-[#8B9BB0]'}`} />
+                          <Package className={`w-4 h-4 ${completed ? 'text-[#0B4C8C]' : 'text-[#8B9BB0]'}`} />
                         ) : idx === 1 ? (
-                          <ClipboardCheck className={`w-4 h-4 ${completed ? 'text-[#0E3B75]' : 'text-[#8B9BB0]'}`} />
+                          <ClipboardCheck className={`w-4 h-4 ${completed ? 'text-[#0B4C8C]' : 'text-[#8B9BB0]'}`} />
                         ) : (
-                          <CheckCircle2 className={`w-4 h-4 ${completed ? 'text-[#0E3B75]' : 'text-[#8B9BB0]'}`} />
+                          <CheckCircle2 className={`w-4 h-4 ${completed ? 'text-[#0B4C8C]' : 'text-[#8B9BB0]'}`} />
                         )}
-                        <span className="font-display text-xs font-semibold text-[#0B2A52]">
+                        <span className="font-display text-xs font-semibold text-[#0B4C8C]">
                           {step.label}
                         </span>
                       </div>
@@ -209,19 +209,19 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
 
           {/* Itemized Summary */}
           <div className="p-6 sm:p-8 space-y-4">
-            <h3 className="font-display text-sm font-semibold text-[#0B2A52]">
+            <h3 className="font-display text-sm font-semibold text-[#0B4C8C]">
               Order Line Items ({tracking.items.length})
             </h3>
             <ul className="divide-y divide-[#EDF1F7] text-sm">
               {tracking.items.map((item) => (
                 <li key={item.skuSnapshot} className="py-3 flex items-center justify-between gap-4">
                   <div>
-                    <p className="font-medium text-[#0B2A52]">{item.productNameSnapshot}</p>
+                    <p className="font-medium text-[#0B4C8C]">{item.productNameSnapshot}</p>
                     <p className="text-xs text-[#556478]">
                       <span className="font-mono">{item.skuSnapshot}</span> · {item.variantLabelSnapshot} × {item.quantity}
                     </p>
                   </div>
-                  <p className="font-mono text-sm font-medium text-[#0B2A52] tabular-nums">
+                  <p className="font-mono text-sm font-medium text-[#0B4C8C] tabular-nums">
                     {formatMinorMoney(item.lineTotalMinor, tracking.currencyCode)}
                   </p>
                 </li>
@@ -247,7 +247,7 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
                   {formatMinorMoney(tracking.taxMinor, tracking.currencyCode)}
                 </span>
               </div>
-              <div className="flex justify-between w-full max-w-xs pt-2 border-t border-[#E6ECF4] font-semibold text-[#0B2A52]">
+              <div className="flex justify-between w-full max-w-xs pt-2 border-t border-[#E6ECF4] font-semibold text-[#0B4C8C]">
                 <span>Total</span>
                 <span className="font-mono tabular-nums">
                   {formatMinorMoney(tracking.totalMinor, tracking.currencyCode)}
@@ -265,7 +265,7 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
         <button
           type="button"
           onClick={onContactSupport}
-          className="font-medium text-[#0E3B75] hover:underline"
+          className="font-medium text-[#0B4C8C] hover:underline"
         >
           Contact Accrington Dispatch Desk
         </button>

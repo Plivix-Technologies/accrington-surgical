@@ -105,12 +105,12 @@ export function AdminView({
   if (!authUser || !isStaff || !authToken) {
     return (
       <div className="max-w-lg mx-auto px-4 sm:px-6 py-14">
-        <div className="bg-white border border-[#DCE4EF] rounded-lg p-7 sm:p-8 space-y-5">
+        <div className="bg-white border border-[#D4DEEA] rounded-lg p-7 sm:p-8 space-y-5">
           <div className="flex items-start gap-3">
-            <Lock className="w-5 h-5 text-[#0E3B75] shrink-0 mt-1" />
+            <Lock className="w-5 h-5 text-[#0B4C8C] shrink-0 mt-1" />
             <div>
-              <p className="text-xs font-medium text-[#0E3B75]">Restricted Operations Area</p>
-              <h1 className="mt-1 font-display text-2xl font-bold text-[#0B2A52]">
+              <p className="text-xs font-medium text-[#0B4C8C]">Restricted Operations Area</p>
+              <h1 className="mt-1 font-display text-2xl font-bold text-[#0B4C8C]">
                 {runtimeConfig?.adminSetupRequired
                   ? 'First-Run Admin Setup'
                   : 'Staff & Administrator Sign In'}
@@ -129,7 +129,7 @@ export function AdminView({
             <form onSubmit={handleAdminAuth} className="space-y-4">
               {runtimeConfig?.adminSetupRequired && (
                 <div>
-                  <label htmlFor="adm-email" className="block text-xs font-semibold text-[#0B2A52] mb-1.5">
+                  <label htmlFor="adm-email" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
                     Administrator Email
                   </label>
                   <input
@@ -144,7 +144,7 @@ export function AdminView({
               )}
 
               <div>
-                <label htmlFor="adm-pass" className="block text-xs font-semibold text-[#0B2A52] mb-1.5">
+                <label htmlFor="adm-pass" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
                   {runtimeConfig?.adminSetupRequired
                     ? 'Create Administrator Password (min. 10 chars)'
                     : 'Administrator Password'}
@@ -169,7 +169,7 @@ export function AdminView({
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full py-2.5 rounded-md bg-[#0E3B75] text-white text-sm font-medium hover:bg-[#0B2A52] disabled:opacity-60"
+                className="w-full py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-medium hover:bg-[#0B4C8C] disabled:opacity-60"
               >
                 {authLoading
                   ? 'Verifying...'
@@ -299,13 +299,13 @@ export function AdminView({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DCE4EF] pb-5">
+    <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-10 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D4DEEA] pb-5">
         <div>
-          <p className="text-xs font-medium text-[#0E3B75]">
+          <p className="text-xs font-medium text-[#0B4C8C]">
             Authenticated Operations &middot; {authUser.email} ({authUser.role})
           </p>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#0B2A52]">
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#0B4C8C]">
             Accrington Surgical Administration
           </h1>
         </div>
@@ -313,7 +313,7 @@ export function AdminView({
           type="button"
           onClick={loadOverview}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-[#C6D3E3] text-xs font-medium text-[#0B2A52] hover:bg-[#F5F7FA] self-start"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-[#C6D3E3] text-xs font-medium text-[#0B4C8C] hover:bg-[#F5F7FA] self-start"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh data</span>
@@ -339,7 +339,7 @@ export function AdminView({
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-2 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
               tab === t.id
-                ? 'bg-[#0E3B75] text-white'
+                ? 'bg-[#0B4C8C] text-white'
                 : 'bg-[#F3F6FA] text-[#33455C] hover:bg-[#E7EEF7]'
             }`}
           >
@@ -356,9 +356,9 @@ export function AdminView({
           {tab === 'overview' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div className="bg-white border border-[#DCE4EF] rounded-lg p-5">
+                <div className="bg-white border border-[#D4DEEA] rounded-lg p-5">
                   <p className="text-xs text-[#556478]">Backend Persistence</p>
-                  <p className="mt-1 font-display text-lg font-semibold text-[#0B2A52]">
+                  <p className="mt-1 font-display text-lg font-semibold text-[#0B4C8C]">
                     {overview.persistenceMode === 'supabase_configured'
                       ? 'Supabase PostgreSQL Connected'
                       : 'Local Preview Memory'}
@@ -370,9 +370,9 @@ export function AdminView({
                   </p>
                 </div>
 
-                <div className="bg-white border border-[#DCE4EF] rounded-lg p-5">
+                <div className="bg-white border border-[#D4DEEA] rounded-lg p-5">
                   <p className="text-xs text-[#556478]">Product Photography Readiness</p>
-                  <p className="mt-1 font-mono text-lg font-semibold text-[#0B2A52] tabular-nums">
+                  <p className="mt-1 font-mono text-lg font-semibold text-[#0B4C8C] tabular-nums">
                     {overview.imageInventory.filter((i) => i.approvalStatus === 'approved').length} /{' '}
                     {overview.imageInventory.length} approved
                   </p>
@@ -381,9 +381,9 @@ export function AdminView({
                   </p>
                 </div>
 
-                <div className="bg-white border border-[#DCE4EF] rounded-lg p-5">
+                <div className="bg-white border border-[#D4DEEA] rounded-lg p-5">
                   <p className="text-xs text-[#556478]">Orders &amp; Enquiries</p>
-                  <p className="mt-1 font-mono text-lg font-semibold text-[#0B2A52] tabular-nums">
+                  <p className="mt-1 font-mono text-lg font-semibold text-[#0B4C8C] tabular-nums">
                     {overview.orders.length} orders &middot; {overview.enquiries.length} enquiries
                   </p>
                   <p className="mt-1 text-xs text-[#4A5B70]">
@@ -395,7 +395,7 @@ export function AdminView({
               {/* Sandbox Checkout Verification Helper */}
               <div className="bg-[#F6F8FB] border border-[#CFD9E7] rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-base font-semibold text-[#0B2A52]">
+                  <h2 className="font-display text-base font-semibold text-[#0B4C8C]">
                     End-to-End Checkout Verification Helper (Sandbox Only)
                   </h2>
                   <p className="mt-1 text-xs text-[#4A5B70] max-w-2xl leading-relaxed">
@@ -409,7 +409,7 @@ export function AdminView({
                 <button
                   type="button"
                   onClick={handleEnableSandbox}
-                  className="px-4 py-2.5 rounded-md bg-[#0E3B75] text-white text-xs font-medium hover:bg-[#0B2A52] whitespace-nowrap shrink-0"
+                  className="px-4 py-2.5 rounded-md bg-[#0B4C8C] text-white text-xs font-medium hover:bg-[#0B4C8C] whitespace-nowrap shrink-0"
                 >
                   {overview.sandboxPricingActive
                     ? 'Re-apply Sandbox Test Pricing'
@@ -418,9 +418,9 @@ export function AdminView({
               </div>
 
               {/* Required Environment Variables Table (Names Only — NEVER Values) */}
-              <div className="bg-white border border-[#DCE4EF] rounded-lg overflow-hidden">
+              <div className="bg-white border border-[#D4DEEA] rounded-lg overflow-hidden">
                 <div className="px-5 py-4 border-b border-[#E2E9F2]">
-                  <h2 className="font-display text-base font-semibold text-[#0B2A52]">
+                  <h2 className="font-display text-base font-semibold text-[#0B4C8C]">
                     Required Environment Variables
                   </h2>
                   <p className="text-xs text-[#556478] mt-0.5">
@@ -440,7 +440,7 @@ export function AdminView({
                     <tbody className="divide-y divide-[#EDF1F7]">
                       {overview.envDiagnostics.map((env) => (
                         <tr key={env.name}>
-                          <td className="py-3 px-4 font-mono text-[#0B2A52]">{env.name}</td>
+                          <td className="py-3 px-4 font-mono text-[#0B4C8C]">{env.name}</td>
                           <td className="py-3 px-4 capitalize text-[#4A5B70]">
                             {env.scope.replace(/_/g, ' ')}
                           </td>
@@ -507,9 +507,9 @@ export function AdminView({
 
           {/* 4. Shipping Destinations */}
           {tab === 'shipping' && (
-            <div className="overflow-x-auto bg-white border border-[#DCE4EF] rounded-lg">
+            <div className="overflow-x-auto bg-white border border-[#D4DEEA] rounded-lg">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F6F8FB] border-b border-[#DCE4EF] text-[#3B4C62]">
+                <thead className="bg-[#F6F8FB] border-b border-[#D4DEEA] text-[#3B4C62]">
                   <tr>
                     <th className="py-3 px-4 font-semibold">Destination</th>
                     <th className="py-3 px-4 font-semibold">Currency</th>
@@ -522,7 +522,7 @@ export function AdminView({
                 <tbody className="divide-y divide-[#EDF1F7]">
                   {overview.shippingZones.map((zone) => (
                     <tr key={zone.countryCode}>
-                      <td className="py-3.5 px-4 font-medium text-[#0B2A52]">
+                      <td className="py-3.5 px-4 font-medium text-[#0B4C8C]">
                         {zone.countryName} ({zone.countryCode})
                       </td>
                       <td className="py-3.5 px-4 font-mono">{zone.currencyCode}</td>
@@ -543,7 +543,7 @@ export function AdminView({
                         <button
                           type="button"
                           onClick={() => handleToggleShippingZone(zone)}
-                          className="px-3 py-1.5 rounded border border-[#C6D3E3] text-[#0B2A52] hover:bg-[#F3F6FA]"
+                          className="px-3 py-1.5 rounded border border-[#C6D3E3] text-[#0B4C8C] hover:bg-[#F3F6FA]"
                         >
                           {zone.onlineCheckoutEnabled ? 'Disable Checkout' : 'Enable Checkout'}
                         </button>
@@ -559,17 +559,17 @@ export function AdminView({
           {tab === 'orders' && (
             <div className="space-y-4">
               {overview.orders.length === 0 ? (
-                <p className="text-sm text-[#556478] bg-white border border-[#DCE4EF] rounded-lg p-8 text-center">
+                <p className="text-sm text-[#556478] bg-white border border-[#D4DEEA] rounded-lg p-8 text-center">
                   No orders created yet.
                 </p>
               ) : (
                 overview.orders.map((order) => (
                   <div
                     key={order.id}
-                    className="bg-white border border-[#DCE4EF] rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                    className="bg-white border border-[#D4DEEA] rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                   >
                     <div className="space-y-1">
-                      <p className="font-mono text-sm font-semibold text-[#0B2A52]">
+                      <p className="font-mono text-sm font-semibold text-[#0B4C8C]">
                         {order.orderNumber} &middot; {formatMinorMoney(order.totalMinor, order.currencyCode)}
                       </p>
                       <p className="text-xs text-[#4A5B70]">
@@ -618,14 +618,14 @@ export function AdminView({
           {tab === 'enquiries' && (
             <div className="space-y-4">
               {overview.enquiries.length === 0 ? (
-                <p className="text-sm text-[#556478] bg-white border border-[#DCE4EF] rounded-lg p-8 text-center">
+                <p className="text-sm text-[#556478] bg-white border border-[#D4DEEA] rounded-lg p-8 text-center">
                   No enquiries submitted yet.
                 </p>
               ) : (
                 overview.enquiries.map((enq) => (
-                  <div key={enq.id} className="bg-white border border-[#DCE4EF] rounded-lg p-5 space-y-2">
+                  <div key={enq.id} className="bg-white border border-[#D4DEEA] rounded-lg p-5 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="font-mono text-xs font-semibold text-[#0B2A52]">
+                      <p className="font-mono text-xs font-semibold text-[#0B4C8C]">
                         {enq.referenceCode} &middot; {enq.contactName} ({enq.email})
                       </p>
                       <select
@@ -663,10 +663,10 @@ export function AdminView({
 
           {/* 7. Editable Policy Pages */}
           {tab === 'policies' && (
-            <form onSubmit={handleSavePolicy} className="bg-white border border-[#DCE4EF] rounded-lg p-6 space-y-4">
+            <form onSubmit={handleSavePolicy} className="bg-white border border-[#D4DEEA] rounded-lg p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="pol-select" className="block text-xs font-semibold text-[#0B2A52] mb-1.5">
+                  <label htmlFor="pol-select" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
                     Select Policy Page
                   </label>
                   <select
@@ -692,7 +692,7 @@ export function AdminView({
                 </div>
 
                 <div>
-                  <label htmlFor="pol-status" className="block text-xs font-semibold text-[#0B2A52] mb-1.5">
+                  <label htmlFor="pol-status" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
                     Business Legal Approval Status
                   </label>
                   <select
@@ -708,7 +708,7 @@ export function AdminView({
               </div>
 
               <div>
-                <label htmlFor="pol-content" className="block text-xs font-semibold text-[#0B2A52] mb-1.5">
+                <label htmlFor="pol-content" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
                   Policy Content (Markdown sections supported)
                 </label>
                 <textarea
@@ -722,7 +722,7 @@ export function AdminView({
 
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-md bg-[#0E3B75] text-white text-xs font-medium hover:bg-[#0B2A52]"
+                className="px-5 py-2.5 rounded-md bg-[#0B4C8C] text-white text-xs font-medium hover:bg-[#0B4C8C]"
               >
                 Save Policy Page
               </button>
@@ -731,9 +731,9 @@ export function AdminView({
 
           {/* 8. Audit Trail */}
           {tab === 'audit' && (
-            <div className="bg-white border border-[#DCE4EF] rounded-lg overflow-hidden">
+            <div className="bg-white border border-[#D4DEEA] rounded-lg overflow-hidden">
               <div className="px-5 py-4 border-b border-[#E2E9F2]">
-                <h2 className="font-display text-base font-semibold text-[#0B2A52]">
+                <h2 className="font-display text-base font-semibold text-[#0B4C8C]">
                   Administrative Audit Trail
                 </h2>
               </div>
@@ -744,7 +744,7 @@ export function AdminView({
                   {overview.auditEvents.map((ev) => (
                     <li key={ev.id} className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <span className="font-mono font-semibold text-[#0B2A52]">{ev.action}</span>
+                        <span className="font-mono font-semibold text-[#0B4C8C]">{ev.action}</span>
                         <span className="text-[#556478]">
                           {' '}
                           &middot; {ev.entityType}
@@ -802,9 +802,9 @@ function ProductAdminRow({
   }, [first?.priceMinor, first?.quantityAvailable, product.onlineSaleEnabled]);
 
   return (
-    <div className="bg-white border border-[#DCE4EF] rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="bg-white border border-[#D4DEEA] rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
-        <p className="font-display text-sm font-semibold text-[#0B2A52]">{product.name}</p>
+        <p className="font-display text-sm font-semibold text-[#0B4C8C]">{product.name}</p>
         <p className="text-xs text-[#556478] font-mono mt-0.5">
           {product.sku} &middot; {product.categoryName} &middot; Primary variant: {first?.sku}
         </p>
@@ -844,7 +844,7 @@ function ProductAdminRow({
         <button
           type="button"
           onClick={() => first && onSaveVariant(product, first.id, priceStr, qtyStr, onlineEnabled)}
-          className="h-9 px-3.5 rounded bg-[#0E3B75] text-white font-medium hover:bg-[#0B2A52]"
+          className="h-9 px-3.5 rounded bg-[#0B4C8C] text-white font-medium hover:bg-[#0B4C8C]"
         >
           Save
         </button>
@@ -882,14 +882,14 @@ function ImageInventoryRow({
   const [attribution, setAttribution] = useState(item.attributionRecord || '');
 
   return (
-    <div className="bg-white border border-[#DCE4EF] rounded-lg p-5 space-y-3">
+    <div className="bg-white border border-[#D4DEEA] rounded-lg p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-mono text-xs font-semibold text-[#0E3B75]">{item.assetCode}</p>
-          <p className="font-display text-sm font-semibold text-[#0B2A52]">{item.productName}</p>
+          <p className="font-mono text-xs font-semibold text-[#0B4C8C]">{item.assetCode}</p>
+          <p className="font-display text-sm font-semibold text-[#0B4C8C]">{item.productName}</p>
           <p className="text-xs text-[#556478] mt-0.5">{item.requiredShotNotes}</p>
         </div>
-        <span className="text-xs font-medium text-[#0B2A52] capitalize">
+        <span className="text-xs font-medium text-[#0B4C8C] capitalize">
           Status: {status.replace(/_/g, ' ')}
         </span>
       </div>
@@ -931,7 +931,7 @@ function ImageInventoryRow({
         <button
           type="button"
           onClick={() => onSave(url, altText, status, attribution)}
-          className="md:col-span-1 h-9 px-3 rounded bg-[#0E3B75] text-white font-medium hover:bg-[#0B2A52]"
+          className="md:col-span-1 h-9 px-3 rounded bg-[#0B4C8C] text-white font-medium hover:bg-[#0B4C8C]"
         >
           Save
         </button>

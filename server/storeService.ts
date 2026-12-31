@@ -7,6 +7,7 @@ import {
   INITIAL_PRODUCTS,
   INITIAL_SHIPPING_ZONES,
 } from '../src/shared/verifiedCatalogue.ts';
+import { getAppliedBulkTier } from '../src/shared/bulkPricing.ts';
 import { calculateTaxMinor, multiplyMinor } from '../src/shared/money.ts';
 import type {
   AddressInput,
@@ -346,7 +347,11 @@ class StoreService {
         continue;
       }
 
-      const lineTotalMinor = multiplyMinor(matchedVariant.priceMinor, reqItem.quantity);
+      const appliedBulk = getAppliedBulkTier(reqItem.quantity, matchedVariant.priceMinor);
+      const effectiveUnitPriceMinor = appliedBulk
+        ? appliedBulk.unitPriceMinor
+        : matchedVariant.priceMinor;
+      const lineTotalMinor = multiplyMinor(effectiveUnitPriceMinor, reqItem.quantity);
       subtotalMinor += lineTotalMinor;
       lineItems.push({
         productId: matchedProduct.id,
@@ -354,7 +359,7 @@ class StoreService {
         sku: matchedVariant.sku,
         productName: matchedProduct.name,
         variantLabel: matchedVariant.label,
-        unitPriceMinor: matchedVariant.priceMinor,
+        unitPriceMinor: effectiveUnitPriceMinor,
         quantity: reqItem.quantity,
         lineTotalMinor,
       });
