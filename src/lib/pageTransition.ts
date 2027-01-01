@@ -2,11 +2,12 @@ import { flushSync } from 'react-dom';
 import type { AppView } from '../components/Header.tsx';
 
 /**
- * Page changes use the browser's own View Transitions, in two kinds:
- * - "cut": a slanted edge crosses the screen with a strip of blue drape behind
- *   it, uncovering the next page. For moving between parts of the site.
+ * Page changes come in two kinds:
+ * - "cut": a slanted sheet of blue drape slides across. The page changes while
+ *   it is covered, so the work of building it is never seen as a stutter. For
+ *   moving between parts of the site.
  * - "slide": a short, quiet slide. For opening a product (its photo travels
- *   from the card to the page), and login or checkout.
+ *   from the card to the page), and login or checkout. Uses View Transitions.
  * Browsers without it, and people who prefer less motion, get an instant change.
  */
 const PHOTO = 'product-photo';
@@ -38,6 +39,49 @@ interface TransitionOptions {
   afterUpdate: () => void;
 }
 
+const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
+const CUT_SLANT = 'skewX(-12deg)';
+/** Finishes the page change that is waiting for its sheet, if there is one. */
+let finishCut: (() => void) | null = null;
+
+async function cutTo(direction: 'forward' | 'back', apply: () => void) {
+  const sheet = document.createElement('div');
+  sheet.className = 'cut-sheet';
+  sheet.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(sheet);
+  let applied = false;
+  const change = () => {
+    if (applied) return;
+    applied = true;
+    if (finishCut === change) finishCut = null;
+    apply();
+  };
+  finishCut = change;
+
+  const side = direction === 'back' ? -1 : 1;
+  const at = (x: number) => ({ transform: `translate3d(${x * side}%, 0, 0) ${CUT_SLANT}` });
+  try {
+    const cover = sheet.animate([at(100), at(0)], {
+      duration: 280,
+      easing: 'cubic-bezier(0.5, 0, 0.8, 0.55)',
+      fill: 'forwards',
+    });
+    // A tab sent to the background stops animating; the page must still change
+    await Promise.race([cover.finished, new Promise((done) => setTimeout(done, 700))]);
+    change();
+    await nextFrame();
+    await nextFrame();
+    await sheet.animate([at(0), at(-100)], {
+      duration: 460,
+      easing: 'cubic-bezier(0.2, 0.45, 0.25, 1)',
+      fill: 'forwards',
+    }).finished;
+  } finally {
+    change();
+    sheet.remove();
+  }
+}
+
 export function changePage({ from, to, direction, update, afterUpdate }: TransitionOptions) {
   const apply = () => {
     flushSync(update);
@@ -45,11 +89,13 @@ export function changePage({ from, to, direction, update, afterUpdate }: Transit
   };
   // Inside the shop the products themselves move to their new places
   const withinShop = from.name === 'catalogue' && to.name === 'catalogue';
-  if (withinShop || !document.startViewTransition || prefersReducedMotion() || document.hidden) {
+  finishCut?.();
+  if (withinShop || prefersReducedMotion() || document.hidden) {
     apply();
     return;
   }
 
+  const root = document.documentElement;
   const toSlug = slugOf(to);
   const fromSlug = slugOf(from);
   const named: HTMLElement[] = [];
@@ -63,14 +109,25 @@ export function changePage({ from, to, direction, update, afterUpdate }: Transit
   };
 
   const start = toSlug ? cardPhoto(toSlug) : fromSlug ? pagePhoto() : null;
-  name(start);
   const quiet = Boolean(start) || from.name === to.name || QUIET.has(from.name) || QUIET.has(to.name);
-  document.documentElement.dataset.nav = direction;
+  if (!quiet) {
+    cutTo(direction, () => {
+      root.dataset.change = 'cut';
+      apply();
+    }).catch(() => undefined);
+    return;
+  }
+  if (!document.startViewTransition) {
+    apply();
+    return;
+  }
+  name(start);
+  root.dataset.nav = direction;
 
   const transition = document.startViewTransition(() => {
     clear();
     // Set here, after the old page is captured, so its heading does not replay
-    document.documentElement.dataset.change = quiet ? 'slide' : 'cut';
+    root.dataset.change = 'slide';
     apply();
     if (start) name(toSlug ? pagePhoto() : fromSlug ? cardPhoto(fromSlug) : null);
   });

@@ -141,7 +141,7 @@ export function AccountView({
               <button
                 type="button"
                 onClick={onOpenAdmin}
-                className="px-4 py-2 rounded-md bg-[#0B4C8C] text-white text-xs font-medium hover:bg-[#0B4C8C]"
+                className="btn-curtain px-4 py-2 rounded-md bg-[#0B4C8C] text-white text-xs font-medium"
               >
                 Open Admin Console
               </button>
@@ -363,7 +363,7 @@ export function AccountView({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold hover:bg-[#073566] cursor-pointer disabled:opacity-60"
+            className="btn-curtain w-full py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
           >
             {loading ? 'Please wait...' : mode === 'login' ? 'Login' : 'Create account'}
           </button>

@@ -63,7 +63,7 @@ export function FaqView({ onContact }: FaqViewProps) {
         <button
           type="button"
           onClick={onContact}
-          className="px-4 py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-medium hover:bg-[#0B4C8C] whitespace-nowrap shrink-0"
+          className="btn-curtain px-4 py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-medium whitespace-nowrap shrink-0"
         >
           Contact us
         </button>

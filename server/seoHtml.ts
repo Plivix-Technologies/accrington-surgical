@@ -67,6 +67,7 @@ function renderHeader() {
 function renderHome(data: PageData) {
   // Same classes as the hero in HomeView, so nothing jumps when React takes over.
   return `<section class="drape relative flex min-h-[max(680px,calc(100svh-112px))] flex-col items-center overflow-hidden px-[var(--gutter)] text-center text-white sm:min-h-[680px] lg:h-[calc(100svh-116px)] lg:max-h-[860px] lg:min-h-[600px] lg:justify-center">
+<div class="drape-cloth"></div>
 <div data-hero-text class="relative z-10 max-w-[46rem] pt-14 sm:pt-20 lg:-mt-6 lg:pt-0">
 <h1 class="font-display text-[clamp(2.6rem,5.6vw,5rem)] font-medium leading-[1.02] tracking-[-0.035em]">${esc(HOME_HERO.title)}</h1>
 <p class="mx-auto mt-5 max-w-[34rem] text-[17px] leading-relaxed text-white/90 sm:text-lg">${esc(HOME_HERO.text)}</p>

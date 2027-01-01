@@ -78,20 +78,82 @@
   }
 }
 
-/* Buttons: one plain colour change on hover. */
+/* -------------------------------------------------------------------------- */
+/* Buttons, icons and links: every one answers a press (lib/pressFeedback.ts)  */
+/* -------------------------------------------------------------------------- */
+a, button, summary, label, [role='button'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Springs back slowly, goes down at once (see [data-pressed] below) */
+button, a, summary {
+  transition:
+    scale 0.35s var(--ease-expo),
+    translate 0.35s var(--ease-expo),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    color 0.16s ease,
+    opacity 0.16s ease;
+}
+button[data-pressed], a[data-pressed], summary[data-pressed] {
+  transition-duration: 0.06s;
+}
+button[data-pressed]:not(:disabled) { scale: 0.95; }
+a[data-pressed] { opacity: 0.7; }
+label[data-pressed] { color: var(--accent-royal); }
+/* Full-width rows would look odd shrinking as much as a small button */
+button.w-full[data-pressed]:not(:disabled) { scale: 0.98; }
+
+/* Solid, outlined and white buttons stand on a thin edge and are pushed into it */
 .btn-curtain,
-.btn-outline-curtain {
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+.btn-outline-curtain,
+.btn-light {
+  --edge: #052A52;
+  box-shadow: 0 2px 0 var(--edge);
+  cursor: pointer;
 }
+.btn-outline-curtain { --edge: #A9C0D8; }
+.btn-light { --edge: #9DBEDD; }
 
-.btn-curtain:hover:not(:disabled) {
-  background-color: var(--surface-navy-deep);
+@media (hover: hover) {
+  .btn-curtain:hover:not(:disabled) { background-color: #0A62B4; }
+  .btn-outline-curtain:hover:not(:disabled) { background-color: #EAF2FA; border-color: var(--surface-navy); }
+  .btn-light:hover { background-color: #E4F0FB; }
+  .btn-curtain:hover:not(:disabled),
+  .btn-outline-curtain:hover:not(:disabled),
+  .btn-light:hover {
+    translate: 0 -1px;
+    box-shadow: 0 3px 0 var(--edge), 0 8px 16px -6px rgba(3, 32, 64, 0.35);
+  }
 }
+.btn-curtain[data-pressed]:not(:disabled),
+.btn-outline-curtain[data-pressed]:not(:disabled),
+.btn-light[data-pressed] {
+  scale: 0.98;
+  translate: 0 2px;
+  opacity: 1;
+  box-shadow: 0 0 0 var(--edge);
+}
+.btn-curtain[data-pressed]:not(:disabled) { background-color: var(--surface-navy-deep); }
+.btn-outline-curtain[data-pressed]:not(:disabled) { background-color: #D6E6F5; }
+.btn-light[data-pressed] { background-color: #CBE0F3; }
+.btn-curtain:disabled,
+.btn-outline-curtain:disabled { box-shadow: none; cursor: not-allowed; }
 
-.btn-outline-curtain:hover:not(:disabled) {
-  background-color: #EAF2FA;
-  border-color: var(--surface-navy);
-}
+/* Icon buttons: the square fills in and the icon dips */
+.icon-btn svg { transition: scale 0.4s var(--ease-expo); }
+.icon-btn[data-pressed]:not(:disabled) { scale: 1; background-color: #CFE3F6; color: var(--surface-navy); opacity: 1; }
+.icon-btn[data-pressed] svg { scale: 0.78; transition-duration: 0.06s; }
+.icon-btn[aria-pressed='true'] svg { animation: count-pop 0.4s var(--ease-expo); }
+
+/* A product or category tile goes down as one piece */
+a.group[data-pressed] { scale: 0.975; opacity: 1; }
+
+/* Menu rows */
+.menu-row[data-pressed] { opacity: 1; background-color: #E3EFFA; color: var(--accent-royal); }
+.nav-link[data-pressed] { opacity: 1; background-color: rgba(255, 255, 255, 0.16); }
 
 .editorial-link {
   display: inline-flex;
@@ -100,7 +162,6 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-  transition: color 0.18s ease;
 }
 
 .editorial-link:hover {
@@ -116,14 +177,30 @@
   }
 }
 
-/* Instruments lying on the theatre drape (home hero) */
+/* Home hero: a picture of folded theatre cloth that drifts slowly under a lamp.
+   Only transforms move here, so the browser never has to repaint it. */
 .drape {
   background-color: var(--surface-drape);
-  background-image: radial-gradient(ellipse 60% 75% at 50% 38%, #1C7CCB 0%, rgba(28, 124, 203, 0) 100%);
 }
-
-.on-drape {
-  filter: drop-shadow(0 14px 10px rgba(3, 32, 64, 0.42));
+.drape-cloth {
+  position: absolute;
+  inset: -4%;
+  background: url('/src/assets/images/accrington/web/drape-tall.webp') center / cover;
+  animation: cloth-drift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@media (min-width: 640px) {
+  .drape-cloth { background-image: url('/src/assets/images/accrington/web/drape-wide.webp'); }
+}
+@keyframes cloth-drift {
+  from { transform: translate3d(-1.6%, -1%, 0) scale(1.02); }
+  to { transform: translate3d(1.6%, 1.2%, 0) scale(1.07) rotate(0.6deg); }
+}
+.drape-lamp {
+  position: absolute;
+  inset: -10%;
+  background: radial-gradient(ellipse 34% 46% at 50% 44%, rgba(120, 190, 250, 0.16), rgba(120, 190, 250, 0) 100%);
+  will-change: transform;
 }
 
 /* Text of the server's page waits for the intro, or appears by itself if the script never loads */
@@ -148,12 +225,25 @@
   60% { transform: scale(1.25); }
 }
 
-.menu-open {
-  animation: menu-open 0.28s var(--ease-expo);
+/* Parts of the header that slide out from behind the row above them */
+.slide-under {
+  transition: transform 0.38s var(--ease-expo), visibility 0.38s;
+  will-change: transform;
 }
-@keyframes menu-open {
-  from { clip-path: inset(0 0 100% 0); }
-  to { clip-path: inset(0 0 0 0); }
+.slide-under[data-away='true'] {
+  transform: translate3d(0, -101%, 0);
+  visibility: hidden;
+}
+
+.nav-marker {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100px;
+  height: 3px;
+  background: #fff;
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-expo), opacity 0.2s ease;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -176,36 +266,20 @@
 }
 html[data-nav='back'] { --page-from: -1; }
 
-/* Cut: the strip between the two edges shows the drape colour of the group */
-html[data-change='cut']::view-transition-group(root) { background: var(--surface-drape); }
-html[data-change='cut']::view-transition-old(root) {
-  animation: cut-away 0.52s cubic-bezier(0.6, 0, 0.2, 1) both;
-}
-html[data-change='cut']::view-transition-new(root) {
-  animation: cut-open 0.52s 0.07s cubic-bezier(0.6, 0, 0.2, 1) both;
-}
-html[data-change='cut'][data-nav='back']::view-transition-old(root) { animation-name: cut-away-back; }
-html[data-change='cut'][data-nav='back']::view-transition-new(root) { animation-name: cut-open-back; }
-@keyframes cut-away {
-  from { clip-path: polygon(0 0, 124% 0, 100% 100%, 0 100%); }
-  to { clip-path: polygon(0 0, 0% 0, -24% 100%, 0 100%); }
-}
-@keyframes cut-open {
-  from { clip-path: polygon(124% 0, 124% 0, 100% 100%, 100% 100%); }
-  to { clip-path: polygon(0% 0, 124% 0, 100% 100%, -24% 100%); }
-}
-@keyframes cut-away-back {
-  from { clip-path: polygon(0% 0, 100% 0, 100% 100%, -24% 100%); }
-  to { clip-path: polygon(124% 0, 124% 0, 100% 100%, 100% 100%); }
-}
-@keyframes cut-open-back {
-  from { clip-path: polygon(-24% 0, 0% 0, -24% 100%, -24% 100%); }
-  to { clip-path: polygon(-24% 0, 124% 0, 100% 100%, -24% 100%); }
+/* Cut: a slanted sheet of drape slides over the old page and off the new one */
+.cut-sheet {
+  position: fixed;
+  inset: 0 -16vh;
+  z-index: 39;
+  overflow: visible;
+  pointer-events: none;
+  background: var(--surface-drape);
+  will-change: transform;
 }
 
 /* Page heading, when you arrive from another page of the site */
 .page-heading { overflow: hidden; padding-bottom: 0.12em; }
-html[data-change='cut'] .page-heading > span { animation: heading-rise 0.75s 0.3s var(--ease-expo) backwards; }
+html[data-change='cut'] .page-heading > span { animation: heading-rise 0.75s 0.12s var(--ease-expo) backwards; }
 .page-heading > span { display: block; }
 @keyframes heading-rise {
   from { transform: translateY(110%); }

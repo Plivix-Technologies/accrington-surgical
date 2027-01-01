@@ -544,7 +544,7 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
             <button
               type="button"
               onClick={loadStoreData}
-              className="px-4 py-2 rounded-md bg-[#0B4C8C] text-white text-sm font-medium"
+              className="btn-curtain px-4 py-2 rounded-md bg-[#0B4C8C] text-white text-sm font-medium"
             >
               Retry
             </button>

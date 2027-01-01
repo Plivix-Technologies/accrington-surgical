@@ -338,7 +338,7 @@ export function ContactEnquiryView({
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-3 rounded-md bg-[#0B4C8C] text-white text-sm font-medium hover:bg-[#0B4C8C] disabled:opacity-60 transition-colors"
+                className="btn-curtain px-6 py-3 rounded-md bg-[#0B4C8C] text-white text-sm font-medium disabled:opacity-60"
               >
                 {submitting ? 'Submitting enquiry...' : 'Send enquiry'}
               </button>

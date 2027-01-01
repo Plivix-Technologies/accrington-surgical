@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Search, SlidersHorizontal } from 'lucide-react';
+import { searchProducts } from '../lib/productSearch.ts';
 import type { DisplayCurrency } from '../shared/money.ts';
 import type { Category, Product, ShippingZone } from '../shared/types.ts';
 import { EXPO_EASE } from './MotionPrimitives.tsx';
@@ -112,18 +113,7 @@ export function CatalogueView({
       list = list.filter((p) => !p.onlineSaleEnabled || p.pricingMode === 'quote_required');
     }
 
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.sku.toLowerCase().includes(q) ||
-          p.shortDescription.toLowerCase().includes(q) ||
-          p.categoryName.toLowerCase().includes(q) ||
-          p.variants.some((v) => v.sku.toLowerCase().includes(q) || v.label.toLowerCase().includes(q)) ||
-          Object.values(p.specs).some((val) => val.toLowerCase().includes(q))
-      );
-    }
+    if (search.trim()) list = searchProducts(list, search);
 
     if (sortBy === 'name_asc') {
       list.sort((a, b) => a.name.localeCompare(b.name));

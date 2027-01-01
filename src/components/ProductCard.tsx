@@ -67,7 +67,7 @@ export function ProductCard({
           aria-label={isSaved ? `Remove ${product.name} from saved list` : `Save ${product.name}`}
           aria-pressed={isSaved}
           title={isSaved ? 'Saved' : 'Save'}
-          className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-md bg-white/90 transition-colors hover:text-[#0A6AB8] ${
+          className={`icon-btn flex h-9 w-9 cursor-pointer items-center justify-center rounded-md bg-white/90 transition-colors hover:text-[#0A6AB8] ${
             isSaved ? 'text-[#0A6AB8]' : 'text-[#5A6E82]'
           }`}
         >
@@ -78,7 +78,7 @@ export function ProductCard({
           onClick={() => onQuickView(product)}
           aria-label={`Quick view ${product.name}`}
           title="Quick view"
-          className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-md bg-white/90 text-[#5A6E82] opacity-0 transition-opacity hover:text-[#0A6AB8] focus-visible:opacity-100 group-hover:opacity-100 lg:flex"
+          className="icon-btn hidden h-9 w-9 cursor-pointer items-center justify-center rounded-md bg-white/90 text-[#5A6E82] opacity-0 transition-opacity hover:text-[#0A6AB8] focus-visible:opacity-100 group-hover:opacity-100 lg:flex"
         >
           <Eye className="h-[18px] w-[18px]" />
         </button>
@@ -87,7 +87,7 @@ export function ProductCard({
       <NavLink
         to={{ name: 'product', slug: product.slug }}
         onNavigate={() => onSelect(product.slug)}
-        className="block"
+        className="group block"
         onPointerEnter={() => preloadPhoto(primaryImage?.url, PAGE_PHOTO_SIZES)}
       >
         <div className="overflow-hidden rounded-lg bg-white">

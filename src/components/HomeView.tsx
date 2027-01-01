@@ -138,7 +138,7 @@ function TrayToCleanroom({ onNavigate }: { onNavigate: (view: AppView) => void }
       <NavLink
         to={{ name: 'services' }}
         onNavigate={onNavigate}
-        className="mt-7 inline-flex h-12 items-center rounded-md bg-white px-7 text-[15px] font-semibold text-[#073566] transition-colors hover:bg-[#DCEBFA] focus-visible:outline-white"
+        className="mt-7 btn-light inline-flex h-12 items-center rounded-md bg-white px-7 text-[15px] font-semibold text-[#073566] focus-visible:outline-white"
       >
         See our services
       </NavLink>

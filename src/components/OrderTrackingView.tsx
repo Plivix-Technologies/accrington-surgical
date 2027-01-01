@@ -117,7 +117,7 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 px-4 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold hover:bg-[#0B4C8C] transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+            className="btn-curtain w-full h-12 px-4 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
           >
                         {loading ? 'Checking...' : 'Track'}
           </button>

@@ -11,7 +11,6 @@ import {
 } from 'motion/react';
 import type { AppView } from './Header.tsx';
 import { HOME_HERO } from '../shared/pageMeta.ts';
-import { DrapeCanvas } from './DrapeCanvas.tsx';
 import { EXPO_EASE } from './MotionPrimitives.tsx';
 import { NavLink } from './NavLink.tsx';
 
@@ -25,6 +24,27 @@ const SCREW = '74.49% 25.26%';
 /** Degrees each half turns: negative opens the blades, 7 closes them. 0 is the photo as taken. */
 const OPEN = -4;
 const CLOSED = 7;
+
+/** One cut-out with its shadow. The shadow is a ready-made picture, which moves far more smoothly than a filter. */
+function CutOut({ file, width, height }: { file: string; width: number; height: number }) {
+  const pad = -0.1 * width;
+  return (
+    <>
+      <img
+        src={`${WEB}shadow-${file}.webp`}
+        alt=""
+        style={{
+          left: '-10%',
+          width: '120%',
+          top: `${(pad / height) * 100}%`,
+          height: `${((height - 2 * pad) / height) * 100}%`,
+        }}
+        className="absolute max-w-none"
+      />
+      <img src={`${WEB}cut-${file}.webp`} alt="" width={width} height={height} decoding="async" className="relative h-auto w-full" />
+    </>
+  );
+}
 
 interface PieceProps {
   className: string;
@@ -52,18 +72,15 @@ function Instrument({ file, className, side, shown, delay, tilt = 0, width, heig
   const away = side === 'left' ? '-130%' : '130%';
   return (
     <motion.div style={useDrift(follow)} className={`absolute ${className}`}>
-      <motion.img
-        src={`${WEB}${file}.webp`}
-        alt=""
-        width={width}
-        height={height}
-        decoding="async"
+      <motion.div
         initial={{ x: away }}
         animate={{ x: shown ? 0 : away }}
         transition={{ duration: 1.1, delay, ease: EXPO_EASE }}
         style={{ rotate: tilt }}
-        className="on-drape h-auto w-full"
-      />
+        className="relative will-change-transform"
+      >
+        <CutOut file={file} width={width} height={height} />
+      </motion.div>
     </motion.div>
   );
 }
@@ -109,6 +126,11 @@ export function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
     const box = e.currentTarget.getBoundingClientRect();
     pointer.x.set(((e.clientX - box.left) / box.width) * 2 - 1);
     pointer.y.set(((e.clientY - box.top) / box.height) * 2 - 1);
+  };
+
+  const lamp = {
+    x: useTransform(pointer.x, (v) => `${v * 22}%`),
+    y: useTransform(pointer.y, (v) => `${v * 16}%`),
   };
 
   // Scissors: offset from their resting place, and how far each half is turned
@@ -209,34 +231,25 @@ export function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
       }}
       className="drape relative flex min-h-[max(680px,calc(100svh-112px))] flex-col items-center overflow-hidden px-[var(--gutter)] text-center text-white sm:min-h-[680px] lg:h-[calc(100svh-116px)] lg:max-h-[860px] lg:min-h-[600px] lg:justify-center"
     >
-      <DrapeCanvas pointer={pointer} />
+      <div aria-hidden="true" className="drape-cloth" />
+      <motion.div aria-hidden="true" style={lamp} className="drape-lamp" />
       <div aria-hidden="true" className="absolute inset-0">
         <motion.div
           ref={scissorsRef}
           style={useDrift({ drift: toLeft, pointer, depth: -26 })}
           className="absolute -left-[16%] top-[61%] z-10 w-[54%] sm:-left-[6%] sm:top-[56%] sm:w-[38%] lg:-left-[3%] lg:top-[3%] lg:w-[27%]"
         >
-          <motion.div style={{ x, y, scale, rotate: tilt }} className="on-drape relative">
-            <motion.img
-              src={`${WEB}cut-scissors-bottom.webp`}
-              alt=""
-              width={1040}
-              height={1019}
-              style={{ rotate: turnBack, transformOrigin: SCREW }}
-              className="h-auto w-full"
-            />
-            <motion.img
-              src={`${WEB}cut-scissors-top.webp`}
-              alt=""
-              width={1040}
-              height={1019}
-              style={{ rotate: turn, transformOrigin: SCREW }}
-              className="absolute inset-0 h-auto w-full"
-            />
+          <motion.div style={{ x, y, scale, rotate: tilt }} className="relative will-change-transform">
+            <motion.div style={{ rotate: turnBack, transformOrigin: SCREW }} className="will-change-transform">
+              <CutOut file="scissors-bottom" width={1040} height={1019} />
+            </motion.div>
+            <motion.div style={{ rotate: turn, transformOrigin: SCREW }} className="absolute inset-0 will-change-transform">
+              <CutOut file="scissors-top" width={1040} height={1019} />
+            </motion.div>
           </motion.div>
         </motion.div>
         <Instrument
-          file="cut-nipper"
+          file="nipper"
           width={760}
           height={399}
           side="left"
@@ -248,7 +261,7 @@ export function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
           className="-left-6 bottom-[5%] hidden w-[27%] lg:block"
         />
         <Instrument
-          file="cut-needle-holder"
+          file="needle-holder"
           width={769}
           height={355}
           side="right"
@@ -261,7 +274,7 @@ export function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
           className="-right-[14%] top-[59%] w-[56%] sm:hidden lg:block lg:-right-[6%] lg:top-[4%] lg:w-[29%]"
         />
         <Instrument
-          file="cut-bipolar"
+          file="bipolar"
           width={702}
           height={395}
           side="right"
@@ -290,7 +303,7 @@ export function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
             <NavLink
               to={{ name: 'catalogue' }}
               onNavigate={onNavigate}
-              className="inline-flex h-12 items-center rounded-md bg-white px-7 text-[15px] font-semibold text-[#073566] transition-colors hover:bg-[#DCEBFA] focus-visible:outline-white"
+              className="btn-light inline-flex h-12 items-center rounded-md bg-white px-7 text-[15px] font-semibold text-[#073566] focus-visible:outline-white"
             >
               Shop instruments
             </NavLink>

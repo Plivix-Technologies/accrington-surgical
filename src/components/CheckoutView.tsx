@@ -153,7 +153,7 @@ export function CheckoutView({
           <button
             type="button"
             onClick={onGoCatalogue}
-            className="px-5 py-2.5 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold hover:bg-[#08396E] transition-colors"
+            className="btn-curtain px-5 py-2.5 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold"
           >
             Browse Catalogue
           </button>
@@ -533,7 +533,7 @@ export function CheckoutView({
                 <button
                   type="submit"
                   disabled={Boolean(quote && !quote.eligible)}
-                  className="w-full sm:w-auto sm:min-w-[230px] h-12 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold hover:bg-[#08396E] disabled:opacity-50 inline-flex items-center justify-center gap-2 transition-colors"
+                  className="btn-curtain w-full sm:w-auto sm:min-w-[230px] h-12 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
                   Continue to delivery
                 </button>
@@ -656,7 +656,7 @@ export function CheckoutView({
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 sm:flex-none sm:min-w-[230px] h-12 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold hover:bg-[#08396E] inline-flex items-center justify-center gap-2 transition-colors"
+                  className="btn-curtain flex-1 sm:flex-none sm:min-w-[230px] h-12 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
                 >
                   Continue to payment
                 </button>
@@ -748,7 +748,7 @@ export function CheckoutView({
                 <button
                   type="submit"
                   disabled={!quote?.eligible || submitting}
-                  className="flex-1 h-11 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold hover:bg-[#08396E] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="btn-curtain flex-1 h-11 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting
                     ? 'Verifying & Creating Order...'
