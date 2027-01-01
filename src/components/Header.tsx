@@ -183,8 +183,6 @@ export function Header({
     },
   ];
 
-  const brandChars = useMemo(() => BRAND_LABEL.split(''), []);
-
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 px-[var(--gutter)] pointer-events-none transition-[padding] duration-300 ${
@@ -193,9 +191,11 @@ export function Header({
     >
       <div className="mx-auto max-w-[var(--container-max)] flex items-center justify-between gap-3 sm:gap-4">
         {/* Zone 1: Official Logo & Full Company Name Lockup */}
-        <button
-          type="button"
-          onClick={() => {
+        <a
+          href="/"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
             onNavigate({ name: 'home' });
             setMobileMenuOpen(false);
           }}
@@ -217,34 +217,14 @@ export function Header({
             <BrandMark className="w-full h-full rounded-full" />
           </motion.span>
           <span className="flex flex-col items-start leading-tight text-left min-w-0">
-            <span aria-hidden="true" className="inline-flex items-center text-[11.5px] sm:text-[13.5px] font-semibold tracking-[-0.015em]">
-              {brandChars.map((ch, idx) => (
-                <motion.span
-                  key={`${ch}-${idx}`}
-                  initial={{ y: '118%', opacity: 0 }}
-                  animate={
-                    introReady
-                      ? { y: '0%', opacity: 1 }
-                      : { y: '118%', opacity: 0 }
-                  }
-                  transition={{
-                    duration: 0.68,
-                    delay: 0.16 + idx * 0.022,
-                    ease: EXPO_EASE,
-                  }}
-                  className="brand-char-roll"
-                  style={{ ['--char-delay' as string]: `${idx * 18}ms` }}
-                >
-                  <span className="brand-shimmer">{ch === ' ' ? '\u00A0' : ch}</span>
-                  <span className="text-[#CBE7FF]">{ch === ' ' ? '\u00A0' : ch}</span>
-                </motion.span>
-              ))}
+            <span className="text-[12px] sm:text-[13.5px] font-semibold tracking-[-0.015em] text-white">
+              {BRAND_LABEL}
             </span>
             <span className="text-[8.5px] sm:text-[9.5px] font-medium tracking-[0.03em] text-[#CBE7FF]/90 truncate max-w-full">
               Instrument Suppliers Ltd
             </span>
           </span>
-        </button>
+        </a>
 
         {/* Zone 2: Floating Center Navigation Capsule — Exact Client Header Columns */}
         <motion.nav

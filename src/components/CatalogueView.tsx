@@ -299,8 +299,8 @@ export function CatalogueView({
             {search.trim() ? ` for “${search.trim()}”` : ''}
           </span>
           {activeZone && !activeZone.onlineCheckoutEnabled && (
-            <span className="text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] px-2 py-0.5 rounded-md">
-              {activeZone.countryName}: Export quote required
+            <span className="text-[#92400E] font-medium">
+              · {activeZone.countryName}: Export quote required
             </span>
           )}
         </div>
@@ -340,7 +340,7 @@ export function CatalogueView({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
           {filteredProducts.map((product, index) => (
             <StaggerItem key={`${categorySlug}-${usageType}-${availabilityMode}-${product.id}`} index={index}>
               <ProductCard

@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, CheckCircle2, ShoppingCart, X, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowUp, CheckCircle2, ShoppingCart, X, XCircle } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { formatMinorMoney, type DisplayCurrency } from './shared/money.ts';
 import type {
@@ -25,27 +25,45 @@ import { Header, type AppView } from './components/Header.tsx';
 import { Footer } from './components/Footer.tsx';
 import { CookieBanner } from './components/CookieBanner.tsx';
 import { HomeView } from './components/HomeView.tsx';
-import { CatalogueView } from './components/CatalogueView.tsx';
-import { ProductDetailView } from './components/ProductDetailView.tsx';
 import { BasketDrawer } from './components/BasketDrawer.tsx';
-import { CheckoutView } from './components/CheckoutView.tsx';
-import { ContactEnquiryView } from './components/ContactEnquiryView.tsx';
-import { FaqView } from './components/FaqView.tsx';
-import { PolicyView } from './components/PolicyView.tsx';
-import { AccountView } from './components/AccountView.tsx';
-import { AdminView } from './components/AdminView.tsx';
 import { QuickViewModal } from './components/QuickViewModal.tsx';
 import { WishlistDrawer } from './components/WishlistDrawer.tsx';
 import { CompareBarAndModal } from './components/CompareBarAndModal.tsx';
-import { OrderTrackingView } from './components/OrderTrackingView.tsx';
-import { IntroCurtain } from './components/IntroCurtain.tsx';
 import {
   PageTransitionCurtain,
   type PageTransitionState,
 } from './components/PageTransitionCurtain.tsx';
-import { InfoPagesView } from './components/InfoPagesView.tsx';
 import { CatalogueSkeleton, HomePageSkeleton } from './components/LoadingSkeleton.tsx';
 import { applyPageSeo, legacyHashToView, pathToView, viewToPath } from './lib/seo.ts';
+
+const CatalogueView = lazy(() =>
+  import('./components/CatalogueView.tsx').then((m) => ({ default: m.CatalogueView }))
+);
+const ProductDetailView = lazy(() =>
+  import('./components/ProductDetailView.tsx').then((m) => ({ default: m.ProductDetailView }))
+);
+const CheckoutView = lazy(() =>
+  import('./components/CheckoutView.tsx').then((m) => ({ default: m.CheckoutView }))
+);
+const ContactEnquiryView = lazy(() =>
+  import('./components/ContactEnquiryView.tsx').then((m) => ({ default: m.ContactEnquiryView }))
+);
+const FaqView = lazy(() => import('./components/FaqView.tsx').then((m) => ({ default: m.FaqView })));
+const PolicyView = lazy(() =>
+  import('./components/PolicyView.tsx').then((m) => ({ default: m.PolicyView }))
+);
+const AccountView = lazy(() =>
+  import('./components/AccountView.tsx').then((m) => ({ default: m.AccountView }))
+);
+const AdminView = lazy(() =>
+  import('./components/AdminView.tsx').then((m) => ({ default: m.AdminView }))
+);
+const OrderTrackingView = lazy(() =>
+  import('./components/OrderTrackingView.tsx').then((m) => ({ default: m.OrderTrackingView }))
+);
+const InfoPagesView = lazy(() =>
+  import('./components/InfoPagesView.tsx').then((m) => ({ default: m.InfoPagesView }))
+);
 
 function getInitialViewFromUrl(): AppView {
   if (window.location.hash) {
@@ -115,16 +133,8 @@ export default function App() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [cartToast, setCartToast] = useState<{ id: number; name: string } | null>(null);
-  const [introActive, setIntroActive] = useState(() => {
-    const initial = getInitialViewFromUrl();
-    return initial.name === 'home';
-  });
-  const [introReady, setIntroReady] = useState(() => {
-    const initial = getInitialViewFromUrl();
-    return initial.name !== 'home';
-  });
-  const handleIntroRevealStart = useCallback(() => setIntroReady(true), []);
-  const handleIntroComplete = useCallback(() => setIntroActive(false), []);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const introReady = true;
 
   // Grove & Kiln-style full-screen curtain page transition
   const [pageTransition, setPageTransition] = useState<PageTransitionState | null>(null);
@@ -289,6 +299,13 @@ export default function App() {
     const timer = window.setTimeout(() => setCartToast(null), 3200);
     return () => window.clearTimeout(timer);
   }, [cartToast]);
+
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 620);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const commitNavigation = useCallback((next: AppView, replace?: boolean) => {
     if (next.name === 'product') {
@@ -595,12 +612,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col bg-[#F3F6FA] text-[#0A1E33]">
-      {introActive && (
-        <IntroCurtain
-          onRevealStart={handleIntroRevealStart}
-          onComplete={handleIntroComplete}
-        />
-      )}
       {pageTransition && (
         <PageTransitionCurtain
           key={pageTransition.id}
@@ -636,6 +647,7 @@ export default function App() {
           }
           className="will-change-transform"
         >
+        <Suspense fallback={view.name === 'home' ? <HomePageSkeleton /> : <CatalogueSkeleton />}>
         {loading ? (
           view.name === 'home' ? (
             <HomePageSkeleton />
@@ -972,6 +984,7 @@ export default function App() {
             introReady={introReady}
           />
         )}
+        </Suspense>
         </motion.div>
       </main>
 
@@ -1050,6 +1063,22 @@ export default function App() {
           navigate({ name: 'policy', slug: 'cookies' });
         }}
       />
+      <AnimatePresence>
+        {showScrollTop && view.name !== 'checkout' && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 12, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.9 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Back to top"
+            className="fixed left-4 sm:left-5 bottom-5 z-30 h-10 w-10 rounded-full bg-[#073566]/90 hover:bg-[#0B4C8C] text-white shadow-[0_12px_28px_-10px_rgba(7,27,48,0.55)] border border-white/15 backdrop-blur-md inline-flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {cartToast && (
           <motion.div

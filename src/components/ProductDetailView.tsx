@@ -265,7 +265,7 @@ export function ProductDetailView({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.16, ease: EXPO_EASE }}
-              className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0A6AB8]"
+              className="text-xs font-medium text-[#0A6AB8]"
             >
               {product.categoryName}
             </motion.p>

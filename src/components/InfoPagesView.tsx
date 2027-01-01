@@ -8,7 +8,6 @@ import {
   Newspaper,
   PackageCheck,
   ShieldCheck,
-  Sparkles,
   Truck,
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -48,8 +47,8 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
             transition={{ duration: 0.56, ease: EXPO_EASE }}
             className="lg:col-span-6 space-y-5"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#0A6AB8]">
-              About Our Company
+            <p className="text-[13px] font-medium text-[#0A6AB8]">
+              About our company
             </p>
             <SplitWordText
               as="h1"
@@ -158,8 +157,8 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
           transition={{ duration: 0.56, ease: EXPO_EASE }}
           className="max-w-3xl space-y-3"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#0A6AB8]">
-            In-House Capabilities
+          <p className="text-[13px] font-medium text-[#0A6AB8]">
+            In-house capabilities
           </p>
           <SplitWordText
             as="h1"
@@ -241,8 +240,8 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
             transition={{ duration: 0.56, ease: EXPO_EASE }}
             className="lg:col-span-6 space-y-4"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#0A6AB8]">
-              Quality &amp; Sterilisation Assurance
+            <p className="text-[13px] font-medium text-[#0A6AB8]">
+              Quality &amp; sterilisation assurance
             </p>
             <SplitWordText
               as="h1"
@@ -301,9 +300,9 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
               text: 'Surgical stainless steel and gold-ringed tungsten carbide inserts verified for alignment, jaw tension, and smooth box-lock operation.',
             },
             {
-              icon: Sparkles,
+              icon: PackageCheck,
               title: 'Cleanroom Assembly',
-              text: 'Custom procedure packs assembled and double-pouched in our controlled Lancashire cleanroom environment.',
+              text: 'Custom procedure packs assembled and double-pouched in our controlled Lancashire cleanroom.',
             },
             {
               icon: Award,
@@ -330,24 +329,24 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
     const items = [
       {
         date: 'Store Update',
-        tag: 'Website Launch',
-        title: 'New Online Shop & Accounts',
+        tag: 'Online Shop',
+        title: 'Direct Online Ordering Open',
         summary:
-          'Online ordering for GP practices, private surgery clinics, and individual buyers.',
+          'Browse prices and order online directly for practices, clinics, and individual buyers.',
       },
       {
         date: 'Trade Pricing',
         tag: 'Bulk Savings',
         title: 'Quantity Discounts Available',
         summary:
-          'Automatic savings at 3+, 10+, and 25+ units for signed-in customers.',
+          'Automatic savings at 3+, 10+, and 25+ units applied directly in your cart — no sign-up required.',
       },
       {
         date: 'Checkout',
         tag: 'Payments',
         title: 'Card, PayPal, Klarna & Clearpay',
         summary:
-          'Flexible checkout methods alongside standard debit and credit cards.',
+          'Flexible checkout options alongside trade bank transfer and proforma invoicing.',
       },
     ];
     return (
@@ -398,8 +397,8 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
     return (
       <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-12 sm:py-16 space-y-10">
         <div className="max-w-3xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#0A6AB8]">
-            Checkout &amp; Billing
+          <p className="text-[13px] font-medium text-[#0A6AB8]">
+            Checkout &amp; billing
           </p>
           <SplitWordText
             as="h1"
@@ -474,8 +473,8 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
   return (
     <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-12 sm:py-16 space-y-10">
       <div className="max-w-3xl space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#0A6AB8]">
-          Trade &amp; Practice Billing
+        <p className="text-[13px] font-medium text-[#0A6AB8]">
+          Trade &amp; practice billing
         </p>
         <SplitWordText
           as="h1"
@@ -494,8 +493,8 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
         {[
           {
             icon: FileCheck2,
-            title: '1. Register Online',
-            text: 'Create a free customer account to view trade prices, bulk discount brackets, and product specifications.',
+            title: '1. Browse & Select',
+            text: 'All instrument prices, bulk discount brackets, and specifications are visible directly online — no sign-up required.',
           },
           {
             icon: ShieldCheck,

@@ -97,33 +97,11 @@
 }
 
 .brand-shimmer {
-  color: transparent;
-  background: linear-gradient(
-      108deg,
-      #eaf3ff 18%,
-      #ffffff 38%,
-      #a8d4ff 52%,
-      #eaf3ff 74%
-    )
-    0 0 / 240%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: accrington-ice-shimmer 7s ease-in-out infinite;
+  color: #ffffff;
 }
 
 .ice-shimmer {
-  color: transparent;
-  background: linear-gradient(
-      110deg,
-      #8ec5fc 20%,
-      #f0f7ff 48%,
-      #b7dcff 72%,
-      #8ec5fc 100%
-    )
-    0 0 / 220%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: accrington-ice-shimmer 6s linear infinite;
+  color: #cbe7ff;
 }
 
 .brand-char-roll {
@@ -148,12 +126,16 @@
 }
 
 button:hover .brand-char-roll > span:first-child,
-button:focus-visible .brand-char-roll > span:first-child {
+button:focus-visible .brand-char-roll > span:first-child,
+a:hover .brand-char-roll > span:first-child,
+a:focus-visible .brand-char-roll > span:first-child {
   transform: translateY(-112%);
 }
 
 button:hover .brand-char-roll > span:last-child,
-button:focus-visible .brand-char-roll > span:last-child {
+button:focus-visible .brand-char-roll > span:last-child,
+a:hover .brand-char-roll > span:last-child,
+a:focus-visible .brand-char-roll > span:last-child {
   transform: translateY(0%);
 }
 
@@ -162,7 +144,9 @@ button:focus-visible .brand-char-roll > span:last-child {
 }
 
 button:hover .brand-mark-tilt,
-button:focus-visible .brand-mark-tilt {
+button:focus-visible .brand-mark-tilt,
+a:hover .brand-mark-tilt,
+a:focus-visible .brand-mark-tilt {
   transform: rotate(-6deg) scale(1.06);
 }
 

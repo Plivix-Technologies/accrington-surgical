@@ -4,6 +4,7 @@ import { getLowestBulkUnitPriceMinor } from '../shared/bulkPricing.ts';
 import { formatDisplayMoney, type DisplayCurrency } from '../shared/money.ts';
 import type { Product } from '../shared/types.ts';
 import { ProductImageFrame } from './ProductImageFrame.tsx';
+import { viewToPath } from '../lib/seo.ts';
 
 interface ProductCardProps {
   product: Product;
@@ -112,9 +113,13 @@ export function ProductCard({
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={() => onSelect(product.slug)}
+        <a
+          href={viewToPath({ name: 'product', slug: product.slug })}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onSelect(product.slug);
+          }}
           aria-label={`View details for ${product.name}`}
           className="block w-full text-left bg-white focus-visible:outline-none cursor-pointer"
         >
@@ -126,15 +131,19 @@ export function ProductCard({
             fit={isWidePhoto ? 'cover' : 'contain'}
             hoverZoom
           />
-        </button>
+        </a>
       </div>
 
       {/* Minimal Editorial Card Footer: Quiet Metadata + Title + Price + Cart / Buy Now */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
-        <button
-          type="button"
-          onClick={() => onSelect(product.slug)}
-          className="text-left focus-visible:outline-none space-y-1 cursor-pointer"
+        <a
+          href={viewToPath({ name: 'product', slug: product.slug })}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onSelect(product.slug);
+          }}
+          className="block text-left focus-visible:outline-none space-y-1 cursor-pointer"
         >
           <p className="text-[11px] font-medium text-[#485E75] truncate">
             {product.categoryName} · <span className="font-mono">{product.sku}</span>
@@ -142,7 +151,7 @@ export function ProductCard({
           <h3 className="font-sans text-[14px] sm:text-[14.5px] font-semibold text-[#0A1E33] leading-snug line-clamp-2 group-hover:text-[#0A6AB8] transition-colors duration-200">
             {product.name}
           </h3>
-        </button>
+        </a>
 
         <div className="space-y-3 pt-0.5">
           <div className="space-y-0.5">

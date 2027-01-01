@@ -17,10 +17,10 @@ interface PageTransitionCurtainProps {
 }
 
 /**
- * Full-screen Grove & Kiln-style page curtain wipe triggered on page/product navigation:
- * 1. Sweeps up from the bottom in Accrington Surgical blue-navy, displaying the destination title.
- * 2. Swaps the view cleanly underneath at midpoint (scroll snaps to top while covered).
- * 3. Sweeps up and off the screen to reveal the new page and its staggered cards/content.
+ * Clean circular iris page transition triggered when navigating between views:
+ * 1. Expands smoothly as a circle from the center in Accrington Surgical navy.
+ * 2. Swaps the destination view underneath at midpoint (snapping scroll to top).
+ * 3. Smoothly retracts as a circle to reveal the new page cleanly.
  */
 export function PageTransitionCurtain({
   transition,
@@ -41,15 +41,15 @@ export function PageTransitionCurtain({
 
     const swapTimer = window.setTimeout(() => {
       onMidpoint();
-    }, 340);
+    }, 360);
 
     const exitTimer = window.setTimeout(() => {
       setPhase('exit');
-    }, 440);
+    }, 450);
 
     const doneTimer = window.setTimeout(() => {
       onComplete();
-    }, 920);
+    }, 960);
 
     return () => {
       window.clearTimeout(swapTimer);
@@ -61,77 +61,58 @@ export function PageTransitionCurtain({
   return (
     <motion.div
       aria-hidden="true"
-      initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
+      initial={{ clipPath: 'circle(0% at 50% 50%)' }}
       animate={{
         clipPath:
           phase === 'exit'
-            ? 'inset(0% 0% 100% 0%)'
-            : 'inset(0% 0% 0% 0%)',
+            ? 'circle(0% at 50% 50%)'
+            : 'circle(150% at 50% 50%)',
       }}
       transition={{
-        duration: phase === 'exit' ? 0.48 : 0.36,
+        duration: phase === 'exit' ? 0.5 : 0.4,
         ease: EXPO_EASE,
       }}
-      className={`fixed inset-0 z-[85] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#062B54] via-[#073566] to-[#0B4C8C] px-6 will-change-[clip-path] ${
+      className={`fixed inset-0 z-[85] flex flex-col items-center justify-center overflow-hidden bg-[#073566] px-6 will-change-[clip-path] ${
         phase === 'exit' ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
     >
-      {/* Subtle real surgical instrument texture matching the brand hero */}
       <img
         src={ACCRINGTON_BRAND_ASSETS.heroInstrumentsUrl}
         alt=""
         referrerPolicy="no-referrer"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-14 scale-105"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-14"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#062B54]/78 via-[#073566]/68 to-[#0B4C8C]/82"
+        className="pointer-events-none absolute inset-0 bg-[#073566]/80"
       />
 
-      {/* Centered Emblem + Destination Title + Hairline Rule */}
       <motion.div
-        initial={{ opacity: 0, y: 22 }}
+        initial={{ opacity: 0, scale: 0.96 }}
         animate={
           phase === 'exit'
-            ? { opacity: 0, y: -24, scale: 1.03 }
-            : { opacity: 1, y: 0, scale: 1 }
+            ? { opacity: 0, scale: 0.94 }
+            : { opacity: 1, scale: 1 }
         }
-        transition={{ duration: 0.36, ease: EXPO_EASE }}
-        className="relative z-10 flex flex-col items-center text-center max-w-2xl will-change-transform"
+        transition={{ duration: 0.32, ease: EXPO_EASE }}
+        className="relative z-10 flex flex-col items-center text-center max-w-xl will-change-transform"
       >
-        <div className="mb-4 inline-flex items-center gap-2.5">
+        <div className="mb-3.5 inline-flex items-center gap-2.5">
           <BrandMark className="w-7 h-7 rounded-md" onDark />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#CBE7FF]/90">
+          <span className="text-xs font-medium text-[#CBE7FF]">
             Accrington Surgical
           </span>
         </div>
 
-        <div className="line-mask">
-          <motion.p
-            initial={{ y: '112%', opacity: 0 }}
-            animate={{ y: '0%', opacity: 1 }}
-            transition={{ duration: 0.38, delay: 0.04, ease: EXPO_EASE }}
-            className="font-display text-[clamp(1.75rem,4.4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.028em] text-white"
-          >
-            {transition.label}
-          </motion.p>
-        </div>
+        <p className="font-display text-[clamp(1.75rem,4.2vw,3rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-white">
+          {transition.label}
+        </p>
 
         {transition.subtitle && (
-          <p className="mt-2 text-xs sm:text-sm text-[#CBE7FF]/85 font-medium">
+          <p className="mt-2 text-xs sm:text-sm text-[#CBE7FF]/85 font-normal">
             {transition.subtitle}
           </p>
         )}
-
-        <div className="mt-5 h-[1.5px] w-28 sm:w-36 overflow-hidden rounded-full bg-white/20">
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.42, ease: EXPO_EASE }}
-            style={{ transformOrigin: '0% 50%' }}
-            className="h-full w-full bg-[#9ED0FF]"
-          />
-        </div>
       </motion.div>
     </motion.div>
   );

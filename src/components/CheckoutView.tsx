@@ -667,7 +667,7 @@ export function CheckoutView({
                 </h2>
                 <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B]">
                   <Lock className="w-3.5 h-3.5 text-[#0A6AB8]" />
-                  <span>Provider-hosted</span>
+                  <span>Secure checkout</span>
                 </span>
               </div>
 
@@ -688,23 +688,35 @@ export function CheckoutView({
                 {(quoteData?.availablePaymentMethods || []).map((method) => (
                   <label
                     key={method.id}
-                    className={`block border rounded-lg p-4 cursor-pointer transition-colors ${
-                      paymentProvider === method.id
-                        ? 'border-[#0A6AB8] bg-[#EEF4FB]'
-                        : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]'
-                    } ${!method.ready ? 'opacity-70' : ''}`}
+                    className={`block border rounded-lg p-4 transition-colors ${
+                      !method.ready
+                        ? 'border-[#E2E8F0] bg-[#F8FAFC] opacity-65 cursor-not-allowed'
+                        : paymentProvider === method.id
+                          ? 'border-[#0A6AB8] bg-[#EEF4FB] cursor-pointer'
+                          : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8] cursor-pointer'
+                    }`}
                   >
                     <div className="flex items-start gap-3">
                       <input
                         type="radio"
                         name="paymentProvider"
                         value={method.id}
+                        disabled={!method.ready}
                         checked={paymentProvider === method.id}
-                        onChange={() => setPaymentProvider(method.id)}
-                        className="mt-1 accent-[#0A6AB8]"
+                        onChange={() => {
+                          if (method.ready) setPaymentProvider(method.id);
+                        }}
+                        className="mt-1 accent-[#0A6AB8] disabled:cursor-not-allowed"
                       />
                       <div className="flex-1">
-                        <p className="text-sm font-semibold text-[#0A1E33]">{method.label}</p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-sm font-semibold text-[#0A1E33]">{method.label}</p>
+                          {!method.ready && (
+                            <span className="text-[11px] font-medium text-[#64748B]">
+                              Unavailable
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs text-[#475569] mt-0.5">{method.description}</p>
                         <p className="text-[11px] text-[#64748B] mt-1">{method.statusNote}</p>
                       </div>
@@ -783,8 +795,8 @@ export function CheckoutView({
           <p className="flex items-start gap-2 text-[11px] text-[#64748B] leading-relaxed pt-2 border-t border-[#D4DEEA]">
             <ShieldCheck className="w-4 h-4 text-[#0A6AB8] shrink-0 mt-0.5" />
             <span>
-              Prices, stock availability, and destination rules are validated on our server. No
-              payment card details are ever stored on our servers.
+              Prices, stock availability, and delivery costs are confirmed before your order is
+              finalised. No payment card details are stored on our website.
             </span>
           </p>
         </aside>

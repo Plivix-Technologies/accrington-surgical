@@ -471,28 +471,28 @@ export async function createApp() {
     }> = [
       {
         id: 'stripe',
-        label: 'Card, Apple Pay & Google Pay (Stripe Hosted Checkout)',
-        description: 'Redirects to Stripe’s PCI-compliant hosted payment page. No card data touches our servers.',
+        label: 'Card, Apple Pay & Google Pay',
+        description: 'Pay securely via Stripe hosted checkout. No card details touch our servers.',
         ready: isStripeConfigured(),
         statusNote: isStripeConfigured()
-          ? 'Configured via server-side STRIPE_SECRET_KEY'
-          : 'Awaiting STRIPE_SECRET_KEY & STRIPE_WEBHOOK_SECRET configuration',
+          ? 'Instant confirmation via encrypted card checkout.'
+          : 'Online card payments are currently unavailable. Please choose Bank Transfer / Proforma Invoice.',
       },
       {
         id: 'paypal',
-        label: 'PayPal Checkout',
-        description: 'Verified server-side via PayPal Orders v2 API.',
+        label: 'PayPal',
+        description: 'Pay quickly with your PayPal balance or linked card.',
         ready: isPayPalConfigured(),
         statusNote: isPayPalConfigured()
-          ? `Configured (${SERVER_ENV.paypalEnv})`
-          : 'Awaiting PAYPAL_CLIENT_ID & PAYPAL_CLIENT_SECRET configuration',
+          ? 'Instant confirmation via PayPal.'
+          : 'PayPal checkout is currently unavailable. Please choose Bank Transfer / Proforma Invoice.',
       },
       {
         id: 'bank_transfer',
-        label: 'B2B Bank Transfer / Proforma Invoice',
-        description: 'Generates a formal proforma order reference for NHS Trusts and approved trade organisations.',
+        label: 'Bank Transfer / Proforma Invoice',
+        description: 'Receive an order reference immediately with bank transfer details and VAT invoice.',
         ready: true,
-        statusNote: 'Available for approved business-to-business orders subject to account verification',
+        statusNote: 'Available immediately for all UK and trade orders.',
       },
     ];
 
@@ -526,9 +526,8 @@ export async function createApp() {
           if (!isStripeConfigured()) {
             res.status(503).json({
               error:
-                'Stripe checkout is not yet configured on this server. Configure STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in server secrets, or submit a B2B Proforma / Bank Transfer order.',
+                'Online card checkout is temporarily unavailable. Please choose Bank Transfer / Proforma Invoice or contact our sales desk.',
               orderNumber: order.orderNumber,
-              missingEnvVars: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'],
             });
             return;
           }
@@ -553,9 +552,8 @@ export async function createApp() {
           if (!isPayPalConfigured()) {
             res.status(503).json({
               error:
-                'PayPal checkout is not yet configured on this server. Configure PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET in server secrets, or use B2B Proforma / Bank Transfer.',
+                'PayPal checkout is temporarily unavailable. Please choose Bank Transfer / Proforma Invoice or contact our sales desk.',
               orderNumber: order.orderNumber,
-              missingEnvVars: ['PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET'],
             });
             return;
           }
@@ -1010,13 +1008,32 @@ export async function createApp() {
           title: 'Credit Account — Accrington Surgical',
           desc: 'Apply for trade credit terms for clinics, practices, hospitals, and distributors.',
         },
+        '/track-order': {
+          title: 'Track Your Order — Accrington Surgical',
+          desc: 'Check dispatch and delivery status for your Accrington Surgical order.',
+        },
       };
+
+      const noIndexPaths = new Set([
+        '/admin',
+        '/checkout',
+        '/order-confirmed',
+        '/checkout-result',
+        '/account',
+        '/login',
+        '/register',
+      ]);
 
       let title = 'Accrington Surgical — UK Surgical Instruments & Procedure Packs';
       let desc =
         'Buy reusable stainless steel, tungsten carbide, and sterile single-use surgical instruments direct from Accrington Surgical Instrument Suppliers Ltd, Lancashire, UK.';
+      let extraHeadTags = '';
 
       const normalizedPath = req.path.replace(/\/+$/, '') || '/';
+      if (noIndexPaths.has(normalizedPath)) {
+        extraHeadTags += '  <meta name="robots" content="noindex, nofollow" />\n';
+      }
+
       if (routeMeta[normalizedPath]) {
         title = routeMeta[normalizedPath].title;
         desc = routeMeta[normalizedPath].desc;
@@ -1034,6 +1051,45 @@ export async function createApp() {
         if (prod) {
           title = `${prod.name} (${prod.sku}) — Accrington Surgical`;
           desc = prod.shortDescription;
+          const primaryImg = prod.images.find((i) => i.isPrimary)?.url || prod.images[0]?.url;
+          const absImg = primaryImg ? (primaryImg.startsWith('http') ? primaryImg : `${origin}${primaryImg}`) : undefined;
+          if (absImg) {
+            extraHeadTags += `  <meta property="og:image" content="${esc(absImg)}" />\n`;
+          }
+          const leadVariant = prod.variants[0];
+          const priceGbp = leadVariant?.priceMinor != null ? (leadVariant.priceMinor / 100).toFixed(2) : undefined;
+          const productLd = {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: prod.name,
+            sku: prod.sku,
+            description: prod.shortDescription,
+            category: prod.categoryName,
+            ...(absImg ? { image: absImg } : {}),
+            brand: { '@type': 'Brand', name: 'Accrington Surgical' },
+            ...(priceGbp
+              ? {
+                  offers: {
+                    '@type': 'Offer',
+                    priceCurrency: 'GBP',
+                    price: priceGbp,
+                    availability:
+                      (leadVariant?.quantityAvailable ?? 0) > 0
+                        ? 'https://schema.org/InStock'
+                        : 'https://schema.org/PreOrder',
+                    url: canonical,
+                  },
+                }
+              : {}),
+          };
+          extraHeadTags += `  <script type="application/ld+json">${JSON.stringify(productLd).replace(/</g, '\\u003c')}</script>\n`;
+        }
+      } else if (normalizedPath.startsWith('/policy/')) {
+        const slug = decodeURIComponent(normalizedPath.slice('/policy/'.length));
+        const pages = await storeService.getCmsPages();
+        const cmsPage = pages.find((p) => p.slug === slug);
+        if (cmsPage) {
+          title = `${cmsPage.title} — Accrington Surgical`;
         }
       }
 
@@ -1062,7 +1118,7 @@ export async function createApp() {
         )
         .replace(
           '</head>',
-          `  <link rel="canonical" href="${esc(canonical)}" />\n    <meta property="og:url" content="${esc(canonical)}" />\n  </head>`
+          `  <link rel="canonical" href="${esc(canonical)}" />\n    <meta property="og:url" content="${esc(canonical)}" />\n${extraHeadTags}  </head>`
         );
       res.status(200).type('html').send(html);
     });

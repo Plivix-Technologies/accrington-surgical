@@ -299,9 +299,17 @@ export function applyPageSeo(
       description = DEFAULT_DESC;
   }
 
+  const isPrivateRoute =
+    view.name === 'admin' ||
+    view.name === 'checkout' ||
+    view.name === 'order-confirmed' ||
+    view.name === 'checkout-result' ||
+    view.name === 'account';
+
   const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
   document.title = title;
   setMetaTag('meta[name="description"]', 'name', 'description', description);
+  setMetaTag('meta[name="robots"]', 'name', 'robots', isPrivateRoute ? 'noindex, nofollow' : 'index, follow');
   setMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
   setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
   setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);

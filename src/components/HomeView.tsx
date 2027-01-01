@@ -12,16 +12,14 @@ import type { AppView } from './Header.tsx';
 import { ProductCard } from './ProductCard.tsx';
 import {
   ArrowSwap,
-  CurtainReveal,
   EXPO_EASE,
   Reveal,
-  ScrollProgressBar,
   SplitWordText,
   StaggerItem,
-  TiltSpotlightCard,
 } from './MotionPrimitives.tsx';
 import { SurgicalHeroBackdrop } from './SurgicalBackdrop.tsx';
 import { SurgicalIrisStory } from './SurgicalIrisStory.tsx';
+import { viewToPath } from '../lib/seo.ts';
 
 interface HomeViewProps {
   categories: Category[];
@@ -42,13 +40,11 @@ interface HomeViewProps {
   introReady?: boolean;
 }
 
-const MARQUEE_ITEMS = [
+const TRUST_STRIP_ITEMS = [
   'Accrington, Lancashire',
   'Free UK courier over £150',
-  'NHS Supply Chain Ref. FAG16218',
-  'Reusable & single-use steel',
-  'In-house cleanroom packing',
-  'Dedicated ETO sterilisation',
+  'NHS Ref. FAG16218',
+  'Cleanroom & ETO sterilisation',
   'Worldwide export quotes',
 ];
 
@@ -173,7 +169,6 @@ export function HomeView({
 
   return (
     <div className="bg-[#F3F6FA]">
-      <ScrollProgressBar />
 
       {/* 1. Full-Bleed Surgical Instruments Wallpaper Hero with Text & Live Instrument Deck Directly On Top */}
       <section
@@ -237,7 +232,7 @@ export function HomeView({
                   initial={{ y: '112%', opacity: 0 }}
                   animate={introReady ? { y: '0%', opacity: 1 } : { y: '112%', opacity: 0 }}
                   transition={{ duration: 0.84, delay: 0.16, ease: EXPO_EASE }}
-                  className="block text-[#CBE7FF]"
+                  className="block"
                 >
                   clinic &amp; theatre.
                 </motion.span>
@@ -290,8 +285,8 @@ export function HomeView({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9ED0FF] shrink-0">
-                    Featured Range
+                  <span className="text-xs font-medium text-[#CBE7FF] shrink-0">
+                    Featured range
                   </span>
                   <span aria-hidden="true" className="text-white/30">·</span>
                   <span className="font-mono text-[11px] text-[#CBE7FF]/90 tabular-nums shrink-0">
@@ -384,7 +379,7 @@ export function HomeView({
             </div>
 
             {/* 4 Live-Changing Instrument Photo Cards with Staggered Grove & Kiln Curtain + Rise Transitions */}
-            <div className="relative min-h-[212px] sm:min-h-[228px]">
+            <div className="relative min-h-[196px] sm:min-h-[214px]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={`deck-page-${deckPage % totalDeckPages}`}
@@ -402,9 +397,9 @@ export function HomeView({
                       item.pricingMode === 'fixed_price' &&
                       priceMinor != null;
                     return (
-                      <motion.button
+                      <motion.a
                         key={item.id}
-                        type="button"
+                        href={viewToPath({ name: 'product', slug: item.slug })}
                         initial={{
                           opacity: 0,
                           y: 28,
@@ -422,21 +417,25 @@ export function HomeView({
                           delay: idx * 0.065,
                           ease: EXPO_EASE,
                         }}
-                        whileHover={{ y: -5 }}
+                        whileHover={{ y: -4 }}
                         whileTap={{ scale: 0.985 }}
-                        onClick={() => onNavigate({ name: 'product', slug: item.slug })}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                          e.preventDefault();
+                          onNavigate({ name: 'product', slug: item.slug });
+                        }}
                         className="group flex flex-col overflow-hidden rounded-2xl bg-white text-[#0A1E33] border border-white/40 shadow-[0_20px_42px_-20px_rgba(0,0,0,0.52)] hover:shadow-[0_28px_52px_-20px_rgba(0,0,0,0.62)] transition-shadow duration-300 text-left cursor-pointer will-change-transform"
                       >
-                        <div className="relative h-28 sm:h-32 w-full bg-[#F8FAFD] border-b border-[#E8EEF5] p-3 flex items-center justify-center overflow-hidden">
+                        <div className="relative h-24 sm:h-28 w-full bg-white border-b border-[#E8EEF5] p-3 flex items-center justify-center overflow-hidden">
                           {img?.url ? (
                             <motion.img
                               src={img.url}
                               alt={item.name}
                               referrerPolicy="no-referrer"
-                              initial={{ scale: 1.12, opacity: 0.6 }}
+                              initial={{ scale: 1.1, opacity: 0.6 }}
                               animate={{ scale: 1, opacity: 1 }}
                               transition={{
-                                duration: 0.68,
+                                duration: 0.64,
                                 delay: idx * 0.065 + 0.04,
                                 ease: EXPO_EASE,
                               }}
@@ -444,14 +443,11 @@ export function HomeView({
                               loading="eager"
                             />
                           ) : null}
-                          <span className="absolute top-2 left-2 rounded-md bg-[#0B4C8C]/90 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-white">
-                            {item.sku}
-                          </span>
                         </div>
                         <div className="p-3 sm:p-3.5 flex flex-col gap-1 flex-1 justify-between">
                           <div>
-                            <p className="text-[10.5px] font-medium text-[#0A6AB8] truncate">
-                              {item.categoryName}
+                            <p className="text-[10.5px] font-medium text-[#485E75] truncate">
+                              {item.categoryName} · <span className="font-mono">{item.sku}</span>
                             </p>
                             <h3 className="mt-0.5 text-[12.5px] sm:text-[13px] font-semibold text-[#0A1E33] group-hover:text-[#0A6AB8] leading-snug line-clamp-1 transition-colors">
                               {item.name}
@@ -468,7 +464,7 @@ export function HomeView({
                             </span>
                           </div>
                         </div>
-                      </motion.button>
+                      </motion.a>
                     );
                   })}
                 </motion.div>
@@ -478,23 +474,15 @@ export function HomeView({
         </div>
       </section>
 
-      {/* 2. Slim Deep-Navy Credential Ticker Bar */}
+      {/* 2. Calm Static Trust Strip */}
       <div
-        className="marquee-wrap overflow-hidden bg-[#073566] py-3.5 text-[#EAF3FF] border-y border-white/10"
-        aria-label="Accrington Surgical highlights"
+        className="bg-[#073566] border-y border-white/10 text-[#EAF3FF]"
+        aria-label="Accrington Surgical key facts"
       >
-        <div className="marquee-track items-center gap-10 pr-10 whitespace-nowrap will-change-transform">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
-            <span
-              key={`${item}-${idx}`}
-              className="inline-flex items-center gap-10 text-[13.5px] font-medium tracking-[-0.01em]"
-            >
-              <span className={idx % 2 === 1 ? 'font-semibold text-[#9ED0FF]' : 'text-[#EAF3FF]'}>
-                {item}
-              </span>
-              <span aria-hidden="true" className="text-xs text-[#9ED0FF]/70">
-                ·
-              </span>
+        <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-3.5 flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2 text-[12.5px] sm:text-[13px] font-medium">
+          {TRUST_STRIP_ITEMS.map((item, idx) => (
+            <span key={item} className="inline-flex items-center gap-6 whitespace-nowrap">
+              <span className={idx === 0 ? 'text-white' : 'text-[#DCEBFA]'}>{item}</span>
             </span>
           ))}
         </div>
@@ -507,8 +495,8 @@ export function HomeView({
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8">
           <div className="space-y-1.5">
-            <h2 className="font-display text-[clamp(1.8rem,3vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.028em] text-[#0A1E33]">
-              Instruments by <span className="text-[#0A6AB8]">category</span>
+            <h2 className="font-display text-[clamp(1.75rem,3vw,2.45rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[#0A1E33]">
+              Instruments by category
             </h2>
           </div>
           <Reveal delay={0.08} y={10}>
@@ -619,11 +607,11 @@ export function HomeView({
               <div key={category.id} className="space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#DCE5F0]">
                   <div>
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-baseline gap-2.5">
                       <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#0A1E33] tracking-[-0.02em]">
                         {category.name}
                       </h3>
-                      <span className="font-mono text-[11px] font-medium text-[#0A6AB8] bg-[#0A6AB8]/8 px-2 py-0.5 rounded-md tabular-nums">
+                      <span className="font-mono text-xs text-[#64748B] tabular-nums">
                         {items.length}
                       </span>
                     </div>
@@ -692,45 +680,18 @@ export function HomeView({
         onNavigate={onNavigate}
       />
 
-      {/* 5. Sculpted Architectural Navy Wave Department Showcase */}
-      <section className="relative py-16 sm:py-24 overflow-hidden bg-[#F3F6FA]">
+      {/* 5. Full-Width Deep Navy Department Band */}
+      <section className="relative py-16 sm:py-22 bg-[#073566] text-white">
         <div className="relative mx-auto max-w-[var(--container-max)] px-[var(--gutter)]">
-          <div className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.75rem] bg-gradient-to-br from-[#073566] via-[#0B4C8C] to-[#0A6AB8] px-6 sm:px-10 lg:px-14 py-14 sm:py-20 text-white shadow-[0_32px_70px_-30px_rgba(7,27,48,0.55)]">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1440 640"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 w-full h-full opacity-20"
-            >
-              <path
-                d="M -100 120 Q 380 260 720 120 T 1540 160"
-                fill="none"
-                stroke="#9ED0FF"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M -100 320 Q 380 460 720 310 T 1540 340"
-                fill="none"
-                stroke="#9ED0FF"
-                strokeWidth="1"
-              />
-              <path
-                d="M -100 500 Q 380 610 720 480 T 1540 520"
-                fill="none"
-                stroke="#CBE7FF"
-                strokeWidth="0.8"
-              />
-            </svg>
-
             <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-10 sm:mb-12">
               <div className="space-y-1.5 max-w-xl">
-                <p className="text-xs font-medium text-[#CBE7FF]">
+                <p className="text-[13px] font-medium text-[#CBE7FF]">
                   Departments
                 </p>
                 <SplitWordText
                   text="Browse by specialty"
                   inView
-                  className="font-display text-[clamp(1.8rem,3.1vw,2.65rem)] font-semibold leading-[1.1] tracking-[-0.028em] text-white"
+                  className="font-display text-[clamp(1.75rem,3vw,2.45rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-white"
                 />
               </div>
               <button
@@ -754,12 +715,16 @@ export function HomeView({
                     index={index}
                     className={isLastOrphan ? 'col-span-2 sm:col-span-2 lg:col-span-1' : ''}
                   >
-                    <motion.button
-                      type="button"
-                      whileHover={{ y: -6 }}
+                    <motion.a
+                      href={viewToPath({ name: 'catalogue', category: cat.slug })}
+                      whileHover={{ y: -5 }}
                       whileTap={{ scale: 0.98 }}
                       transition={{ duration: 0.32, ease: EXPO_EASE }}
-                      onClick={() => onNavigate({ name: 'catalogue', category: cat.slug })}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        onNavigate({ name: 'catalogue', category: cat.slug });
+                      }}
                       className={`group w-full h-full text-left bg-white/95 hover:bg-white rounded-2xl overflow-hidden flex shadow-[0_14px_30px_-18px_rgba(0,0,0,0.45)] cursor-pointer transition-colors ${
                         isLastOrphan ? 'flex-row sm:flex-row lg:flex-col items-center lg:items-stretch' : 'flex-col'
                       }`}
@@ -789,12 +754,11 @@ export function HomeView({
                           {count} {count === 1 ? 'item' : 'items'}
                         </span>
                       </div>
-                    </motion.button>
+                    </motion.a>
                   </StaggerItem>
                 );
               })}
             </div>
-          </div>
         </div>
       </section>
 
@@ -802,7 +766,7 @@ export function HomeView({
       {recentlyViewedProducts.length > 0 && (
         <section className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] pb-12">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#0A1E33] mb-8">
-            Recently <span className="text-[#0A6AB8]">viewed</span>
+            Recently viewed
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {recentlyViewedProducts.map((product, index) => (
@@ -831,8 +795,8 @@ export function HomeView({
       <section className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-14 sm:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
           <div className="space-y-1.5 max-w-2xl">
-            <h2 className="font-display text-[clamp(1.8rem,3.1vw,2.6rem)] font-semibold leading-[1.1] tracking-[-0.028em] text-[#0A1E33]">
-              From our <span className="text-[#0A6AB8]">Lancashire</span> facility
+            <h2 className="font-display text-[clamp(1.75rem,3vw,2.45rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[#0A1E33]">
+              From our Lancashire facility
             </h2>
           </div>
         </div>
@@ -840,20 +804,18 @@ export function HomeView({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8">
           {VERIFIED_COMPANY_INFO.coreServices.map((service, index) => (
             <div key={service.title} className="group space-y-4">
-              <CurtainReveal delay={index * 0.12} className="rounded-2xl">
-                <TiltSpotlightCard maxTiltDeg={3} className="rounded-2xl">
-                  <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white border border-[#D4DEEA] shadow-xs group-hover:shadow-[0_24px_48px_-24px_rgba(9,34,59,0.28)] transition-shadow duration-500">
-                    <img
-                      src={service.imageUrl}
-                      alt={service.imageAlt}
-                      referrerPolicy="no-referrer"
-                      className="photo-soft-zoom w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                </TiltSpotlightCard>
-              </CurtainReveal>
-              <Reveal delay={index * 0.1 + 0.08} y={14} className="space-y-1.5">
+              <Reveal delay={index * 0.08} y={16}>
+                <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-white border border-[#D4DEEA]">
+                  <img
+                    src={service.imageUrl}
+                    alt={service.imageAlt}
+                    referrerPolicy="no-referrer"
+                    className="photo-soft-zoom w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              </Reveal>
+              <Reveal delay={index * 0.08 + 0.05} y={12} className="space-y-1.5">
                 <h3 className="font-display text-lg font-semibold text-[#0A1E33] group-hover:text-[#0A6AB8] leading-snug tracking-[-0.015em] transition-colors">
                   {service.title}
                 </h3>
@@ -866,11 +828,10 @@ export function HomeView({
 
       {/* 7. Trade Desk Card */}
       <Reveal className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] pb-16 sm:pb-24">
-        <div className="relative rounded-3xl bg-white border border-[#D4DEEA] px-7 py-10 sm:px-12 sm:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_14px_38px_-28px_rgba(9,34,59,0.22)]">
+        <div className="relative rounded-2xl bg-white border border-[#D4DEEA] px-7 py-10 sm:px-12 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="relative space-y-2 max-w-xl">
-            <h2 className="font-display text-[clamp(1.55rem,2.5vw,2.1rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-[#0A1E33]">
-              Need a part code match or{' '}
-              <span className="text-[#0A6AB8]">bulk quote?</span>
+            <h2 className="font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-[#0A1E33]">
+              Need a part code match or bulk quote?
             </h2>
             <p className="text-sm text-[#485E75]">
               Send your tray list or part number to our Accrington sales desk.
