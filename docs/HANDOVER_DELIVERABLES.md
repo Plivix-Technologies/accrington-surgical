@@ -32,11 +32,12 @@
 ---
 
 ## 4. Security & Personal-Data Handling Approach
-- **Zero Card Storage**: Raw card numbers and CVVs never touch Accrington Surgical servers or Supabase. Only minimum provider references (`provider_reference`, `provider_checkout_id`, status, minor-unit amounts) are stored.
+- **Zero Card Storage**: Raw card numbers and CVVs never touch Accrington Surgical servers or database. Only minimum provider references (`provider_reference`, `provider_checkout_id`, status, minor-unit amounts) are stored.
 - **Server-Authoritative Commerce**: Browser-supplied prices, VAT, shipping, roles, and payment statuses are ignored. `/api/checkout/quote` and `/api/checkout/session` recalculate all integer minor-unit figures server-side.
 - **Idempotency**: Both checkout creation (`Idempotency-Key`) and Stripe webhook processing (`webhook_events` unique `(provider, provider_event_id)`) deduplicate retries so orders and stock decrements are never duplicated.
-- **Supabase Row Level Security (RLS)**: Enabled on all 18 tables (`supabase/migrations/0002_rls_and_storage.sql`). Customers can only access their own `profiles`, `addresses`, `carts`, `orders`, `order_items`, `payment_records`, and `enquiries`. A `BEFORE UPDATE` trigger blocks customers from self-escalating `profiles.role`.
-- **Storage Isolation**: `product-images` bucket allows public reads only for intended catalogue imagery and restricts writes to staff/admin; `product-documents` bucket is private and requires server-issued signed URLs or staff access.
+- **Customer Isolation**: The browser never talks to the database. The server checks the signed login on every request and returns only that customer's own orders and enquiries; the role comes from the stored account.
+- **Database**: PostgreSQL 16 in the Dokploy project "Accrington Surgical", reachable only inside the server. Tables are created and updated by `server/database.ts` when the site starts. Each order, its stock and its audit entry are saved together or not at all.
+- **Backups**: Daily at 02:30 UTC to Backblaze (off the server), prefix `accrington-surgical`, latest 30 kept. Restore from the database's Backups tab in Dokploy. They contain customer names, addresses and password hashes, so treat them as confidential.
 - **Abuse Controls**: `helmet` headers, `zod` input validation, `express-rate-limit` on auth, checkout, and enquiry routes, in-memory Bearer auth tokens (not stored in `localStorage`), and immutable `audit_events` for admin actions.
 
 ---
@@ -67,9 +68,7 @@
 
 | Variable Name | Scope | Where to Configure |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | **Public** | Hosting / AI Studio Secrets (safe for browser Supabase SDK) |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | **Public** | Hosting / AI Studio Secrets (safe for browser under RLS) |
-| `SUPABASE_SECRET_KEY` | **Secret (Server-Only)** | Server-only secret store — NEVER expose to browser or `NEXT_PUBLIC_` |
+| `DATABASE_URL` | **Secret (Server-Only)** | Dokploy, app `accrington-website`, Environment tab |
 | `STRIPE_SECRET_KEY` | **Secret (Server-Only)** | Server-only secret store (`sk_test_...` until launch approval) |
 | `STRIPE_WEBHOOK_SECRET` | **Secret (Server-Only)** | Server-only secret store (`whsec_...` for `/api/webhooks/stripe`) |
 | `APP_URL` | Public / Server | Production/staging HTTPS origin for hosted checkout return URLs |
@@ -84,4 +83,4 @@
 5. **Approved Documentation**: Upload official IFUs, sterilisation guides, and conformity documents to the private `product-documents` bucket.
 6. **Legal Policy Sign-Off**: Review and approve Privacy Policy, Cookie Policy, Shipping Policy, Returns Policy, and Terms of Sale with UK legal advisers.
 7. **Payment & Accounting Setup**: Complete Stripe UK merchant onboarding, test live-like sandbox webhooks, confirm official B2B bank transfer remittance instructions, and confirm accounting/ERP sync (e.g. Xero/Sage).
-8. **Operations & Security Readiness**: Apply Supabase migrations (`0001`–`0003`), enable Supabase automated daily backups & Point-in-Time Recovery (PITR), enforce MFA for all staff/admin accounts, set up separate dev/staging/production Supabase projects, run `npm run test:security` against live Supabase, and verify rollback/restore drills.
+8. **Operations & Security Readiness**: Separate staff logins with MFA, a restore drill from the daily backup every few months, and `npm run test:security` plus `npm run test:database` (needs `TEST_DATABASE_URL`, an empty test database) before changes to orders or accounts.

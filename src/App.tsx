@@ -815,7 +815,6 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
           />
         ) : view.name === 'account' ? (
           <AccountView
-            runtimeConfig={runtimeConfig}
             authUser={authUser}
             authToken={authToken}
             initialMode={view.mode}

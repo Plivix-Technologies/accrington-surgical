@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { createClient } from '@supabase/supabase-js';
 import { createApp } from '../server.ts';
-import { SERVER_ENV, isSupabaseAdminConfigured, isSupabaseClientConfigured } from '../server/env.ts';
 import { storeService } from '../server/storeService.ts';
 
 async function jsonRequest(
@@ -41,7 +39,7 @@ async function runTests() {
     // 1. Public config never leaks secret keys
     const pubCfg = await jsonRequest(baseUrl, '/api/public-config');
     assert.equal(pubCfg.status, 200);
-    assert.equal('supabaseSecretKey' in pubCfg.data, false, 'Secret key must never be exposed');
+    assert.equal(JSON.stringify(pubCfg.data).includes('postgres'), false, 'Database address must never be exposed');
     assert.equal('stripeSecretKey' in pubCfg.data, false, 'Stripe secret must never be exposed');
     console.log('PASS [1/8] Public config exposes zero server secrets.');
 
@@ -210,21 +208,6 @@ async function runTests() {
     });
     assert.equal(wrongEmailLookup.status, 404, 'Order lookup must reject mismatched email');
     console.log('PASS [9/9] Order tracking lookup verified (blocks mismatched emails).');
-
-    // Optional Live Supabase RLS Cross-Customer Check (runs automatically when Supabase env vars are set)
-    if (isSupabaseClientConfigured() && isSupabaseAdminConfigured()) {
-      console.log('Running live Supabase RLS cross-customer verification...');
-      const anonClient = createClient(SERVER_ENV.supabaseUrl!, SERVER_ENV.supabasePublishableKey!);
-      const { data: anonOrders } = await anonClient.from('orders').select('id').limit(5);
-      assert.equal(anonOrders?.length ?? 0, 0, 'Unauthenticated anon client must read 0 orders under RLS');
-      const { data: anonAudit } = await anonClient.from('audit_events').select('id').limit(5);
-      assert.equal(anonAudit?.length ?? 0, 0, 'Unauthenticated anon client must read 0 audit_events under RLS');
-      console.log('PASS [Supabase Live RLS] Unauthenticated client verified blocked from orders & audit_events.');
-    } else {
-      console.log(
-        'INFO [Supabase Live RLS] Skipped live Supabase network probe because NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY / SUPABASE_SECRET_KEY are not yet configured in this environment. Re-run `npm run test:security` once configured.'
-      );
-    }
 
     console.log('All security, pricing, destination, idempotency, and customer-isolation checks passed.');
   } finally {

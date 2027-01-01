@@ -178,7 +178,7 @@ export const api = {
 
   adminGetOverview: (token: string) =>
     apiFetch<{
-      persistenceMode: 'supabase_configured' | 'preview_memory';
+      persistenceMode: 'database' | 'preview_memory';
       sandboxPricingActive: boolean;
       envDiagnostics: Array<{ name: string; scope: string; configured: boolean; where: string }>;
       products: Product[];

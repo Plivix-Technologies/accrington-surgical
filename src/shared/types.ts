@@ -260,9 +260,6 @@ export interface AuditEvent {
 }
 
 export interface PublicRuntimeConfig {
-  supabaseUrl: string | null;
-  supabasePublishableKey: string | null;
-  supabaseConfigured: boolean;
   stripeConfigured: boolean;
   bankTransferEnabled: boolean;
   adminSetupRequired: boolean;
@@ -275,7 +272,6 @@ export interface AuthUser {
   organizationName: string;
   customerType: CustomerType;
   role: UserRole;
-  authMode: 'supabase' | 'preview_session';
 }
 
 export interface PublicOrderTracking {

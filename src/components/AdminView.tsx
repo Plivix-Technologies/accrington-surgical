@@ -116,69 +116,65 @@ export function AdminView({
                   : 'Staff & Administrator Sign In'}
               </h1>
               <p className="mt-1.5 text-xs text-[#4A5B70] leading-relaxed">
-                {runtimeConfig?.supabaseConfigured
-                  ? 'Sign in with a staff or administrator Supabase Auth account via the Account page.'
-                  : runtimeConfig?.adminSetupRequired
-                    ? 'Set an initial administrator password (min. 10 characters) to unlock the operations console for this preview instance. Configure SUPABASE_SECRET_KEY and staff MFA before production launch.'
-                    : 'Enter your administrator password to manage verified products, images, destinations, orders, and policies.'}
+                {runtimeConfig?.adminSetupRequired
+                  ? 'Set an administrator password (at least 10 characters) to open the operations console.'
+                  : 'Enter your administrator password to manage verified products, images, destinations, orders, and policies.'}
               </p>
             </div>
           </div>
 
-          {!runtimeConfig?.supabaseConfigured && (
-            <form onSubmit={handleAdminAuth} className="space-y-4">
-              {runtimeConfig?.adminSetupRequired && (
-                <div>
-                  <label htmlFor="adm-email" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                    Administrator Email
-                  </label>
-                  <input
-                    id="adm-email"
-                    type="email"
-                    required
-                    value={claimEmail}
-                    onChange={(e) => setClaimEmail(e.target.value)}
-                    className="w-full h-10 px-3 rounded-md border border-[#C6D3E3] text-sm"
-                  />
-                </div>
-              )}
-
+          <form onSubmit={handleAdminAuth} className="space-y-4">
+            {runtimeConfig?.adminSetupRequired && (
               <div>
-                <label htmlFor="adm-pass" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                  {runtimeConfig?.adminSetupRequired
-                    ? 'Create Administrator Password (min. 10 chars)'
-                    : 'Administrator Password'}
+                <label htmlFor="adm-email" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
+                  Administrator Email
                 </label>
                 <input
-                  id="adm-pass"
-                  type="password"
+                  id="adm-email"
+                  type="email"
                   required
-                  minLength={runtimeConfig?.adminSetupRequired ? 10 : 1}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={claimEmail}
+                  onChange={(e) => setClaimEmail(e.target.value)}
                   className="w-full h-10 px-3 rounded-md border border-[#C6D3E3] text-sm"
                 />
               </div>
+            )}
 
-              {authError && (
-                <p role="alert" className="text-xs text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-md p-3">
-                  {authError}
-                </p>
-              )}
+            <div>
+              <label htmlFor="adm-pass" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
+                {runtimeConfig?.adminSetupRequired
+                  ? 'Create Administrator Password (min. 10 chars)'
+                  : 'Administrator Password'}
+              </label>
+              <input
+                id="adm-pass"
+                type="password"
+                required
+                minLength={runtimeConfig?.adminSetupRequired ? 10 : 1}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full h-10 px-3 rounded-md border border-[#C6D3E3] text-sm"
+              />
+            </div>
 
-              <button
-                type="submit"
-                disabled={authLoading}
-                className="w-full py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-medium hover:bg-[#0B4C8C] disabled:opacity-60"
-              >
-                {authLoading
-                  ? 'Verifying...'
-                  : runtimeConfig?.adminSetupRequired
-                    ? 'Set Admin Password & Enter Console'
-                    : 'Sign In to Admin Console'}
-              </button>
-            </form>
-          )}
+            {authError && (
+              <p role="alert" className="text-xs text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-md p-3">
+                {authError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="w-full py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-medium hover:bg-[#0B4C8C] disabled:opacity-60"
+            >
+              {authLoading
+                ? 'Verifying...'
+                : runtimeConfig?.adminSetupRequired
+                  ? 'Set Admin Password & Enter Console'
+                  : 'Sign In to Admin Console'}
+            </button>
+          </form>
         </div>
       </div>
     );
@@ -357,16 +353,16 @@ export function AdminView({
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div className="bg-white border border-[#D4DEEA] rounded-lg p-5">
-                  <p className="text-xs text-[#556478]">Backend Persistence</p>
+                  <p className="text-xs text-[#556478]">Where data is saved</p>
                   <p className="mt-1 font-display text-lg font-semibold text-[#0B4C8C]">
-                    {overview.persistenceMode === 'supabase_configured'
-                      ? 'Supabase PostgreSQL Connected'
-                      : 'Local Preview Memory'}
+                    {overview.persistenceMode === 'database'
+                      ? 'Database connected'
+                      : 'Memory only'}
                   </p>
                   <p className="mt-1 text-xs text-[#4A5B70]">
-                    {overview.persistenceMode === 'supabase_configured'
-                      ? 'Connected via server-side SUPABASE_SECRET_KEY.'
-                      : 'Configure Supabase environment variables below to connect live PostgreSQL.'}
+                    {overview.persistenceMode === 'database'
+                      ? 'Orders, accounts and changes are saved in the Accrington Surgical database.'
+                      : 'Nothing is kept after a restart. Set DATABASE_URL to connect the database.'}
                   </p>
                 </div>
 
@@ -899,7 +895,7 @@ function ImageInventoryRow({
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Approved HTTPS / Supabase Storage image URL..."
+          placeholder="Approved HTTPS image URL..."
           className="md:col-span-4 h-9 px-3 rounded border border-[#C6D3E3]"
         />
         <input

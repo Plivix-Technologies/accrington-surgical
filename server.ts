@@ -11,20 +11,21 @@ import {
   SERVER_ENV,
   getEnvDiagnostics,
   isStripeConfigured,
-  isSupabaseClientConfigured,
 } from './server/env.ts';
 import {
   attachAuthOptional,
   claimFirstRunAdmin,
   isAdminSetupRequired,
-  loginPreviewAdmin,
-  loginPreviewCustomer,
-  registerPreviewCustomer,
+  loginAdmin,
+  loginCustomer,
+  registerCustomer,
   requireAdmin,
   requireAuth,
   requireStaffOrAdmin,
+  startAuth,
   type AuthenticatedRequest,
 } from './server/authSession.ts';
+import { StoreUnavailableError, closeDatabase, hasDatabase, prepareDatabase } from './server/database.ts';
 import { storeService } from './server/storeService.ts';
 import {
   createStripeCheckoutSession,
@@ -118,8 +119,63 @@ function isSafeImageUrl(url: string | null): boolean {
   }
 }
 
+/** What a Stripe event means for one of our orders, if anything. */
+function paymentFromStripeEvent(event: ReturnType<typeof verifyStripeWebhookSignature>) {
+  if (event.type === 'checkout.session.completed') {
+    const session = event.data.object;
+    const orderId = session.client_reference_id || session.metadata?.orderId;
+    if (!orderId) return undefined;
+    return {
+      orderId,
+      provider: 'stripe' as const,
+      providerReference: typeof session.payment_intent === 'string' ? session.payment_intent : session.id,
+      providerCheckoutId: session.id,
+      status: session.payment_status === 'paid' ? ('succeeded' as const) : ('pending' as const),
+    };
+  }
+
+  const object = event.data.object as { client_reference_id?: string; metadata?: Record<string, string> };
+  const orderId = object.client_reference_id || object.metadata?.orderId;
+  if (!orderId) return undefined;
+  const common = { orderId, provider: 'stripe' as const, providerReference: event.id };
+  if (event.type === 'checkout.session.expired') {
+    return { ...common, status: 'cancelled' as const, failureReason: event.type };
+  }
+  if (event.type === 'payment_intent.payment_failed') {
+    return { ...common, status: 'failed' as const, failureReason: event.type };
+  }
+  if (event.type === 'charge.dispute.created') return { ...common, status: 'disputed' as const };
+  return undefined;
+}
+
+/** Sends errors from async handlers to the error handler; Express 4 would otherwise let them stop the site. */
+function catchAsyncErrors(app: express.Express) {
+  for (const method of ['get', 'post', 'patch'] as const) {
+    const original = (app[method] as (...args: unknown[]) => unknown).bind(app);
+    (app as unknown as Record<string, unknown>)[method] = (path: unknown, ...handlers: express.RequestHandler[]) =>
+      original(
+        path,
+        ...handlers.map(
+          (handler): express.RequestHandler =>
+            (req, res, next) =>
+              Promise.resolve(handler(req, res, next)).catch(next)
+        )
+      );
+  }
+}
+
 export async function createApp() {
+  if (hasDatabase()) {
+    await prepareDatabase();
+    await startAuth();
+    await storeService.start();
+    console.log('Using the PostgreSQL database.');
+  } else {
+    console.warn('DATABASE_URL is not set: orders and accounts are kept in memory only.');
+  }
+
   const app = express();
+  catchAsyncErrors(app);
   app.set('trust proxy', 1);
 
   // Security headers compatible with iframe preview
@@ -175,61 +231,23 @@ export async function createApp() {
         return;
       }
 
+      let event: ReturnType<typeof verifyStripeWebhookSignature>;
       try {
-        const event = verifyStripeWebhookSignature(req.body, signature);
-        const claimed = await storeService.claimWebhookEvent(
-          'stripe',
-          event.id,
-          event.type,
-          req.body.toString('utf8')
-        );
-        if (!claimed) {
-          res.status(200).json({ received: true, deduplicated: true });
-          return;
-        }
-
-        if (event.type === 'checkout.session.completed') {
-          const session = event.data.object;
-          const orderId = session.client_reference_id || session.metadata?.orderId;
-          if (orderId) {
-            storeService.attachPaymentReference({
-              orderId,
-              provider: 'stripe',
-              providerReference:
-                typeof session.payment_intent === 'string' ? session.payment_intent : session.id,
-              providerCheckoutId: session.id,
-              status: session.payment_status === 'paid' ? 'succeeded' : 'pending',
-            });
-          }
-        } else if (event.type === 'checkout.session.expired' || event.type === 'payment_intent.payment_failed') {
-          const obj = event.data.object as { client_reference_id?: string; metadata?: Record<string, string> };
-          const orderId = obj.client_reference_id || obj.metadata?.orderId;
-          if (orderId) {
-            storeService.attachPaymentReference({
-              orderId,
-              provider: 'stripe',
-              providerReference: event.id,
-              status: event.type === 'checkout.session.expired' ? 'cancelled' : 'failed',
-              failureReason: event.type,
-            });
-          }
-        } else if (event.type === 'charge.dispute.created') {
-          const dispute = event.data.object as { metadata?: Record<string, string> };
-          const orderId = dispute.metadata?.orderId;
-          if (orderId) {
-            storeService.attachPaymentReference({
-              orderId,
-              provider: 'stripe',
-              providerReference: event.id,
-              status: 'disputed',
-            });
-          }
-        }
-
-        res.status(200).json({ received: true });
+        event = verifyStripeWebhookSignature(req.body, signature);
       } catch {
         res.status(400).json({ error: 'Invalid Stripe webhook signature.' });
+        return;
       }
+
+      // A failed save answers with an error, and Stripe then sends the event again
+      const isNew = await storeService.claimWebhookEvent(
+        'stripe',
+        event.id,
+        event.type,
+        req.body.toString('utf8'),
+        paymentFromStripeEvent(event)
+      );
+      res.status(200).json(isNew ? { received: true } : { received: true, deduplicated: true });
     }
   );
 
@@ -240,9 +258,6 @@ export async function createApp() {
   // -------------------------------------------------------------------------
   app.get('/api/public-config', (_req, res) => {
     res.json({
-      supabaseUrl: SERVER_ENV.supabaseUrl,
-      supabasePublishableKey: SERVER_ENV.supabasePublishableKey,
-      supabaseConfigured: isSupabaseClientConfigured(),
       stripeConfigured: isStripeConfigured(),
       bankTransferEnabled: true,
       adminSetupRequired: isAdminSetupRequired(),
@@ -308,9 +323,10 @@ export async function createApp() {
     }
 
     try {
-      const result = await registerPreviewCustomer(parsed.data);
+      const result = await registerCustomer(parsed.data);
       res.status(201).json(result);
     } catch (err) {
+      if (err instanceof StoreUnavailableError) throw err;
       res.status(409).json({ error: err instanceof Error ? err.message : 'Registration failed.' });
     }
   });
@@ -328,7 +344,7 @@ export async function createApp() {
       return;
     }
 
-    const result = await loginPreviewCustomer(parsed.data.email, parsed.data.password);
+    const result = await loginCustomer(parsed.data.email, parsed.data.password);
     if (!result) {
       res.status(401).json({ error: 'Invalid email or password.' });
       return;
@@ -354,6 +370,7 @@ export async function createApp() {
       const result = await claimFirstRunAdmin(parsed.data.email, parsed.data.password);
       res.status(201).json(result);
     } catch (err) {
+      if (err instanceof StoreUnavailableError) throw err;
       res.status(403).json({ error: err instanceof Error ? err.message : 'Admin setup unavailable.' });
     }
   });
@@ -365,7 +382,7 @@ export async function createApp() {
       return;
     }
 
-    const result = await loginPreviewAdmin(parsed.data.password);
+    const result = await loginAdmin(parsed.data.password);
     if (!result) {
       res.status(401).json({ error: 'Invalid administrator credentials.' });
       return;
@@ -400,7 +417,7 @@ export async function createApp() {
       return;
     }
 
-    const quote = await storeService.validateAndQuoteCheckout(parsed.data);
+    const quote = await storeService.quoteCheckout(parsed.data);
     const availablePaymentMethods: Array<{
       id: 'stripe' | 'bank_transfer';
       label: string;
@@ -462,15 +479,19 @@ export async function createApp() {
             return;
           }
           const stripeSession = await createStripeCheckoutSession(order);
-          storeService.attachPaymentReference({
-            orderId: order.id,
-            provider: 'stripe',
-            providerReference: stripeSession.sessionId,
-            providerCheckoutId: stripeSession.sessionId,
-            status: 'pending',
-          });
+          // The same order sent twice must not turn a finished payment back to pending
+          const withPayment =
+            order.payment && order.payment.status !== 'pending'
+              ? order
+              : await storeService.attachPaymentReference({
+                  orderId: order.id,
+                  provider: 'stripe',
+                  providerReference: stripeSession.sessionId,
+                  providerCheckoutId: stripeSession.sessionId,
+                  status: 'pending',
+                });
           res.status(201).json({
-            order,
+            order: withPayment,
             deduplicated,
             provider: 'stripe',
             redirectUrl: stripeSession.checkoutUrl,
@@ -479,21 +500,27 @@ export async function createApp() {
         }
 
         // B2B Bank Transfer / Proforma Invoice
-        storeService.attachPaymentReference({
-          orderId: order.id,
-          provider: 'bank_transfer',
-          providerReference: `PROFORMA-${order.orderNumber}`,
-          status: 'pending',
-        });
+        const withPayment =
+          order.payment ??
+          (
+            await storeService.attachPaymentReference({
+              orderId: order.id,
+              provider: 'bank_transfer',
+              providerReference: `PROFORMA-${order.orderNumber}`,
+              status: 'pending',
+            })
+          )?.payment ??
+          null;
 
         res.status(201).json({
-          order,
+          order: { ...order, payment: withPayment },
           deduplicated,
           provider: 'bank_transfer',
           proformaInstructions:
             'Thank you. Our team will contact you to confirm the bank details, delivery and VAT invoice.',
         });
       } catch (err) {
+        if (err instanceof StoreUnavailableError) throw err;
         res.status(400).json({ error: err instanceof Error ? err.message : 'Checkout validation failed.' });
       }
     }
@@ -748,6 +775,7 @@ export async function createApp() {
       );
       res.json({ order: refunded });
     } catch (err) {
+      if (err instanceof StoreUnavailableError) throw err;
       res.status(400).json({ error: err instanceof Error ? err.message : 'Refund failed.' });
     }
   });
@@ -864,6 +892,21 @@ export async function createApp() {
     });
   }
 
+  app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (res.headersSent) return next(err);
+    if (err instanceof StoreUnavailableError) {
+      res.status(503).json({ error: err.message });
+      return;
+    }
+    const status = (err as { status?: number })?.status;
+    if (status && status >= 400 && status < 500) {
+      res.status(status).json({ error: 'The request could not be read.' });
+      return;
+    }
+    console.error('Request failed:', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  });
+
   return app;
 }
 
@@ -873,9 +916,19 @@ const isDirectRun =
   (process.argv[1].endsWith('server.ts') || process.argv[1].endsWith('server.js'));
 
 if (isDirectRun) {
-  createApp().then((app) => {
-    app.listen(SERVER_ENV.port, '0.0.0.0', () => {
-      console.log(`Accrington Surgical storefront server listening on http://0.0.0.0:${SERVER_ENV.port}`);
+  createApp()
+    .then((app) => {
+      const server = app.listen(SERVER_ENV.port, '0.0.0.0', () => {
+        console.log(`Accrington Surgical storefront server listening on http://0.0.0.0:${SERVER_ENV.port}`);
+      });
+      // Finish what is being saved before a new version takes over
+      process.once('SIGTERM', () => {
+        server.close(() => void closeDatabase().finally(() => process.exit(0)));
+        setTimeout(() => process.exit(0), 8000).unref();
+      });
+    })
+    .catch((err) => {
+      console.error('The site could not start:', err instanceof Error ? err.message : err);
+      process.exit(1);
     });
-  });
 }

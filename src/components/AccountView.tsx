@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { LogOut, ShieldCheck } from 'lucide-react';
 import { formatMinorMoney } from '../shared/money.ts';
-import type { AuthUser, CustomerType, Enquiry, Order, PublicRuntimeConfig } from '../shared/types.ts';
+import type { AuthUser, CustomerType, Enquiry, Order } from '../shared/types.ts';
 import { api } from '../lib/api.ts';
-import { getBrowserSupabase } from '../lib/supabaseClient.ts';
 import { CustomSelect } from './CustomSelect.tsx';
 import { AccountHistorySkeleton } from './LoadingSkeleton.tsx';
 
@@ -19,7 +18,6 @@ const CUSTOMER_TYPE_OPTIONS = [
 ];
 
 interface AccountViewProps {
-  runtimeConfig: PublicRuntimeConfig | null;
   authUser: AuthUser | null;
   authToken: string | null;
   initialMode?: 'login' | 'register';
@@ -29,7 +27,6 @@ interface AccountViewProps {
 }
 
 export function AccountView({
-  runtimeConfig,
   authUser,
   authToken,
   initialMode = 'login',
@@ -68,49 +65,6 @@ export function AccountView({
     setLoading(true);
 
     try {
-      const supabase = getBrowserSupabase(runtimeConfig);
-      if (supabase) {
-        if (mode === 'register') {
-          const { data, error: signUpErr } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: { full_name: fullName, organization_name: organizationName, customer_type: customerType },
-            },
-          });
-          if (signUpErr) throw new Error(signUpErr.message);
-          if (!data.session?.access_token || !data.user) {
-            throw new Error('Account created. Please verify your email address before signing in.');
-          }
-          onAuthSuccess(
-            {
-              id: data.user.id,
-              email: data.user.email || email,
-              fullName,
-              organizationName,
-              customerType,
-              role: 'customer',
-              authMode: 'supabase',
-            },
-            data.session.access_token
-          );
-          return;
-        } else {
-          const { data, error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
-          if (signInErr || !data.session?.access_token) {
-            throw new Error(signInErr?.message || 'Invalid email or password.');
-          }
-          const meRes = await fetch('/api/auth/me', {
-            headers: { Authorization: `Bearer ${data.session.access_token}` },
-          });
-          const meData = (await meRes.json()) as { user: AuthUser | null };
-          if (!meData.user) throw new Error('Unable to resolve verified user profile.');
-          onAuthSuccess(meData.user, data.session.access_token);
-          return;
-        }
-      }
-
-      // Preview session fallback when Supabase Auth env vars are not yet configured
       const res =
         mode === 'register'
           ? await api.registerCustomer({ email, password, fullName, organizationName, customerType })

@@ -5,12 +5,8 @@ import 'dotenv/config';
  * Never logs or returns secret values to client code.
  */
 export const SERVER_ENV = {
-  // Public Supabase variables (safe for RLS-protected browser client)
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || null,
-  supabasePublishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || null,
-
-  // Server-only Supabase secret key (NEVER sent to browser)
-  supabaseSecretKey: process.env.SUPABASE_SECRET_KEY?.trim() || null,
+  // The shop's own PostgreSQL database (SERVER-ONLY, contains the password)
+  databaseUrl: process.env.DATABASE_URL?.trim() || null,
 
   // Payment provider secrets (SERVER-ONLY)
   stripeSecretKey: process.env.STRIPE_SECRET_KEY?.trim() || null,
@@ -21,14 +17,6 @@ export const SERVER_ENV = {
   port: Number(process.env.PORT || 3000),
 };
 
-export function isSupabaseClientConfigured(): boolean {
-  return Boolean(SERVER_ENV.supabaseUrl && SERVER_ENV.supabasePublishableKey);
-}
-
-export function isSupabaseAdminConfigured(): boolean {
-  return Boolean(SERVER_ENV.supabaseUrl && SERVER_ENV.supabaseSecretKey);
-}
-
 export function isStripeConfigured(): boolean {
   return Boolean(SERVER_ENV.stripeSecretKey);
 }
@@ -36,22 +24,10 @@ export function isStripeConfigured(): boolean {
 export function getEnvDiagnostics() {
   return [
     {
-      name: 'NEXT_PUBLIC_SUPABASE_URL',
-      scope: 'public',
-      configured: Boolean(SERVER_ENV.supabaseUrl),
-      where: 'AI Studio Secrets / hosting environment (safe for browser)',
-    },
-    {
-      name: 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
-      scope: 'public',
-      configured: Boolean(SERVER_ENV.supabasePublishableKey),
-      where: 'AI Studio Secrets / hosting environment (safe for browser with RLS)',
-    },
-    {
-      name: 'SUPABASE_SECRET_KEY',
+      name: 'DATABASE_URL',
       scope: 'secret',
-      configured: Boolean(SERVER_ENV.supabaseSecretKey),
-      where: 'Server-only secret environment (NEVER prefix with NEXT_PUBLIC_)',
+      configured: Boolean(SERVER_ENV.databaseUrl),
+      where: 'Dokploy, accrington-website, Environment tab (the address of the Accrington Surgical database)',
     },
     {
       name: 'STRIPE_SECRET_KEY',
