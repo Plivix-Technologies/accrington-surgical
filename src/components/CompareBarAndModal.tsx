@@ -1,3 +1,4 @@
+import { Photo } from './Photo.tsx';
 import { GitCompareArrows, ShoppingBag, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { formatDisplayMoney, type DisplayCurrency } from '../shared/money.ts';
@@ -9,6 +10,7 @@ interface CompareBarAndModalProps {
   modalOpen: boolean;
   displayCurrency: DisplayCurrency;
   isAuthenticated?: boolean;
+  onRequireAuth?: () => void;
   onOpenModal: () => void;
   onCloseModal: () => void;
   onRemove: (productId: string) => void;
@@ -22,6 +24,7 @@ export function CompareBarAndModal({
   modalOpen,
   displayCurrency,
   isAuthenticated = false,
+  onRequireAuth,
   onOpenModal,
   onCloseModal,
   onRemove,
@@ -143,7 +146,7 @@ export function CompareBarAndModal({
                             <div className="space-y-2.5">
                               <div className="relative h-32 rounded-2xl border border-[#E8EEF5] bg-white p-2 flex items-center justify-center overflow-hidden">
                                 {img?.url ? (
-                                  <img
+                                  <Photo
                                     src={img.url}
                                     alt={img.altText || p.name}
                                     referrerPolicy="no-referrer"
@@ -232,9 +235,11 @@ export function CompareBarAndModal({
                           key={p.id}
                           className="py-3 px-4 font-mono text-sm font-semibold text-[#0A1E33] tabular-nums"
                         >
-                          {p.variants[0]?.priceMinor !== null && p.variants[0]?.priceMinor !== undefined
-                            ? formatDisplayMoney(p.variants[0].priceMinor, displayCurrency)
-                            : 'Quote on request'}
+                          {p.variants[0]?.priceMinor == null
+                            ? 'Quote on request'
+                            : isAuthenticated
+                              ? formatDisplayMoney(p.variants[0].priceMinor, displayCurrency)
+                            : 'Log in to see price'}
                         </td>
                       ))}
                     </tr>
@@ -245,13 +250,14 @@ export function CompareBarAndModal({
                           <button
                             type="button"
                             onClick={() => {
-                              onQuickAction(p);
+                              if (p.onlineSaleEnabled && !isAuthenticated) onRequireAuth?.();
+                              else onQuickAction(p);
                               onCloseModal();
                             }}
-                            className="btn-curtain w-full py-2.5 px-3 rounded-full bg-[#0B4C8C] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                            className="btn-curtain w-full py-2.5 px-3 rounded-md bg-[#0B4C8C] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                           >
                             <ShoppingBag className="w-3.5 h-3.5" />
-                            {p.onlineSaleEnabled ? 'Add to Cart' : 'Add to Quote'}
+                            {!p.onlineSaleEnabled ? 'Add to quote' : isAuthenticated ? 'Add to cart' : 'Log in to buy'}
                           </button>
                         </td>
                       ))}

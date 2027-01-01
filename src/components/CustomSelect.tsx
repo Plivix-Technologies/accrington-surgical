@@ -64,9 +64,9 @@ export function CustomSelect({
 
   const triggerStyles =
     variant === 'dark'
-      ? 'h-8 pl-2.5 pr-2 rounded-full bg-transparent text-[11px] font-mono text-[#D6E6F7] hover:text-white hover:bg-white/10'
+      ? 'h-8 pl-2.5 pr-2 rounded-md bg-transparent text-sm font-medium text-white/85 hover:text-white hover:bg-white/10'
       : variant === 'compact'
-        ? 'h-9 px-3 rounded-lg border border-[#CBD5E1] bg-white text-xs font-medium text-[#0A1E33] hover:border-[#0A6AB8]/60 shadow-[0_1px_2px_rgba(10,30,51,0.04)]'
+        ? 'h-10 px-3 rounded-md border border-[#B9C8D8] bg-white text-sm font-medium text-[#0A1E33] hover:border-[#0A6AB8]/60 shadow-[0_1px_2px_rgba(10,30,51,0.04)]'
         : 'h-10 px-3 rounded-lg border border-[#C6D3E3] bg-white text-sm text-[#0A1E33] hover:border-[#0A6AB8]/60 shadow-[0_1px_2px_rgba(10,30,51,0.04)]';
 
   const openRing =

@@ -1,23 +1,18 @@
-import { ACCRINGTON_BRAND_ASSETS } from '../shared/verifiedCatalogue.ts';
-
 interface BrandMarkProps {
   className?: string;
-  onDark?: boolean;
 }
 
-export function BrandMark({ className = 'w-9 h-9', onDark = false }: BrandMarkProps) {
+const WEB = '/src/assets/images/accrington/web/';
+
+export function BrandMark({ className = 'h-11 w-auto' }: BrandMarkProps) {
   return (
-    <span
-      className={`inline-flex items-center justify-center shrink-0 overflow-hidden rounded-md ${
-        onDark ? 'bg-white p-1 shadow-xs' : 'bg-white'
-      } ${className}`}
-    >
-      <img
-        src={ACCRINGTON_BRAND_ASSETS.logoUrl}
-        alt="Accrington Surgical emblem"
-        className="w-full h-full object-contain"
-        loading="eager"
-      />
-    </span>
+    <img
+      src={`${WEB}logo-blue-96.webp`}
+      srcSet={`${WEB}logo-blue-96.webp 1x, ${WEB}logo-blue-192.webp 2x`}
+      alt=""
+      width={96}
+      height={87}
+      className={`shrink-0 object-contain ${className}`}
+    />
   );
 }

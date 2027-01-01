@@ -244,11 +244,11 @@ export function AccountView({
       <div className="bg-white border border-[#D4DEEA] rounded-lg p-7 sm:p-8 space-y-6">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#0B4C8C]">
-            {mode === 'login' ? 'Sign in' : 'Create account'}
+            {mode === 'login' ? 'Login' : 'Register'}
           </h1>
           <p className="mt-1 text-sm text-[#556478]">
             {mode === 'login'
-              ? 'Sign in to view prices and place orders online.'
+              ? 'Log in to see prices and place orders online.'
               : 'Register a free account to see prices and bulk discounts.'}
           </p>
         </div>
@@ -264,7 +264,7 @@ export function AccountView({
               mode === 'login' ? 'bg-white text-[#0B4C8C] shadow-xs' : 'text-[#556478]'
             }`}
           >
-            Sign In
+            Login
           </button>
           <button
             type="button"
@@ -360,9 +360,9 @@ export function AccountView({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-medium hover:bg-[#0B4C8C] disabled:opacity-60"
+            className="w-full py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold hover:bg-[#073566] cursor-pointer disabled:opacity-60"
           >
-            {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
+            {loading ? 'Please wait...' : mode === 'login' ? 'Login' : 'Create account'}
           </button>
         </form>
 

@@ -1,3 +1,4 @@
+import { Photo } from './Photo.tsx';
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -33,13 +34,13 @@ interface ProductDetailViewProps {
   displayCurrency: DisplayCurrency;
   isAuthenticated?: boolean;
   wishlistIds: string[];
-  compareIds: string[];
   isSaved: boolean;
   isCompared: boolean;
   onChangeCountry: (code: string) => void;
-  onBack: () => void;
+  onOpenCategory: () => void;
+  onOpenShop: () => void;
   onSelectProduct: (slug: string) => void;
-  onRequireAuth?: () => void;
+  onRequireAuth: () => void;
   onAddToBasket: (
     product: Product,
     variant: ProductVariant,
@@ -70,11 +71,11 @@ export function ProductDetailView({
   displayCurrency,
   isAuthenticated = false,
   wishlistIds,
-  compareIds,
   isSaved,
   isCompared,
   onChangeCountry,
-  onBack,
+  onOpenCategory,
+  onOpenShop,
   onSelectProduct,
   onRequireAuth,
   onAddToBasket,
@@ -147,31 +148,38 @@ export function ProductDetailView({
     .filter((p): p is Product => Boolean(p))
     .slice(0, 4);
 
+  const mainActionLabel = !isPricedOnline
+    ? 'Ask for a quote'
+    : isAuthenticated
+      ? 'Add to cart'
+      : 'Log in to see price';
+
+  const handleMainAction = () => {
+    if (!selectedVariant) return;
+    if (isPricedOnline && !isAuthenticated) {
+      onRequireAuth();
+      return;
+    }
+    onAddToBasket(product, selectedVariant, quantity, isPricedOnline ? 'order' : 'quote', true);
+  };
+
   return (
-    <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-8 sm:py-12 space-y-16">
-      <motion.div
-        initial={{ opacity: 0, x: -12 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.44, ease: EXPO_EASE }}
-      >
-        <button
-          type="button"
-          onClick={onBack}
-          className="editorial-link inline-flex items-center gap-1.5 text-sm font-medium text-[#485E75] cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Catalogue
+    <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-6 sm:py-8 space-y-8 lg:space-y-10">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[#485E75]">
+        <button type="button" onClick={onOpenShop} className="cursor-pointer hover:text-[#0A6AB8] hover:underline">
+          Online shop
         </button>
-      </motion.div>
+        <span aria-hidden="true">/</span>
+        <button type="button" onClick={onOpenCategory} className="cursor-pointer hover:text-[#0A6AB8] hover:underline">
+          {product.categoryName}
+        </button>
+      </nav>
 
       {/* Main Two-Column Product Detail View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
         {/* Left: Clean Product Gallery with Grove & Kiln Curtain Aperture Reveal */}
-        <motion.div
-          initial={{ clipPath: 'inset(10% 0% 0% 0% round 22px)', opacity: 0, scale: 1.04 }}
-          animate={{ clipPath: 'inset(0% 0% 0% 0% round 16px)', opacity: 1, scale: 1 }}
-          transition={{ duration: 0.78, delay: 0.06, ease: EXPO_EASE }}
-          className="lg:col-span-6 space-y-3 lg:sticky lg:top-24 will-change-transform"
+        <div
+          className="lg:col-span-6 space-y-3 lg:sticky lg:top-32"
         >
           <div className="relative bg-white border border-[#D4DEEA] rounded-2xl overflow-hidden shadow-xs">
             <AnimatePresence mode="wait" initial={false}>
@@ -240,7 +248,7 @@ export function ProductDetailView({
                   }`}
                 >
                   {img.url ? (
-                    <img
+                    <Photo
                       src={img.url}
                       alt={img.altText}
                       referrerPolicy="no-referrer"
@@ -251,46 +259,32 @@ export function ProductDetailView({
               ))}
             </div>
           )}
-        </motion.div>
+        </div>
 
         {/* Right: Full Product Details, Actions & Specifications Table */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.62, delay: 0.14, ease: EXPO_EASE }}
+        <div
           className="lg:col-span-6 space-y-6"
         >
           <div className="space-y-2">
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.16, ease: EXPO_EASE }}
-              className="text-xs font-medium text-[#0A6AB8]"
-            >
-              {product.categoryName}
-            </motion.p>
             <SplitWordText
               as="h1"
               text={product.name}
-              delay={0.2}
-              stagger={0.04}
-              className="font-display text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium text-[#0A1E33] leading-[1.06]"
+              className="font-display text-[clamp(1.7rem,2.6vw,2.4rem)] font-medium text-[#0A1E33] leading-[1.12]"
             />
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.56, delay: 0.3, ease: EXPO_EASE }}
+            <p
               className="text-[15px] text-[#475569] leading-relaxed"
             >
               {product.fullDescription}
-            </motion.p>
+            </p>
           </div>
 
           {/* Live Price, Stock & SKU Metadata */}
           <div className="space-y-2 pb-5 border-b border-[#E2E8F0]">
             <div className="flex flex-wrap items-baseline gap-2.5">
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-[#0A6AB8] tabular-nums">
-                {selectedVariant?.priceMinor !== null && selectedVariant?.priceMinor !== undefined
+              <p className="text-2xl sm:text-3xl font-semibold text-[#0A1E33] tabular-nums">
+                {isPricedOnline && !isAuthenticated
+                  ? 'Log in to see price'
+                  : selectedVariant?.priceMinor !== null && selectedVariant?.priceMinor !== undefined
                   ? (() => {
                       const applied = getAppliedBulkTier(quantity, selectedVariant.priceMinor);
                       return formatDisplayMoney(
@@ -300,7 +294,7 @@ export function ProductDetailView({
                     })()
                   : 'Quote on Request'}
               </p>
-              {selectedVariant?.priceMinor != null && (
+              {isAuthenticated && selectedVariant?.priceMinor != null && (
                 <span className="text-xs text-[#64748B]">ex. VAT</span>
               )}
               {selectedVariant && selectedVariant.quantityAvailable > 0 && (
@@ -312,8 +306,8 @@ export function ProductDetailView({
             </div>
             <p className="text-xs text-[#64748B]">
               Code <span className="font-mono text-[#0A1E33]">{selectedVariant?.sku || product.sku}</span>
-              {selectedVariant?.packSize ? ` · ${selectedVariant.packSize}` : ''}
-              {product.nhsFrameworkRef ? ` · NHS Ref ${product.nhsFrameworkRef}` : ''}
+              {selectedVariant?.packSize ? `, ${selectedVariant.packSize}` : ''}
+              {product.nhsFrameworkRef ? `, NHS ref ${product.nhsFrameworkRef}` : ''}
             </p>
           </div>
 
@@ -339,13 +333,15 @@ export function ProductDetailView({
                       <p className="text-sm font-medium text-[#0A1E33]">{v.label}</p>
                       <p className="font-mono text-[11px] text-[#64748B] mt-0.5">
                         {v.sku}
-                        {v.dimensions ? ` · ${v.dimensions}` : ''}
+                        {v.dimensions ? `, ${v.dimensions}` : ''}
                       </p>
                     </div>
                     <span className="font-mono text-sm font-semibold text-[#0A1E33] tabular-nums shrink-0">
-                      {v.priceMinor !== null
-                        ? formatDisplayMoney(v.priceMinor, displayCurrency)
-                        : 'Quote'}
+                      {v.priceMinor === null
+                        ? 'Quote'
+                        : isAuthenticated
+                          ? formatDisplayMoney(v.priceMinor, displayCurrency)
+                          : ''}
                     </span>
                   </button>
                 ))}
@@ -379,57 +375,31 @@ export function ProductDetailView({
             </div>
           </div>
 
-          {/* Primary Actions: Direct Buy Now & Add to Cart */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
-            {isPricedOnline && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleMainAction}
+              className="btn-curtain h-12 min-w-[180px] flex-1 cursor-pointer rounded-md bg-[#0B4C8C] px-6 text-[15px] font-semibold text-white"
+            >
+              {mainActionLabel}
+            </button>
+            {isPricedOnline && isAuthenticated && (
               <button
                 type="button"
                 onClick={() => {
-                  if (!selectedVariant) return;
-                  onBuyNowVariant(product, selectedVariant, quantity, 'order');
+                  if (selectedVariant) onBuyNowVariant(product, selectedVariant, quantity, 'order');
                 }}
-                className="btn-curtain col-span-2 sm:flex-1 sm:min-w-[160px] h-12 px-6 rounded-full bg-[#0B4C8C] text-white text-sm font-semibold active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="btn-outline-curtain h-12 cursor-pointer rounded-md border border-[#0B4C8C]/45 bg-white px-6 text-[15px] font-semibold text-[#0B4C8C]"
               >
-                Buy Now
+                Buy now
               </button>
             )}
 
             <button
               type="button"
-              onClick={() => {
-                if (!selectedVariant) return;
-                onAddToBasket(
-                  product,
-                  selectedVariant,
-                  quantity,
-                  isPricedOnline ? 'order' : 'quote',
-                  true
-                );
-              }}
-              className={`h-12 px-5 sm:px-6 rounded-full text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer ${
-                isPricedOnline
-                  ? 'btn-outline-curtain border border-[#0B4C8C]/35 bg-white text-[#0B4C8C] sm:flex-1 sm:min-w-[160px]'
-                  : 'btn-curtain col-span-2 sm:flex-1 bg-[#0B4C8C] text-white'
-              }`}
-            >
-              {isPricedOnline ? (
-                <>
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Add to Cart</span>
-                </>
-              ) : (
-                <>
-                  <FileText className="w-4 h-4" />
-                  <span>Request Quote</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
               onClick={() => onToggleSave(product.id)}
               aria-pressed={isSaved}
-              className={`h-12 px-5 rounded-full border text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              className={`h-12 px-5 rounded-md border text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 isSaved
                   ? 'border-[#0A6AB8] bg-[#EEF4FB] text-[#0A6AB8]'
                   : 'border-[#D4DEEA] bg-white text-[#485E75] hover:border-[#0A6AB8]'
@@ -441,7 +411,12 @@ export function ProductDetailView({
           </div>
 
           {/* Bulk Quantity Bracket Discount Table */}
-          {isPricedOnline && selectedVariant?.priceMinor != null && (() => {
+          {isPricedOnline && !isAuthenticated && (
+            <p className="text-sm text-[#485E75]">
+              Buy 3 or more and save 10%, 10 or more 15%, 25 or more 20%.
+            </p>
+          )}
+          {isPricedOnline && isAuthenticated && selectedVariant?.priceMinor != null && (() => {
             const tiers = getBulkTiers(selectedVariant.priceMinor);
             const lowest = tiers[tiers.length - 1];
             return (
@@ -457,7 +432,7 @@ export function ProductDetailView({
                   </span>
                 </p>
                 <div className="overflow-hidden rounded-xl border border-[#D4DEEA] bg-white">
-                  <div className="grid grid-cols-3 bg-[#0B4C8C] text-white text-xs font-semibold px-4 py-2.5">
+                  <div className="grid grid-cols-3 bg-[#0B4C8C] text-white text-sm font-semibold px-4 py-2.5">
                     <span>Quantity</span>
                     <span className="text-center">Price each</span>
                     <span className="text-right">You save</span>
@@ -470,7 +445,7 @@ export function ProductDetailView({
                           key={tier.minQty}
                           type="button"
                           onClick={() => setQuantity(tier.minQty)}
-                          className={`w-full grid grid-cols-3 items-center px-4 py-2.5 text-xs transition-colors cursor-pointer ${
+                          className={`w-full grid grid-cols-3 items-center px-4 py-3 text-sm transition-colors cursor-pointer ${
                             isActive
                               ? 'bg-[#EEF4FB] font-semibold text-[#0A1E33]'
                               : 'hover:bg-[#F8FAFD] text-[#0A1E33]'
@@ -492,30 +467,16 @@ export function ProductDetailView({
             );
           })()}
 
-          {/* F2 Medical Reference: 3-Card Service Trust Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl bg-[#F3F6FA] border border-[#D4DEEA] p-3.5 space-y-1">
-              <Truck className="w-4 h-4 text-[#0A6AB8]" />
-              <p className="text-xs font-semibold text-[#0A1E33]">Fast UK Dispatch</p>
-              <p className="text-[11px] text-[#485E75] leading-snug">
-                Direct from our Lancashire warehouse
-              </p>
-            </div>
-            <div className="rounded-xl bg-[#F3F6FA] border border-[#D4DEEA] p-3.5 space-y-1">
-              <PackageCheck className="w-4 h-4 text-[#0A6AB8]" />
-              <p className="text-xs font-semibold text-[#0A1E33]">Free UK Delivery</p>
-              <p className="text-[11px] text-[#485E75] leading-snug">
-                On mainland UK orders over £150
-              </p>
-            </div>
-            <div className="rounded-xl bg-[#F3F6FA] border border-[#D4DEEA] p-3.5 space-y-1">
-              <Percent className="w-4 h-4 text-[#0A6AB8]" />
-              <p className="text-xs font-semibold text-[#0A1E33]">Up to 20% Off</p>
-              <p className="text-[11px] text-[#485E75] leading-snug">
-                Multi-quantity bulk bracket savings
-              </p>
-            </div>
-          </div>
+          <ul className="space-y-1.5 text-sm text-[#485E75]">
+            <li className="flex items-center gap-2.5">
+              <Truck className="h-[18px] w-[18px] shrink-0 text-[#0A6AB8]" />
+              Sent from our warehouse in Lancashire
+            </li>
+            <li className="flex items-center gap-2.5">
+              <PackageCheck className="h-[18px] w-[18px] shrink-0 text-[#0A6AB8]" />
+              Free mainland UK delivery on orders over £150
+            </li>
+          </ul>
 
           {/* Delivery Destination Selector */}
           <div className="p-4 rounded-lg bg-[#F3F6FA] border border-[#D4DEEA] space-y-2">
@@ -611,7 +572,7 @@ export function ProductDetailView({
               {isCompared ? 'In Comparison' : 'Compare'}
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Related Products */}
@@ -620,25 +581,22 @@ export function ProductDetailView({
           <SplitWordText
             as="h2"
             text="Related instruments"
-            inView
             className="font-display text-2xl sm:text-3xl font-semibold text-[#0A1E33]"
           />
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5">
             {relatedProducts.map((item, idx) => (
-              <StaggerItem key={item.id} index={idx}>
+              <StaggerItem key={item.id}>
                 <ProductCard
                   product={item}
                   displayCurrency={displayCurrency}
                   isAuthenticated={isAuthenticated}
                   onRequireAuth={onRequireAuth}
                   isSaved={wishlistIds.includes(item.id)}
-                  isCompared={compareIds.includes(item.id)}
                   onSelect={onSelectProduct}
                   onBuyNow={onBuyNowProduct}
                   onAddToCart={onAddToCart}
                   onToggleSave={onToggleSave}
                   onQuickView={onQuickView}
-                  onToggleCompare={onToggleCompare}
                 />
               </StaggerItem>
             ))}
@@ -651,31 +609,48 @@ export function ProductDetailView({
           <SplitWordText
             as="h2"
             text="Recently viewed"
-            inView
             className="font-display text-2xl font-bold text-[#0A1E33]"
           />
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5">
             {recentlyViewedProducts.map((item, idx) => (
-              <StaggerItem key={item.id} index={idx}>
+              <StaggerItem key={item.id}>
                 <ProductCard
                   product={item}
                   displayCurrency={displayCurrency}
                   isAuthenticated={isAuthenticated}
                   onRequireAuth={onRequireAuth}
                   isSaved={wishlistIds.includes(item.id)}
-                  isCompared={compareIds.includes(item.id)}
                   onSelect={onSelectProduct}
                   onBuyNow={onBuyNowProduct}
                   onAddToCart={onAddToCart}
                   onToggleSave={onToggleSave}
                   onQuickView={onQuickView}
-                  onToggleCompare={onToggleCompare}
                 />
               </StaggerItem>
             ))}
           </div>
         </section>
       )}
+
+      {/* Phone: the main button stays within thumb reach */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-[#D4DEEA] bg-white px-[var(--gutter)] py-3 lg:hidden">
+        {isPricedOnline && isAuthenticated && selectedVariant?.priceMinor != null && (
+          <p className="shrink-0 text-lg font-semibold tabular-nums text-[#0A1E33]">
+            {formatDisplayMoney(
+              (getAppliedBulkTier(quantity, selectedVariant.priceMinor)?.unitPriceMinor ??
+                selectedVariant.priceMinor) * quantity,
+              displayCurrency
+            )}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={handleMainAction}
+          className="btn-curtain h-12 flex-1 cursor-pointer rounded-md bg-[#0B4C8C] px-5 text-[15px] font-semibold text-white"
+        >
+          {mainActionLabel}
+        </button>
+      </div>
     </div>
   );
 }

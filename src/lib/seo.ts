@@ -57,7 +57,7 @@ export function viewToPath(view: AppView): string {
     case 'policy':
       return `/policy/${encodeURIComponent(view.slug)}`;
     case 'account':
-      return '/account';
+      return view.mode === 'register' ? '/register' : '/account';
     case 'admin':
       return '/admin';
   }
@@ -114,7 +114,8 @@ export function pathToView(pathname: string, search = ''): AppView {
     const slug = decodeURIComponent(cleaned.slice('/policy/'.length));
     return slug ? { name: 'policy', slug } : { name: 'home' };
   }
-  if (cleaned === '/account' || cleaned === '/login' || cleaned === '/register') {
+  if (cleaned === '/register') return { name: 'account', mode: 'register' };
+  if (cleaned === '/account' || cleaned === '/login') {
     return { name: 'account' };
   }
   if (cleaned === '/admin') return { name: 'admin' };

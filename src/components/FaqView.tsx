@@ -11,7 +11,6 @@ export function FaqView({ onContact }: FaqViewProps) {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <p className="text-xs font-medium text-[#0B4C8C]">Customer Information</p>
       <h1 className="mt-1.5 font-display text-3xl font-bold text-[#0B4C8C]">
         Frequently Asked Questions
       </h1>

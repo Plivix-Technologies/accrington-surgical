@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Globe2, Search, SlidersHorizontal, X } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import type { DisplayCurrency } from '../shared/money.ts';
 import type { Category, Product, ShippingZone } from '../shared/types.ts';
 import { ProductCard } from './ProductCard.tsx';
 import { CustomSelect } from './CustomSelect.tsx';
-import { EXPO_EASE, SplitWordText, StaggerItem } from './MotionPrimitives.tsx';
 
 interface CatalogueViewProps {
   categories: Category[];
@@ -17,16 +15,13 @@ interface CatalogueViewProps {
   displayCurrency: DisplayCurrency;
   isAuthenticated?: boolean;
   wishlistIds: string[];
-  compareIds: string[];
   onChangeCountry: (code: string) => void;
-  onChangeCurrency: (currency: DisplayCurrency) => void;
   onSelectProduct: (slug: string) => void;
   onBuyNow: (product: Product) => void;
   onAddToCart: (product: Product) => void;
-  onRequireAuth?: () => void;
+  onRequireAuth: () => void;
   onToggleSave: (productId: string) => void;
   onQuickView: (product: Product) => void;
-  onToggleCompare: (productId: string) => void;
 }
 
 const USAGE_OPTIONS = [
@@ -60,7 +55,6 @@ export function CatalogueView({
   displayCurrency,
   isAuthenticated = false,
   wishlistIds,
-  compareIds,
   onChangeCountry,
   onSelectProduct,
   onBuyNow,
@@ -68,12 +62,12 @@ export function CatalogueView({
   onRequireAuth,
   onToggleSave,
   onQuickView,
-  onToggleCompare,
 }: CatalogueViewProps) {
   const [categorySlug, setCategorySlug] = useState(initialCategory || 'all');
   const [search, setSearch] = useState(initialSearch || '');
   const [usageType, setUsageType] = useState('all');
   const [availabilityMode, setAvailabilityMode] = useState<'all' | 'online_now' | 'quote_only'>('all');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [sortBy, setSortBy] = useState<'featured' | 'name_asc' | 'price_asc' | 'price_desc'>('featured');
 
   useEffect(() => {
@@ -157,210 +151,196 @@ export function CatalogueView({
   const hasActiveFilters =
     categorySlug !== 'all' || search.trim() !== '' || usageType !== 'all' || availabilityMode !== 'all';
 
+  // Sorting by price would give prices away to visitors who are not logged in.
+  const sortOptions = isAuthenticated
+    ? SORT_OPTIONS
+    : SORT_OPTIONS.filter((o) => !o.value.startsWith('price'));
+
+  const filterCount =
+    (categorySlug !== 'all' ? 1 : 0) + (usageType !== 'all' ? 1 : 0) + (availabilityMode !== 'all' ? 1 : 0);
+
   return (
-    <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-6 sm:py-9 space-y-5">
-      {/* Compact Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#DCE5F0]">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.44, ease: EXPO_EASE }}
-          className="space-y-1 min-w-0"
-        >
-          <SplitWordText
-            key={activeCategoryObj ? activeCategoryObj.slug : 'all'}
-            as="h1"
-            text={activeCategoryObj ? activeCategoryObj.name : 'Online Shop'}
-            delay={0.03}
-            stagger={0.035}
-            className="font-display text-[clamp(1.75rem,3.4vw,2.65rem)] font-semibold leading-[1.08] text-[#0A1E33]"
-          />
-          {activeCategoryObj?.description && (
-            <p className="text-sm text-[#485E75] max-w-[58ch] leading-snug line-clamp-2">
-              {activeCategoryObj.description}
-            </p>
-          )}
-        </motion.div>
+    <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-7 sm:py-10">
+      <h1 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight">
+        {activeCategoryObj ? activeCategoryObj.name : 'Online shop'}
+      </h1>
+      {activeCategoryObj?.description && (
+        <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-[#485E75]">
+          {activeCategoryObj.description}
+        </p>
+      )}
 
-        <div className="w-full sm:w-52 shrink-0">
-          <label htmlFor="cat-country" className="block text-[11px] font-medium text-[#64748B] mb-1">
-            Deliver to
-          </label>
-          <CustomSelect
-            id="cat-country"
-            value={selectedCountry}
-            onChange={onChangeCountry}
-            options={countryOptions}
-            variant="compact"
-            align="right"
-            leadingIcon={<Globe2 className="w-3.5 h-3.5 text-[#0A6AB8]" />}
-            menuClassName="sm:w-64"
-          />
-        </div>
-      </div>
-
-      {/* Category Pills — wrapped cleanly with zero scrollbars */}
-      <div
-        role="tablist"
-        aria-label="Product categories"
-        className="flex flex-wrap items-center gap-2"
-      >
+      <div className="mt-6 grid gap-x-10 lg:mt-8 lg:grid-cols-[232px_minmax(0,1fr)]">
         <button
           type="button"
-          role="tab"
-          aria-selected={categorySlug === 'all'}
-          onClick={() => setCategorySlug('all')}
-          className={`h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-            categorySlug === 'all'
-              ? 'bg-[#0B4C8C] text-white shadow-xs'
-              : 'bg-white border border-[#D4DEEA] text-[#334155] hover:border-[#0A6AB8]/60 hover:text-[#0B4C8C]'
-          }`}
+          onClick={() => setFiltersOpen((open) => !open)}
+          aria-expanded={filtersOpen}
+          aria-controls="shop-filters"
+          className="mb-4 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-[#B9C8D8] bg-white text-[15px] font-semibold text-[#0A1E33] lg:hidden"
         >
-          All <span className="ml-1 font-mono text-[10.5px] opacity-80">{products.length}</span>
+          <SlidersHorizontal className="h-[18px] w-[18px]" />
+          {filtersOpen ? 'Hide filters' : filterCount ? `Filters (${filterCount})` : 'Filters'}
         </button>
 
-        {categories.map((cat) => {
-          const count = products.filter((p) => p.categorySlug === cat.slug).length;
-          const active = categorySlug === cat.slug;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setCategorySlug(cat.slug)}
-              className={`h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#0B4C8C] text-white shadow-xs'
-                  : 'bg-white border border-[#D4DEEA] text-[#334155] hover:border-[#0A6AB8]/60 hover:text-[#0B4C8C]'
-              }`}
-            >
-              {cat.name} <span className="ml-1 font-mono text-[10.5px] opacity-80">{count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Clean Filter & Sort Toolbar with Custom Dropdowns */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
-        <div className="sm:col-span-2 lg:col-span-5 relative">
-          <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, code, or size..."
-            className="w-full h-9 pl-9 pr-3 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#0A1E33] placeholder:text-[#64748B] focus:border-[#0A6AB8] focus:outline-none transition-colors shadow-[0_1px_2px_rgba(10,30,51,0.04)]"
+        <aside
+          id="shop-filters"
+          aria-label="Filters"
+          className={`${filtersOpen ? 'block' : 'hidden'} mb-8 space-y-7 lg:sticky lg:top-32 lg:mb-0 lg:block lg:self-start`}
+        >
+          <FilterGroup
+            title="Category"
+            value={categorySlug}
+            onChange={(value) => {
+              setCategorySlug(value);
+              setFiltersOpen(false);
+            }}
+            options={[
+              { value: 'all', label: 'All products', count: products.length },
+              ...categories.map((cat) => ({
+                value: cat.slug,
+                label: cat.name,
+                count: products.filter((p) => p.categorySlug === cat.slug).length,
+              })),
+            ]}
           />
-        </div>
-
-        <div className="lg:col-span-2">
-          <CustomSelect
-            id="usage-filter"
-            ariaLabel="Instrument type"
-            value={usageType}
-            onChange={setUsageType}
-            options={USAGE_OPTIONS}
-            variant="compact"
-          />
-        </div>
-
-        <div className="lg:col-span-2">
-          <CustomSelect
-            id="availability-filter"
-            ariaLabel="Order mode"
+          <FilterGroup title="Type" value={usageType} onChange={setUsageType} options={USAGE_OPTIONS} />
+          <FilterGroup
+            title="How to order"
             value={availabilityMode}
-            onChange={(val) => setAvailabilityMode(val as typeof availabilityMode)}
+            onChange={(value) => setAvailabilityMode(value as typeof availabilityMode)}
             options={ORDER_MODE_OPTIONS}
-            variant="compact"
           />
-        </div>
+          <div>
+            <label htmlFor="cat-country" className="mb-2 block text-[15px] font-semibold text-[#0A1E33]">
+              Deliver to
+            </label>
+            <CustomSelect
+              id="cat-country"
+              value={selectedCountry}
+              onChange={onChangeCountry}
+              options={countryOptions}
+              variant="compact"
+            />
+            {activeZone && !activeZone.onlineCheckoutEnabled && (
+              <p className="mt-2 text-sm text-[#92400E]">
+                We send a quote for orders to {activeZone.countryName}.
+              </p>
+            )}
+          </div>
+        </aside>
 
-        <div className="sm:col-span-2 lg:col-span-3">
-          <CustomSelect
-            id="sort-catalogue"
-            ariaLabel="Sort products"
-            value={sortBy}
-            onChange={(val) => setSortBy(val as typeof sortBy)}
-            options={SORT_OPTIONS}
-            variant="compact"
-            align="right"
-            leadingIcon={<SlidersHorizontal className="w-3.5 h-3.5 text-[#0A6AB8]" />}
-          />
-        </div>
-      </div>
-
-      {/* Slim Status Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>
-            <strong className="text-[#0A1E33] font-semibold">{filteredProducts.length}</strong>{' '}
-            {filteredProducts.length === 1 ? 'item' : 'items'}
-            {search.trim() ? ` for “${search.trim()}”` : ''}
-          </span>
-          {activeZone && !activeZone.onlineCheckoutEnabled && (
-            <span className="text-[#92400E] font-medium">
-              · {activeZone.countryName}: Export quote required
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className="hidden sm:inline text-[#64748B]">
-            {displayCurrency === 'GBP' ? 'Excl. VAT' : `Shown in ${displayCurrency}`}
-          </span>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-[#0A6AB8] hover:underline font-medium cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-              Reset
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Product Grid */}
-      {filteredProducts.length === 0 ? (
-        <div className="py-14 px-4 text-center bg-white border border-[#DCE5F0] rounded-2xl space-y-3">
-          <p className="font-display text-lg font-semibold text-[#0A1E33]">
-            No matching instruments found
-          </p>
-          <p className="text-sm text-[#475569]">
-            Try clearing a filter or contact our team to source an unlisted code.
-          </p>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="btn-curtain px-5 py-2.5 rounded-full bg-[#0B4C8C] text-white text-xs font-semibold transition-colors cursor-pointer"
-          >
-            Show All Items
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {filteredProducts.map((product, index) => (
-            <StaggerItem key={`${categorySlug}-${usageType}-${availabilityMode}-${product.id}`} index={index}>
-              <ProductCard
-                product={product}
-                displayCurrency={displayCurrency}
-                isAuthenticated={isAuthenticated}
-                onRequireAuth={onRequireAuth}
-                isSaved={wishlistIds.includes(product.id)}
-                isCompared={compareIds.includes(product.id)}
-                onSelect={onSelectProduct}
-                onBuyNow={onBuyNow}
-                onAddToCart={onAddToCart}
-                onToggleSave={onToggleSave}
-                onQuickView={onQuickView}
-                onToggleCompare={onToggleCompare}
+        <div>
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <div className="relative min-w-[200px] flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#5A6E82]" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Filter these products"
+                placeholder="Filter by name, code or size"
+                className="h-10 w-full rounded-md border border-[#B9C8D8] bg-white pl-11 pr-3 text-base text-[#0A1E33] placeholder:text-[#5A6E82] focus:border-[#0A6AB8] focus:outline-none lg:text-sm"
               />
-            </StaggerItem>
-          ))}
+            </div>
+            <div className="w-48">
+              <CustomSelect
+                id="sort-catalogue"
+                ariaLabel="Sort products"
+                value={isAuthenticated || !sortBy.startsWith('price') ? sortBy : 'featured'}
+                onChange={(val) => setSortBy(val as typeof sortBy)}
+                options={sortOptions}
+                variant="compact"
+                align="right"
+              />
+            </div>
+          </div>
+
+          <div className="mb-4 flex items-center justify-between gap-4 text-sm text-[#485E75]">
+            <p aria-live="polite">
+              {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
+              {search.trim() ? ` for “${search.trim()}”` : ''}
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="cursor-pointer font-semibold text-[#0B4C8C] underline underline-offset-4"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+
+          {filteredProducts.length === 0 ? (
+            <div className="rounded-lg bg-white px-6 py-14 text-center">
+              <p className="font-display text-xl font-semibold text-[#0A1E33]">Nothing matches these filters</p>
+              <p className="mt-2 text-[15px] text-[#485E75]">
+                Clear them to see everything, or contact us with the code you need.
+              </p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn-curtain mt-5 h-11 cursor-pointer rounded-md bg-[#0B4C8C] px-6 text-sm font-semibold text-white"
+              >
+                Show all products
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3">
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  displayCurrency={displayCurrency}
+                  isAuthenticated={isAuthenticated}
+                  onRequireAuth={onRequireAuth}
+                  isSaved={wishlistIds.includes(product.id)}
+                  onSelect={onSelectProduct}
+                  onBuyNow={onBuyNow}
+                  onAddToCart={onAddToCart}
+                  onToggleSave={onToggleSave}
+                  onQuickView={onQuickView}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
+  );
+}
+
+interface FilterGroupProps {
+  title: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: Array<{ value: string; label: string; count?: number }>;
+}
+
+function FilterGroup({ title, value, onChange, options }: FilterGroupProps) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-[15px] font-semibold text-[#0A1E33]">{title}</legend>
+      {options.map((opt) => (
+        <label
+          key={opt.value}
+          className={`flex cursor-pointer items-center gap-2.5 py-[5px] text-[15px] hover:text-[#0A6AB8] ${
+            value === opt.value ? 'font-semibold text-[#0B4C8C]' : 'text-[#33485E]'
+          }`}
+        >
+          <input
+            type="radio"
+            name={title}
+            checked={value === opt.value}
+            onChange={() => onChange(opt.value)}
+            className="h-4 w-4 shrink-0 accent-[#0B4C8C]"
+          />
+          <span className="flex-1">{opt.label}</span>
+          {opt.count !== undefined && (
+            <span className="text-sm font-normal tabular-nums text-[#5A6E82]">{opt.count}</span>
+          )}
+        </label>
+      ))}
+    </fieldset>
   );
 }

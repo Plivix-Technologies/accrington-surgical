@@ -53,7 +53,7 @@ export function CookieBanner({
               <button
                 type="button"
                 onClick={() => onSave(true)}
-                className="btn-curtain px-4 py-2 rounded-full bg-[#0B4C8C] text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                className="btn-curtain px-4 py-2 rounded-md bg-[#0B4C8C] text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
               >
                 Accept Analytics
               </button>

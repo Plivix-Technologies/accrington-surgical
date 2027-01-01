@@ -1,3 +1,4 @@
+import { Photo } from './Photo.tsx';
 import { Minus, Plus, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAppliedBulkTier } from '../shared/bulkPricing.ts';
@@ -22,6 +23,8 @@ export function BasketDrawer({
   open,
   items,
   displayCurrency,
+  isAuthenticated = false,
+  onRequireAuth,
   onClose,
   onUpdateQty,
   onRemove,
@@ -85,7 +88,7 @@ export function BasketDrawer({
               </button>
             </div>
 
-            {orderItems.length > 0 && (
+            {isAuthenticated && orderItems.length > 0 && (
               <div className="px-6 py-3.5 bg-[#F3F6FA] border-b border-[#D4DEEA] space-y-2">
                 <p className="text-xs text-[#485E75]">
                   {remainingForFreeMinor > 0 ? (
@@ -138,7 +141,7 @@ export function BasketDrawer({
                             <li key={item.variantId} className="py-4 flex gap-3.5 items-start">
                               <div className="w-14 h-12 rounded-xl border border-[#E8EEF5] bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
                                 {item.imageUrl ? (
-                                  <img
+                                  <Photo
                                     src={item.imageUrl}
                                     alt={item.productName}
                                     referrerPolicy="no-referrer"
@@ -197,6 +200,7 @@ export function BasketDrawer({
                                     </button>
                                   </div>
 
+                                  {isAuthenticated && (
                                   <div className="text-right">
                                     {appliedTier && (
                                       <p className="font-mono text-[10px] text-[#64748B] line-through tabular-nums">
@@ -207,6 +211,7 @@ export function BasketDrawer({
                                       {formatDisplayMoney(effectiveUnit * item.quantity, displayCurrency)}
                                     </p>
                                   </div>
+                                  )}
                                 </div>
                               </div>
                             </li>
@@ -226,7 +231,7 @@ export function BasketDrawer({
                           <li key={item.variantId} className="py-4 flex gap-3.5 items-start">
                             <div className="w-14 h-12 rounded-xl border border-[#E8EEF5] bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
                               {item.imageUrl ? (
-                                <img
+                                <Photo
                                   src={item.imageUrl}
                                   alt={item.productName}
                                   referrerPolicy="no-referrer"
@@ -291,7 +296,21 @@ export function BasketDrawer({
 
             {items.length > 0 && (
               <div className="p-6 border-t border-[#D4DEEA] bg-[#F3F6FA] space-y-3">
-                {orderItems.length > 0 && (
+                {orderItems.length > 0 && !isAuthenticated && (
+                  <>
+                    <p className="text-sm text-[#485E75]">
+                      Log in to see prices and check out. Your cart will still be here.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onRequireAuth}
+                      className="btn-curtain w-full cursor-pointer rounded-md bg-[#0B4C8C] py-3 text-sm font-semibold text-white"
+                    >
+                      Log in to check out
+                    </button>
+                  </>
+                )}
+                {orderItems.length > 0 && isAuthenticated && (
                   <>
                     {bulkSavingsMinor > 0 && (
                       <div className="flex items-center justify-between text-xs text-[#15803D] font-medium">
@@ -310,7 +329,7 @@ export function BasketDrawer({
                     <button
                       type="button"
                       onClick={onProceedCheckout}
-                      className="btn-curtain w-full py-3 rounded-full bg-[#0B4C8C] text-white text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer"
+                      className="btn-curtain w-full py-3 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer"
                     >
                       Proceed to Checkout
                     </button>

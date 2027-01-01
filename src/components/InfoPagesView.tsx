@@ -1,24 +1,11 @@
-import {
-  Award,
-  Building2,
-  CheckCircle2,
-  CreditCard,
-  FileCheck2,
-  Microscope,
-  Newspaper,
-  PackageCheck,
-  ShieldCheck,
-  Truck,
-} from 'lucide-react';
-import { motion } from 'motion/react';
+import { Photo } from './Photo.tsx';
+import { CheckCircle2 } from 'lucide-react';
 import {
   ACCRINGTON_BRAND_ASSETS,
   VERIFIED_COMPANY_INFO,
 } from '../shared/verifiedCatalogue.ts';
 import type { AppView } from './Header.tsx';
 import {
-  ArrowSwap,
-  EXPO_EASE,
   SplitWordText,
   StaggerItem,
 } from './MotionPrimitives.tsx';
@@ -41,101 +28,77 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
     return (
       <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-12 sm:py-16 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.56, ease: EXPO_EASE }}
+          <div
             className="lg:col-span-6 space-y-5"
           >
-            <p className="text-[13px] font-medium text-[#0A6AB8]">
-              About our company
-            </p>
             <SplitWordText
               as="h1"
               text="Accrington Surgical Instrument Suppliers Ltd"
-              delay={0.05}
-              stagger={0.045}
-              className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold text-[#0A1E33] leading-[1.08] tracking-[-0.03em]"
+              className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08] tracking-[-0.03em]"
             />
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.52, delay: 0.18, ease: EXPO_EASE }}
+            <p
               className="text-[15px] text-[#485E75] leading-relaxed"
             >
               Based in Accrington, Lancashire, we supply reusable stainless steel, tungsten
               carbide, and sterile single-use surgical instruments across the UK and worldwide.
-            </motion.p>
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.52, delay: 0.26, ease: EXPO_EASE }}
+            </p>
+            <p
               className="text-[15px] text-[#485E75] leading-relaxed"
             >
               Direct online ordering for GP practices, private clinics, dental and podiatry
               surgeries, and individual buyers.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.34, ease: EXPO_EASE }}
+            </p>
+            <div
               className="flex flex-wrap gap-3 pt-2"
             >
               <button
                 type="button"
                 onClick={() => onNavigate({ name: 'catalogue' })}
-                className="group/btn btn-curtain h-11 px-6 rounded-full bg-[#0B4C8C] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                className="group/btn btn-curtain h-11 px-6 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 <span>Browse Online Shop</span>
-                <ArrowSwap />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate({ name: 'contact' })}
-                className="btn-outline-curtain h-11 px-6 rounded-full border border-[#0B4C8C]/35 bg-white text-[#0B4C8C] text-sm font-semibold cursor-pointer"
+                className="btn-outline-curtain h-11 px-6 rounded-md border border-[#0B4C8C]/35 bg-white text-[#0B4C8C] text-sm font-semibold cursor-pointer"
               >
                 Request a Quote
               </button>
-            </motion.div>
-          </motion.div>
-          <motion.div
-            initial={{ clipPath: 'inset(12% 0% 0% 0% round 24px)', opacity: 0, scale: 1.05 }}
-            animate={{ clipPath: 'inset(0% 0% 0% 0% round 24px)', opacity: 1, scale: 1 }}
-            transition={{ duration: 0.78, delay: 0.1, ease: EXPO_EASE }}
-            className="lg:col-span-6 will-change-transform"
+            </div>
+          </div>
+          <div
+            className="lg:col-span-6"
           >
-            <div className="overflow-hidden rounded-3xl border border-[#D4DEEA] bg-white shadow-sm">
-              <img
+            <div className="overflow-hidden rounded-lg bg-white">
+              <Photo
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 src={ACCRINGTON_BRAND_ASSETS.tcSetShowcaseUrl}
                 alt="Accrington Surgical tungsten carbide needle holders and dissecting scissors"
                 referrerPolicy="no-referrer"
-                className="aspect-[16/11] w-full object-cover"
+                className="aspect-[6/5] w-full object-cover"
               />
             </div>
-          </motion.div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              icon: Building2,
               title: 'Private Healthcare Focus',
               text: 'Online ordering and multi-quantity discounts for GP practices, private surgery clinics, podiatrists, dentists, and individual clinical buyers.',
             },
             {
-              icon: PackageCheck,
               title: 'Stocked in Lancashire',
               text: 'Dispatched straight from our warehouse in Clayton-le-Moors, Accrington (BB5 5JB) with fast UK courier delivery and export quotes.',
             },
             {
-              icon: ShieldCheck,
-              title: 'Clear Online Pricing',
-              text: 'Transparent unit prices with automatic bulk discounts at 3+, 10+, and 25+ units.',
+              title: 'Clear Account Pricing',
+              text: 'Log in for unit prices, with automatic bulk discounts at 3+, 10+, and 25+ units.',
             },
-          ].map((card, idx) => (
-            <StaggerItem key={card.title} index={idx}>
-              <div className="h-full rounded-2xl bg-white border border-[#D4DEEA] p-6 space-y-3 card-lift">
-                <card.icon className="w-6 h-6 text-[#0A6AB8]" />
+          ].map((card) => (
+            <StaggerItem key={card.title}>
+              <div className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-3">
                 <h2 className="font-display text-lg font-semibold text-[#0A1E33]">
                   {card.title}
                 </h2>
@@ -151,56 +114,31 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
   if (page === 'services') {
     return (
       <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-12 sm:py-16 space-y-12">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.56, ease: EXPO_EASE }}
+        <div
           className="max-w-3xl space-y-3"
         >
-          <p className="text-[13px] font-medium text-[#0A6AB8]">
-            In-house capabilities
-          </p>
           <SplitWordText
             as="h1"
             text="Surgical Supply, Cleanroom Packing & ETO Sterilisation"
-            delay={0.06}
-            stagger={0.04}
-            className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold text-[#0A1E33] leading-[1.08]"
+            className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08]"
           />
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.52, delay: 0.2, ease: EXPO_EASE }}
+          <p
             className="text-[15px] text-[#485E75] leading-relaxed"
           >
             From individual reusable theatre steel to custom sterile procedure packs processed in
             our own facility, every service is handled directly by our Lancashire team.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-          {VERIFIED_COMPANY_INFO.coreServices.map((svc, idx) => (
-            <motion.div
+          {VERIFIED_COMPANY_INFO.coreServices.map((svc) => (
+            <div
               key={svc.title}
-              initial={{
-                opacity: 0,
-                y: 28,
-                clipPath: 'inset(12% 0% 0% 0% round 16px)',
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-                clipPath: 'inset(0% 0% 0% 0% round 16px)',
-              }}
-              transition={{
-                duration: 0.68,
-                delay: 0.14 + idx * 0.1,
-                ease: EXPO_EASE,
-              }}
-              className="group rounded-2xl bg-white border border-[#D4DEEA] overflow-hidden flex flex-col card-lift will-change-transform"
+              className="group rounded-2xl bg-white border border-[#D4DEEA] overflow-hidden flex flex-col"
             >
               <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#E8EEF5]">
-                <img
+                <Photo
+                sizes="(min-width: 1024px) 50vw, 100vw"
                   src={svc.imageUrl}
                   alt={svc.imageAlt}
                   referrerPolicy="no-referrer"
@@ -220,10 +158,9 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
                   className="editorial-link text-xs font-semibold text-[#0B4C8C] self-start pt-3 cursor-pointer"
                 >
                   <span>Enquire about this service</span>
-                  <ArrowSwap />
                 </button>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -234,21 +171,13 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
     return (
       <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-12 sm:py-16 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.56, ease: EXPO_EASE }}
+          <div
             className="lg:col-span-6 space-y-4"
           >
-            <p className="text-[13px] font-medium text-[#0A6AB8]">
-              Quality &amp; sterilisation assurance
-            </p>
             <SplitWordText
               as="h1"
               text="Checked, packed and sterilised in Accrington"
-              delay={0.05}
-              stagger={0.045}
-              className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold text-[#0A1E33] leading-[1.08]"
+              className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08]"
             />
             <p className="text-[15px] text-[#485E75] leading-relaxed">
               Every reusable instrument and sterile single-use pack dispatched from Accrington
@@ -261,58 +190,49 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
                 'Dedicated Ethylene Oxide (ETO) chamber with biological & chemical dosimeters',
                 'Batch traceability across reusable AS-, AD-, PCT-, and single-use SU- lines',
                 'Direct technical code-matching support from our UK sales desk',
-              ].map((item, idx) => (
-                <motion.li
+              ].map((item) => (
+                <li
                   key={item}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.44, delay: 0.18 + idx * 0.06, ease: EXPO_EASE }}
                   className="flex items-start gap-2.5"
                 >
                   <CheckCircle2 className="w-4 h-4 text-[#0A6AB8] shrink-0 mt-0.5" />
                   <span>{item}</span>
-                </motion.li>
+                </li>
               ))}
             </ul>
-          </motion.div>
-          <motion.div
-            initial={{ clipPath: 'inset(12% 0% 0% 0% round 24px)', opacity: 0, scale: 1.05 }}
-            animate={{ clipPath: 'inset(0% 0% 0% 0% round 24px)', opacity: 1, scale: 1 }}
-            transition={{ duration: 0.78, delay: 0.1, ease: EXPO_EASE }}
-            className="lg:col-span-6 will-change-transform"
+          </div>
+          <div
+            className="lg:col-span-6"
           >
-            <div className="overflow-hidden rounded-3xl border border-[#D4DEEA] bg-white shadow-sm">
-              <img
+            <div className="overflow-hidden rounded-lg bg-white">
+              <Photo
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 src={ACCRINGTON_BRAND_ASSETS.etoSterilisationUrl}
                 alt="Accrington Surgical Ethylene Oxide sterilisation chamber with dosimeter pouches"
                 referrerPolicy="no-referrer"
-                className="aspect-[16/11] w-full object-cover"
+                className="aspect-[6/5] w-full object-cover"
               />
             </div>
-          </motion.div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              icon: Microscope,
               title: 'Material Inspection',
               text: 'Surgical stainless steel and gold-ringed tungsten carbide inserts verified for alignment, jaw tension, and smooth box-lock operation.',
             },
             {
-              icon: PackageCheck,
               title: 'Cleanroom Assembly',
               text: 'Custom procedure packs assembled and double-pouched in our controlled Lancashire cleanroom.',
             },
             {
-              icon: Award,
               title: 'Framework Reference',
               text: VERIFIED_COMPANY_INFO.nhsFrameworkRefNote,
             },
-          ].map((card, idx) => (
-            <StaggerItem key={card.title} index={idx}>
-              <div className="h-full rounded-2xl bg-white border border-[#D4DEEA] p-6 space-y-3 card-lift">
-                <card.icon className="w-6 h-6 text-[#0A6AB8]" />
+          ].map((card) => (
+            <StaggerItem key={card.title}>
+              <div className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-3">
                 <h2 className="font-display text-lg font-semibold text-[#0A1E33]">
                   {card.title}
                 </h2>
@@ -328,22 +248,16 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
   if (page === 'news') {
     const items = [
       {
-        date: 'Store Update',
-        tag: 'Online Shop',
         title: 'Direct Online Ordering Open',
         summary:
-          'Browse prices and order online directly for practices, clinics, and individual buyers.',
+          'Create a free account to see prices and order online, for practices, clinics and individual buyers.',
       },
       {
-        date: 'Trade Pricing',
-        tag: 'Bulk Savings',
         title: 'Quantity Discounts Available',
         summary:
-          'Automatic savings at 3+, 10+, and 25+ units applied directly in your cart — no sign-up required.',
+          'Automatic savings at 3+, 10+, and 25+ units applied directly in your cart once you are logged in.',
       },
       {
-        date: 'Checkout',
-        tag: 'Payments',
         title: 'Card, PayPal, Klarna & Clearpay',
         summary:
           'Flexible checkout options alongside trade bank transfer and proforma invoicing.',
@@ -355,23 +269,14 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
           <SplitWordText
             as="h1"
             text="News & Updates"
-            delay={0.05}
-            stagger={0.045}
             className="font-display text-[clamp(1.85rem,3.4vw,2.75rem)] font-semibold text-[#0A1E33] leading-[1.1]"
           />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {items.map((item, idx) => (
-            <StaggerItem key={item.title} index={idx}>
-              <article className="h-full rounded-2xl bg-white border border-[#D4DEEA] p-6 space-y-3 flex flex-col justify-between card-lift">
+          {items.map((item) => (
+            <StaggerItem key={item.title}>
+              <article className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#0A6AB8]">
-                      <Newspaper className="w-3.5 h-3.5" />
-                      {item.tag}
-                    </span>
-                    <span className="font-mono text-[#485E75]">{item.date}</span>
-                  </div>
                   <h2 className="font-display text-lg font-semibold text-[#0A1E33] leading-snug">
                     {item.title}
                   </h2>
@@ -383,7 +288,6 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
                   className="editorial-link text-xs font-semibold text-[#0B4C8C] self-start pt-2 cursor-pointer"
                 >
                   <span>Explore the shop</span>
-                  <ArrowSwap />
                 </button>
               </article>
             </StaggerItem>
@@ -397,15 +301,10 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
     return (
       <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-12 sm:py-16 space-y-10">
         <div className="max-w-3xl space-y-3">
-          <p className="text-[13px] font-medium text-[#0A6AB8]">
-            Checkout &amp; billing
-          </p>
           <SplitWordText
             as="h1"
             text="Payment Options"
-            delay={0.05}
-            stagger={0.05}
-            className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold text-[#0A1E33] leading-[1.08]"
+            className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08]"
           />
           <p className="text-[15px] text-[#485E75] leading-relaxed">
             Customers purchasing through our online shop can choose from multiple secure payment
@@ -436,12 +335,11 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
               badge: 'BACS / Proforma',
               text: 'Pay swiftly with PayPal or request an official proforma invoice / BACS transfer.',
             },
-          ].map((m, idx) => (
-            <StaggerItem key={m.title} index={idx}>
-              <div className="h-full rounded-2xl bg-white border border-[#D4DEEA] p-6 space-y-2.5 card-lift">
-                <CreditCard className="w-5 h-5 text-[#0A6AB8]" />
-                <p className="font-mono text-[10.5px] font-medium text-[#0A6AB8]">{m.badge}</p>
+          ].map((m) => (
+            <StaggerItem key={m.title}>
+              <div className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-2.5">
                 <h2 className="font-display text-lg font-semibold text-[#0A1E33]">{m.title}</h2>
+                <p className="text-sm font-medium text-[#0A6AB8]">{m.badge}</p>
                 <p className="text-sm text-[#485E75] leading-relaxed">{m.text}</p>
               </div>
             </StaggerItem>
@@ -460,7 +358,7 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
           <button
             type="button"
             onClick={() => onNavigate({ name: 'credit-account' })}
-            className="btn-curtain h-11 px-6 rounded-full bg-[#0B4C8C] text-white text-sm font-semibold shrink-0 cursor-pointer"
+            className="btn-curtain h-11 px-6 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold shrink-0 cursor-pointer"
           >
             View Credit Account
           </button>
@@ -473,15 +371,10 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
   return (
     <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-12 sm:py-16 space-y-10">
       <div className="max-w-3xl space-y-3">
-        <p className="text-[13px] font-medium text-[#0A6AB8]">
-          Trade &amp; practice billing
-        </p>
         <SplitWordText
           as="h1"
           text="Credit Account Applications"
-          delay={0.05}
-          stagger={0.045}
-          className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold text-[#0A1E33] leading-[1.08]"
+          className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08]"
         />
         <p className="text-[15px] text-[#485E75] leading-relaxed">
           We offer straightforward account ordering for GP practices, private hospitals, dental
@@ -492,24 +385,20 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
           {
-            icon: FileCheck2,
             title: '1. Browse & Select',
-            text: 'All instrument prices, bulk discount brackets, and specifications are visible directly online — no sign-up required.',
+            text: 'Look through the range and specifications online. Log in to see prices and bulk discounts.',
           },
           {
-            icon: ShieldCheck,
             title: '2. Submit Practice Details',
             text: 'Send your organisation name, company number, and estimated monthly instrument volume to our sales desk.',
           },
           {
-            icon: Truck,
             title: '3. Order on Terms',
             text: 'Once approved, place recurring orders against a purchase order with fast Lancashire dispatch.',
           },
-        ].map((step, idx) => (
-          <StaggerItem key={step.title} index={idx}>
-            <div className="h-full rounded-2xl bg-white border border-[#D4DEEA] p-6 space-y-2.5 card-lift">
-              <step.icon className="w-6 h-6 text-[#0A6AB8]" />
+        ].map((step) => (
+          <StaggerItem key={step.title}>
+            <div className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-2.5">
               <h2 className="font-display text-lg font-semibold text-[#0A1E33]">{step.title}</h2>
               <p className="text-sm text-[#485E75] leading-relaxed">{step.text}</p>
             </div>
@@ -521,15 +410,14 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
         <button
           type="button"
           onClick={() => onNavigate({ name: 'contact' })}
-          className="group/btn btn-curtain h-11 px-6 rounded-full bg-[#0B4C8C] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+          className="group/btn btn-curtain h-11 px-6 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
         >
           <span>Apply via Sales Desk</span>
-          <ArrowSwap />
         </button>
         <button
           type="button"
           onClick={() => onNavigate({ name: 'catalogue' })}
-          className="btn-outline-curtain h-11 px-6 rounded-full border border-[#0B4C8C]/35 bg-white text-[#0B4C8C] text-sm font-semibold cursor-pointer"
+          className="btn-outline-curtain h-11 px-6 rounded-md border border-[#0B4C8C]/35 bg-white text-[#0B4C8C] text-sm font-semibold cursor-pointer"
         >
           Browse Online Shop
         </button>

@@ -29,11 +29,7 @@ import { BasketDrawer } from './components/BasketDrawer.tsx';
 import { QuickViewModal } from './components/QuickViewModal.tsx';
 import { WishlistDrawer } from './components/WishlistDrawer.tsx';
 import { CompareBarAndModal } from './components/CompareBarAndModal.tsx';
-import {
-  PageTransitionCurtain,
-  type PageTransitionState,
-} from './components/PageTransitionCurtain.tsx';
-import { CatalogueSkeleton, HomePageSkeleton } from './components/LoadingSkeleton.tsx';
+import { CatalogueSkeleton } from './components/LoadingSkeleton.tsx';
 import { applyPageSeo, legacyHashToView, pathToView, viewToPath } from './lib/seo.ts';
 
 const CatalogueView = lazy(() =>
@@ -134,12 +130,8 @@ export default function App() {
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [cartToast, setCartToast] = useState<{ id: number; name: string } | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const introReady = true;
-
-  // Grove & Kiln-style full-screen curtain page transition
-  const [pageTransition, setPageTransition] = useState<PageTransitionState | null>(null);
-  const pendingNavRef = useRef<{ next: AppView; replace?: boolean } | null>(null);
-  const transitionSeqRef = useRef(0);
+  // Where to go back to after logging in from a product, the shop or the cart
+  const returnAfterLoginRef = useRef<AppView | null>(null);
 
   const [basket, setBasket] = useState<BasketItem[]>(() => {
     try {
@@ -333,109 +325,20 @@ export default function App() {
     snapPageToTop(topAnchorRef.current);
   }, []);
 
-  const getTransitionMeta = useCallback(
-    (next: AppView): { label: string; subtitle?: string } => {
-      switch (next.name) {
-        case 'home':
-          return { label: 'Home', subtitle: 'Surgical instruments & procedure packs' };
-        case 'about':
-          return { label: 'About Us', subtitle: 'Accrington Surgical Instrument Suppliers Ltd' };
-        case 'services':
-          return { label: 'Our Services', subtitle: 'Supply, cleanroom packing & ETO sterilisation' };
-        case 'quality':
-          return { label: 'Quality & Assurance', subtitle: 'Cleanroom & sterilisation standards' };
-        case 'news':
-          return { label: 'News & Updates', subtitle: 'Latest announcements' };
-        case 'payment-options':
-          return { label: 'Payment Options', subtitle: 'Cards, PayPal, Klarna & Clearpay' };
-        case 'credit-account':
-          return { label: 'Credit Account', subtitle: 'Trade & practice billing' };
-        case 'catalogue':
-          if (next.category) {
-            const cat = categories.find((c) => c.slug === next.category);
-            return {
-              label: cat ? cat.name : 'Product Category',
-              subtitle: 'Surgical instrument range',
-            };
-          }
-          return { label: 'Online Shop', subtitle: 'All surgical instruments & packs' };
-        case 'product': {
-          const prod = products.find((p) => p.slug === next.slug);
-          return {
-            label: prod ? prod.name : 'Instrument Details',
-            subtitle: prod ? prod.categoryName : undefined,
-          };
-        }
-        case 'faq':
-          return { label: "FAQ's", subtitle: 'Ordering, delivery & sterilisation' };
-        case 'contact':
-          return { label: 'Contact Us', subtitle: 'Lancashire sales & support desk' };
-        case 'track-order':
-          return { label: 'Track Order', subtitle: 'Dispatch & delivery status' };
-        case 'policy':
-          return { label: 'Policy', subtitle: 'Accrington Surgical documentation' };
-        case 'account':
-          return {
-            label: 'Account',
-            subtitle: 'Orders & details',
-          };
-        default:
-          return { label: 'Accrington Surgical' };
-      }
-    },
-    [categories, products]
-  );
-
   const navigate = useCallback(
-    (next: AppView, options?: { replace?: boolean; instant?: boolean }) => {
-      // Release focus from the clicked button before switching views so the browser never pulls scroll back down
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-
-      const prefersReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const skipCurtain =
-        options?.instant ||
-        prefersReduced ||
-        next.name === 'checkout' ||
-        next.name === 'order-confirmed' ||
-        next.name === 'checkout-result' ||
-        viewToPath(next) === viewToPath(view);
-
-      if (skipCurtain) {
-        commitNavigation(next, options?.replace);
-        return;
-      }
-
-      // Close overlays immediately and play the full-screen Grove & Kiln curtain wipe
-      setBasketOpen(false);
-      setWishlistOpen(false);
-      setCompareOpen(false);
-      setQuickViewProduct(null);
-      pendingNavRef.current = { next, replace: options?.replace };
-      transitionSeqRef.current += 1;
-      const meta = getTransitionMeta(next);
-      setPageTransition({
-        id: transitionSeqRef.current,
-        label: meta.label,
-        subtitle: meta.subtitle,
-      });
+    (next: AppView, options?: { replace?: boolean }) => {
+      // Release focus from the clicked link so the browser never scrolls back to it
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      if (next.name !== 'account') returnAfterLoginRef.current = null;
+      commitNavigation(next, options?.replace);
     },
-    [commitNavigation, getTransitionMeta, view]
+    [commitNavigation]
   );
 
-  const handleTransitionMidpoint = useCallback(() => {
-    const pending = pendingNavRef.current;
-    if (!pending) return;
-    pendingNavRef.current = null;
-    commitNavigation(pending.next, pending.replace);
-  }, [commitNavigation]);
-
-  const handleTransitionComplete = useCallback(() => {
-    setPageTransition(null);
-  }, []);
+  const requireLogin = useCallback(() => {
+    navigate({ name: 'account', mode: 'login' });
+    returnAfterLoginRef.current = view;
+  }, [navigate, view]);
 
   const handleAddToBasket = (
     product: Product,
@@ -612,14 +515,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col bg-[#F3F6FA] text-[#0A1E33]">
-      {pageTransition && (
-        <PageTransitionCurtain
-          key={pageTransition.id}
-          transition={pageTransition}
-          onMidpoint={handleTransitionMidpoint}
-          onComplete={handleTransitionComplete}
-        />
-      )}
       <div ref={topAnchorRef} aria-hidden="true" className="h-0 w-0" />
       <Header
         currentView={view}
@@ -632,28 +527,18 @@ export default function App() {
         onOpenBasket={() => setBasketOpen(true)}
         onOpenWishlist={() => setWishlistOpen(true)}
         authUser={authUser}
-        introReady={introReady}
       />
 
-      <main className={`flex-1 ${view.name === 'home' ? '' : 'pt-20 sm:pt-24'}`}>
+      <main className="flex-1 pt-[112px] lg:pt-[116px]">
         <motion.div
           key={viewTransitionKey}
-          initial={view.name === 'checkout' ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={
-            view.name === 'checkout'
-              ? { duration: 0.01 }
-              : { duration: 0.52, ease: [0.16, 1, 0.3, 1] }
-          }
-          className="will-change-transform"
+          initial={view.name === 'checkout' ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.25 }}
         >
-        <Suspense fallback={view.name === 'home' ? <HomePageSkeleton /> : <CatalogueSkeleton />}>
-        {loading ? (
-          view.name === 'home' ? (
-            <HomePageSkeleton />
-          ) : (
-            <CatalogueSkeleton />
-          )
+        <Suspense fallback={<CatalogueSkeleton />}>
+        {loading && view.name !== 'home' ? (
+          <CatalogueSkeleton />
         ) : loadError ? (
           <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
             <p className="font-display text-lg font-semibold text-[#0B4C8C]">
@@ -679,20 +564,15 @@ export default function App() {
           <HomeView
             categories={categories}
             products={products}
-            shippingZones={shippingZones}
             displayCurrency={displayCurrency}
             isAuthenticated={Boolean(authUser)}
-            onRequireAuth={() => navigate({ name: 'account', mode: 'login' })}
+            onRequireAuth={requireLogin}
             wishlistIds={wishlistIds}
-            compareIds={compareIds}
-            recentlyViewedSlugs={recentlyViewedSlugs}
             onNavigate={navigate}
             onAddToCart={handleAddToCartProduct}
             onBuyNow={handleBuyNowProduct}
             onToggleSave={handleToggleSave}
             onQuickView={setQuickViewProduct}
-            onToggleCompare={handleToggleCompare}
-            introReady={introReady}
           />
         ) : view.name === 'catalogue' ? (
           <CatalogueView
@@ -704,17 +584,14 @@ export default function App() {
             selectedCountry={selectedCountry}
             displayCurrency={displayCurrency}
             isAuthenticated={Boolean(authUser)}
-            onRequireAuth={() => navigate({ name: 'account', mode: 'login' })}
+            onRequireAuth={requireLogin}
             wishlistIds={wishlistIds}
-            compareIds={compareIds}
             onChangeCountry={setSelectedCountry}
-            onChangeCurrency={setDisplayCurrency}
             onSelectProduct={(slug) => navigate({ name: 'product', slug })}
             onAddToCart={handleAddToCartProduct}
             onBuyNow={handleBuyNowProduct}
             onToggleSave={handleToggleSave}
             onQuickView={setQuickViewProduct}
-            onToggleCompare={handleToggleCompare}
           />
         ) : view.name === 'product' && activeProduct ? (
           <ProductDetailView
@@ -725,13 +602,13 @@ export default function App() {
             selectedCountry={selectedCountry}
             displayCurrency={displayCurrency}
             isAuthenticated={Boolean(authUser)}
-            onRequireAuth={() => navigate({ name: 'account', mode: 'login' })}
+            onRequireAuth={requireLogin}
             wishlistIds={wishlistIds}
-            compareIds={compareIds}
             isSaved={wishlistIds.includes(activeProduct.id)}
             isCompared={compareIds.includes(activeProduct.id)}
             onChangeCountry={setSelectedCountry}
-            onBack={() => navigate({ name: 'catalogue' })}
+            onOpenCategory={() => navigate({ name: 'catalogue', category: activeProduct.categorySlug })}
+            onOpenShop={() => navigate({ name: 'catalogue' })}
             onSelectProduct={(slug) => navigate({ name: 'product', slug })}
             onAddToBasket={handleAddToBasket}
             onAddToCart={handleAddToCartProduct}
@@ -860,14 +737,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigate({ name: 'home' }, { replace: true })}
-                  className="btn-curtain px-6 py-2.5 rounded-full bg-[#0B4C8C] text-white text-sm font-semibold transition-all cursor-pointer"
+                  className="btn-curtain px-6 py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold transition-all cursor-pointer"
                 >
                   Back to Home
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate({ name: 'catalogue' }, { replace: true })}
-                  className="btn-outline-curtain px-6 py-2.5 rounded-full border border-[#0B4C8C]/35 bg-white text-sm font-semibold text-[#0B4C8C] transition-all cursor-pointer"
+                  className="btn-outline-curtain px-6 py-2.5 rounded-md border border-[#0B4C8C]/35 bg-white text-sm font-semibold text-[#0B4C8C] transition-all cursor-pointer"
                 >
                   Continue Shopping
                 </button>
@@ -903,14 +780,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigate({ name: 'track-order' })}
-                  className="btn-curtain px-6 py-2.5 rounded-full bg-[#0B4C8C] text-white text-sm font-semibold transition-all cursor-pointer"
+                  className="btn-curtain px-6 py-2.5 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold transition-all cursor-pointer"
                 >
                   Track Order Status
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate({ name: 'home' })}
-                  className="btn-outline-curtain px-6 py-2.5 rounded-full border border-[#0B4C8C]/35 bg-white text-sm font-semibold text-[#0B4C8C] transition-all cursor-pointer"
+                  className="btn-outline-curtain px-6 py-2.5 rounded-md border border-[#0B4C8C]/35 bg-white text-sm font-semibold text-[#0B4C8C] transition-all cursor-pointer"
                 >
                   Back to Home
                 </button>
@@ -945,6 +822,8 @@ export default function App() {
             onAuthSuccess={(user, token) => {
               setAuthUser(user);
               setAuthToken(token);
+              const back = returnAfterLoginRef.current;
+              if (back) navigate(back, { replace: true });
             }}
             onLogout={() => {
               setAuthUser(null);
@@ -968,20 +847,15 @@ export default function App() {
           <HomeView
             categories={categories}
             products={products}
-            shippingZones={shippingZones}
             displayCurrency={displayCurrency}
             isAuthenticated={Boolean(authUser)}
-            onRequireAuth={() => navigate({ name: 'account', mode: 'login' })}
+            onRequireAuth={requireLogin}
             wishlistIds={wishlistIds}
-            compareIds={compareIds}
-            recentlyViewedSlugs={recentlyViewedSlugs}
             onNavigate={navigate}
             onAddToCart={handleAddToCartProduct}
             onBuyNow={handleBuyNowProduct}
             onToggleSave={handleToggleSave}
             onQuickView={setQuickViewProduct}
-            onToggleCompare={handleToggleCompare}
-            introReady={introReady}
           />
         )}
         </Suspense>
@@ -998,7 +872,7 @@ export default function App() {
         items={basket}
         displayCurrency={displayCurrency}
         isAuthenticated={Boolean(authUser)}
-        onRequireAuth={() => navigate({ name: 'account', mode: 'login' })}
+        onRequireAuth={requireLogin}
         onClose={() => setBasketOpen(false)}
         onUpdateQty={handleUpdateQty}
         onRemove={handleRemoveFromBasket}
@@ -1017,6 +891,7 @@ export default function App() {
         products={wishlistProducts}
         displayCurrency={displayCurrency}
         isAuthenticated={Boolean(authUser)}
+        onRequireAuth={requireLogin}
         onClose={() => setWishlistOpen(false)}
         onRemove={(productId) => setWishlistIds((prev) => prev.filter((id) => id !== productId))}
         onSelectProduct={(slug) => navigate({ name: 'product', slug })}
@@ -1029,7 +904,7 @@ export default function App() {
         product={quickViewProduct}
         displayCurrency={displayCurrency}
         isAuthenticated={Boolean(authUser)}
-        onRequireAuth={() => navigate({ name: 'account', mode: 'login' })}
+        onRequireAuth={requireLogin}
         isSaved={quickViewProduct ? wishlistIds.includes(quickViewProduct.id) : false}
         onClose={() => setQuickViewProduct(null)}
         onAddToBasket={handleAddToBasket}
@@ -1043,6 +918,7 @@ export default function App() {
         modalOpen={compareOpen}
         displayCurrency={displayCurrency}
         isAuthenticated={Boolean(authUser)}
+        onRequireAuth={requireLogin}
         onOpenModal={() => setCompareOpen(true)}
         onCloseModal={() => setCompareOpen(false)}
         onRemove={(productId) => setCompareIds((prev) => prev.filter((id) => id !== productId))}
@@ -1073,7 +949,7 @@ export default function App() {
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Back to top"
-            className="fixed left-4 sm:left-5 bottom-5 z-30 h-10 w-10 rounded-full bg-[#073566]/90 hover:bg-[#0B4C8C] text-white shadow-[0_12px_28px_-10px_rgba(7,27,48,0.55)] border border-white/15 backdrop-blur-md inline-flex items-center justify-center transition-colors cursor-pointer"
+            className="fixed left-4 sm:left-5 bottom-5 z-30 h-10 w-10 max-lg:hidden rounded-md bg-[#073566] hover:bg-[#0B4C8C] text-white inline-flex items-center justify-center transition-colors cursor-pointer"
           >
             <ArrowUp className="w-4 h-4" />
           </motion.button>
@@ -1089,7 +965,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className={`fixed right-4 sm:right-5 z-50 flex items-center gap-3 rounded-2xl bg-[#073566]/95 backdrop-blur-xl text-white border border-white/15 shadow-[0_24px_50px_-18px_rgba(7,27,48,0.65)] px-4 py-3 max-w-[calc(100vw-2rem)] sm:max-w-sm ${
+            className={`fixed right-4 sm:right-5 z-50 flex items-center gap-3 rounded-2xl bg-[#073566] text-white shadow-[0_24px_50px_-18px_rgba(7,27,48,0.65)] px-4 py-3 max-w-[calc(100vw-2rem)] sm:max-w-sm ${
               compareProducts.length > 0 ? 'bottom-20' : 'bottom-5'
             }`}
           >

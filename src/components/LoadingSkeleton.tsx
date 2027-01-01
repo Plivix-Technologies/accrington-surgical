@@ -70,46 +70,6 @@ export function CatalogueSkeleton() {
   );
 }
 
-export function HomePageSkeleton() {
-  return (
-    <div role="status" aria-label="Loading storefront" className="min-h-screen bg-[#F3F6FA]">
-      {/* Hero area skeleton */}
-      <div className="bg-[#073566] pt-28 pb-12 px-[var(--gutter)]">
-        <div className="mx-auto max-w-[var(--container-max)] space-y-10">
-          <div className="mx-auto max-w-2xl flex flex-col items-center gap-4">
-            <div className="h-10 sm:h-14 w-4/5 rounded-xl bg-white/15 animate-pulse" />
-            <div className="h-5 w-3/5 rounded-lg bg-white/10 animate-pulse" />
-            <div className="flex gap-3 pt-2">
-              <div className="h-11 w-36 rounded-full bg-white/25 animate-pulse" />
-              <div className="h-11 w-36 rounded-full bg-white/12 animate-pulse" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="rounded-2xl bg-white overflow-hidden">
-                <div className="h-28 sm:h-32 skeleton-shimmer" />
-                <div className="p-3.5 space-y-2">
-                  <div className="h-3 w-20 rounded skeleton-shimmer" />
-                  <div className="h-4 w-4/5 rounded skeleton-shimmer" />
-                  <div className="h-3.5 w-16 rounded skeleton-shimmer" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Below-the-fold product grid skeleton */}
-      <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-14 space-y-6">
-        <div className="h-8 w-56 rounded-lg skeleton-shimmer" />
-        <ProductGridSkeleton count={4} />
-      </div>
-      <span className="sr-only">Loading...</span>
-    </div>
-  );
-}
-
 export function AccountHistorySkeleton() {
   return (
     <div role="status" aria-label="Loading account history" className="space-y-3">

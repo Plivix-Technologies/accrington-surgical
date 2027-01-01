@@ -1,3 +1,4 @@
+import { Photo } from './Photo.tsx';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Bookmark, Minus, Plus, ShoppingBag, FileText, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -33,8 +34,10 @@ interface QuickViewModalProps {
 export function QuickViewModal({
   product,
   displayCurrency,
+  isAuthenticated = false,
   isSaved,
   onClose,
+  onRequireAuth,
   onAddToBasket,
   onBuyNowVariant,
   onToggleSave,
@@ -104,9 +107,9 @@ export function QuickViewModal({
         >
           <motion.div
             key="quickview-panel"
-            initial={{ opacity: 0, scale: 0.94, y: 28, clipPath: 'inset(6% 0% 0% 0% round 24px)' }}
-            animate={{ opacity: 1, scale: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 24px)' }}
-            exit={{ opacity: 0, scale: 0.96, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.44, ease: EXPO_EASE }}
             className="bg-white border border-[#D4DEEA] rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-[0_36px_90px_-24px_rgba(7,53,102,0.52)] will-change-transform"
           >
@@ -128,8 +131,8 @@ export function QuickViewModal({
         <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">
           {/* Left Studio Gallery with Curtain Aperture Reveal */}
           <motion.div
-            initial={{ clipPath: 'inset(12% 0% 0% 0% round 14px)', opacity: 0, scale: 1.04 }}
-            animate={{ clipPath: 'inset(0% 0% 0% 0% round 14px)', opacity: 1, scale: 1 }}
+            initial={false}
+            animate={{ opacity: 1 }}
             transition={{ duration: 0.62, delay: 0.08, ease: EXPO_EASE }}
             className="md:col-span-6 space-y-3 will-change-transform"
           >
@@ -167,7 +170,7 @@ export function QuickViewModal({
                     aria-label={img.caption || img.altText}
                   >
                     {img.url ? (
-                      <img
+                      <Photo
                         src={img.url}
                         alt={img.altText}
                         referrerPolicy="no-referrer"
@@ -187,7 +190,7 @@ export function QuickViewModal({
             transition={{ duration: 0.52, delay: 0.14, ease: EXPO_EASE }}
             className="md:col-span-6 flex flex-col"
           >
-            <h2 className="font-display text-3xl sm:text-[34px] font-medium text-[#0A1E33] leading-[1.08]">
+            <h2 className="font-display text-2xl sm:text-[28px] font-medium text-[#0A1E33] leading-[1.08]">
               {product.name}
             </h2>
 
@@ -198,13 +201,17 @@ export function QuickViewModal({
             <div className="mt-5 pb-4 border-b border-[#E2E8F0] flex items-baseline justify-between gap-4">
               <div>
                 <p className="font-mono text-2xl font-bold text-[#0A6AB8] tabular-nums">
-                  {isOnlineOrder && selectedVariant?.priceMinor != null
+                  {isOnlineOrder && !isAuthenticated
+                    ? 'Log in to see price'
+                    : isOnlineOrder && selectedVariant?.priceMinor != null
                     ? formatDisplayMoney(selectedVariant.priceMinor, displayCurrency)
                     : 'Quote on request'}
                 </p>
                 <p className="text-xs text-[#64748B] mt-0.5">
-                  {isOnlineOrder && selectedVariant?.priceMinor != null
-                    ? `Excl. VAT & delivery · Bulk from ${formatDisplayMoney(
+                  {isOnlineOrder && !isAuthenticated
+                    ? 'Accounts are free and show bulk discounts too'
+                    : isOnlineOrder && selectedVariant?.priceMinor != null
+                    ? `Excl. VAT and delivery. Bulk from ${formatDisplayMoney(
                         getBulkTiers(selectedVariant.priceMinor)[2].unitPriceMinor,
                         displayCurrency
                       )} (25+)`
@@ -245,9 +252,11 @@ export function QuickViewModal({
                         </p>
                       </div>
                       <span className="font-mono font-semibold text-[#0A1E33] shrink-0 tabular-nums">
-                        {v.priceMinor !== null
-                          ? formatDisplayMoney(v.priceMinor, displayCurrency)
-                          : 'Quote'}
+                        {v.priceMinor === null
+                          ? 'Quote'
+                          : isAuthenticated
+                            ? formatDisplayMoney(v.priceMinor, displayCurrency)
+                            : ''}
                       </span>
                     </button>
                   ))}
@@ -278,7 +287,7 @@ export function QuickViewModal({
                   </button>
                 </div>
 
-                {isOnlineOrder && onBuyNowVariant && (
+                {isOnlineOrder && isAuthenticated && onBuyNowVariant && (
                   <button
                     type="button"
                     onClick={() => {
@@ -286,7 +295,7 @@ export function QuickViewModal({
                       onClose();
                       onBuyNowVariant(product, selectedVariant, quantity, 'order');
                     }}
-                    className="btn-curtain flex-1 min-w-[115px] h-11 px-5 rounded-full bg-[#0B4C8C] text-white text-sm font-semibold active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="btn-curtain flex-1 min-w-[115px] h-11 px-5 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     Buy Now
                   </button>
@@ -296,6 +305,11 @@ export function QuickViewModal({
                   type="button"
                   onClick={() => {
                     if (!selectedVariant) return;
+                    if (isOnlineOrder && !isAuthenticated) {
+                      onClose();
+                      onRequireAuth?.();
+                      return;
+                    }
                     onAddToBasket(
                       product,
                       selectedVariant,
@@ -305,12 +319,14 @@ export function QuickViewModal({
                     onClose();
                   }}
                   className={`flex-1 min-w-[135px] h-11 px-5 rounded-full text-sm font-semibold transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-                    isOnlineOrder && onBuyNowVariant
+                    isOnlineOrder && isAuthenticated && onBuyNowVariant
                       ? 'btn-outline-curtain border border-[#0B4C8C]/35 bg-white text-[#0B4C8C]'
                       : 'btn-curtain bg-[#0B4C8C] text-white'
                   }`}
                 >
-                  {isOnlineOrder ? (
+                  {isOnlineOrder && !isAuthenticated ? (
+                    'Log in to buy'
+                  ) : isOnlineOrder ? (
                     <>
                       <ShoppingBag className="w-4 h-4" />
                       Add to Cart

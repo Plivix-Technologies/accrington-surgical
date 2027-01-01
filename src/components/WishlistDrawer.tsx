@@ -1,3 +1,4 @@
+import { Photo } from './Photo.tsx';
 import { Bookmark, FileText, ShoppingBag, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { formatDisplayMoney, type DisplayCurrency } from '../shared/money.ts';
@@ -9,6 +10,7 @@ interface WishlistDrawerProps {
   products: Product[];
   displayCurrency: DisplayCurrency;
   isAuthenticated?: boolean;
+  onRequireAuth?: () => void;
   onClose: () => void;
   onRemove: (productId: string) => void;
   onSelectProduct: (slug: string) => void;
@@ -22,6 +24,7 @@ export function WishlistDrawer({
   products,
   displayCurrency,
   isAuthenticated = false,
+  onRequireAuth,
   onClose,
   onRemove,
   onSelectProduct,
@@ -103,7 +106,7 @@ export function WishlistDrawer({
                           className="w-16 h-14 rounded-xl border border-[#E8EEF5] bg-white p-1.5 flex items-center justify-center shrink-0 overflow-hidden cursor-pointer"
                         >
                           {img?.url ? (
-                            <img
+                            <Photo
                               src={img.url}
                               alt={img.altText || product.name}
                               referrerPolicy="no-referrer"
@@ -126,20 +129,26 @@ export function WishlistDrawer({
                             {product.name}
                           </button>
                           <p className="font-mono text-[11px] text-[#485E75] mt-0.5">
-                            {product.sku} ·{' '}
-                            {isOrderable && leadVariant
-                              ? formatDisplayMoney(leadVariant.priceMinor, displayCurrency)
-                              : 'Quote on request'}
+                            {product.sku}
+                            {!isOrderable
+                              ? ', quote on request'
+                              : isAuthenticated
+                                ? `, ${formatDisplayMoney(leadVariant?.priceMinor, displayCurrency)}`
+                                : ''}
                           </p>
 
                           <div className="mt-2.5 flex items-center gap-3.5">
                             <button
                               type="button"
-                              onClick={() => onAddProductToBasket(product)}
+                              onClick={() =>
+                                isOrderable && !isAuthenticated
+                                  ? onRequireAuth?.()
+                                  : onAddProductToBasket(product)
+                              }
                               className="inline-flex items-center gap-1 text-xs font-semibold text-[#0A6AB8] hover:underline cursor-pointer"
                             >
                               <ShoppingBag className="w-3.5 h-3.5" />
-                              {isOrderable ? 'Add to cart' : 'Add to quote'}
+                              {!isOrderable ? 'Add to quote' : isAuthenticated ? 'Add to cart' : 'Log in to see price'}
                             </button>
                             <button
                               type="button"
@@ -160,24 +169,26 @@ export function WishlistDrawer({
 
             {products.length > 0 && (
               <div className="p-6 border-t border-[#D4DEEA] bg-[#F3F6FA] space-y-2.5">
+                {isAuthenticated && (
                 <button
                   type="button"
                   onClick={() => {
                     onAddAllToBasket(products);
                     onClose();
                   }}
-                  className="btn-curtain w-full py-3 rounded-full bg-[#0B4C8C] text-white text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="btn-curtain w-full py-3 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   Add All ({products.length}) to Cart
                 </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     onRequestQuoteForSaved(products);
                     onClose();
                   }}
-                  className="btn-outline-curtain w-full py-2.5 rounded-full border border-[#0B4C8C]/35 bg-white text-[#0B4C8C] text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="btn-outline-curtain w-full py-2.5 rounded-md border border-[#0B4C8C]/35 bg-white text-[#0B4C8C] text-sm font-semibold transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <FileText className="w-4 h-4" />
                   Request Quote for Saved List
