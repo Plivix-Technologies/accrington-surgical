@@ -101,10 +101,10 @@ export function ContactEnquiryView({
     <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-12">
       <div className="max-w-xl mb-8">
         <h1 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
-          Contact Us
+          Contact us
         </h1>
         <p className="mt-2 text-sm text-[#4A5B70]">
-          Ask for a quote, check export delivery, or request product specifications.
+          Ask for a quote, check delivery abroad or ask about a product.
         </p>
       </div>
 
@@ -139,13 +139,13 @@ export function ContactEnquiryView({
                   Tel:{' '}
                   <a
                     href={VERIFIED_COMPANY_INFO.phoneHref}
-                    className="font-mono text-[#0B4C8C] hover:underline"
+                    className="text-[#0B4C8C] hover:underline"
                   >
                     {VERIFIED_COMPANY_INFO.phoneDisplay}
                   </a>
                 </p>
                 <p className="text-xs text-[#556478] mt-0.5">
-                  Fax: <span className="font-mono">{VERIFIED_COMPANY_INFO.faxDisplay}</span>
+                  Fax: <span >{VERIFIED_COMPANY_INFO.faxDisplay}</span>
                 </p>
               </div>
             </div>
@@ -172,9 +172,9 @@ export function ContactEnquiryView({
                   <li key={item.variantId} className="py-2.5 flex justify-between gap-3">
                     <div>
                       <p className="font-medium text-[#182433]">{item.productName}</p>
-                      <p className="text-[#556478] font-mono">{item.sku}</p>
+                      <p className="text-[#556478] ">{item.sku}</p>
                     </div>
-                    <span className="font-mono text-[#0B4C8C] shrink-0">Qty {item.quantity}</span>
+                    <span className="text-[#0B4C8C] shrink-0">Qty {item.quantity}</span>
                   </li>
                 ))}
               </ul>
@@ -194,7 +194,7 @@ export function ContactEnquiryView({
                   </h2>
                   <p className="mt-2 text-sm text-[#3D4E63] leading-relaxed">
                     Thank you, {submitted.contactName}. Your enquiry has been logged under reference{' '}
-                    <strong className="font-mono text-[#0B4C8C]">{submitted.referenceCode}</strong>.
+                    <strong className="text-[#0B4C8C]">{submitted.referenceCode}</strong>.
                     Accrington Surgical will review your request and respond directly to{' '}
                     <strong>{submitted.email}</strong>.
                   </p>
@@ -216,7 +216,7 @@ export function ContactEnquiryView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label htmlFor="enq-type" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                    Enquiry Type
+                    What is it about?
                   </label>
                   <CustomSelect
                     id="enq-type"
@@ -228,7 +228,7 @@ export function ContactEnquiryView({
 
                 <div>
                   <label htmlFor="enq-customer-type" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                    Organisation / Buyer Type
+                    Type of organisation
                   </label>
                   <CustomSelect
                     id="enq-customer-type"
@@ -242,10 +242,11 @@ export function ContactEnquiryView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label htmlFor="enq-name" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                    Full Name *
+                    Full name *
                   </label>
                   <input
                     id="enq-name"
+                    autoComplete="name"
                     type="text"
                     required
                     value={contactName}
@@ -255,10 +256,11 @@ export function ContactEnquiryView({
                 </div>
                 <div>
                   <label htmlFor="enq-org" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                    Organisation / Trust / Practice
+                    Organisation or practice
                   </label>
                   <input
                     id="enq-org"
+                    autoComplete="organization"
                     type="text"
                     value={organizationName}
                     onChange={(e) => setOrganizationName(e.target.value)}
@@ -270,10 +272,11 @@ export function ContactEnquiryView({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div>
                   <label htmlFor="enq-email" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                    Email Address *
+                    Email address *
                   </label>
                   <input
                     id="enq-email"
+                    autoComplete="email"
                     type="email"
                     required
                     value={email}
@@ -287,6 +290,7 @@ export function ContactEnquiryView({
                   </label>
                   <input
                     id="enq-phone"
+                    autoComplete="tel"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -295,7 +299,7 @@ export function ContactEnquiryView({
                 </div>
                 <div>
                   <label htmlFor="enq-country" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                    Destination Country
+                    Delivery country
                   </label>
                   <CustomSelect
                     id="enq-country"
@@ -312,7 +316,7 @@ export function ContactEnquiryView({
 
               <div>
                 <label htmlFor="enq-message" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                  Enquiry Details (Instruments, Pattern Codes, Quantities, Delivery Needs) *
+                  Your message *
                 </label>
                 <textarea
                   id="enq-message"
@@ -320,7 +324,7 @@ export function ContactEnquiryView({
                   rows={5}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Include required instrument patterns, dimensions, single-use vs. reusable preference, estimated quantities, and destination postcode/country."
+                  placeholder="Product codes or sizes, how many you need, and where they are going."
                   className="w-full p-3 rounded-md border border-[#C6D3E3] text-sm"
                 />
               </div>
@@ -336,7 +340,7 @@ export function ContactEnquiryView({
                 disabled={submitting}
                 className="px-6 py-3 rounded-md bg-[#0B4C8C] text-white text-sm font-medium hover:bg-[#0B4C8C] disabled:opacity-60 transition-colors"
               >
-                {submitting ? 'Submitting enquiry...' : 'Submit Enquiry'}
+                {submitting ? 'Submitting enquiry...' : 'Send enquiry'}
               </button>
             </form>
           )}

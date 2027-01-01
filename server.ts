@@ -411,18 +411,18 @@ export async function createApp() {
       {
         id: 'stripe',
         label: 'Card, Apple Pay & Google Pay',
-        description: 'Pay securely via Stripe hosted checkout. No card details touch our servers.',
+        description: 'Pay on Stripe’s secure page. We never see your card number.',
         ready: isStripeConfigured(),
         statusNote: isStripeConfigured()
           ? 'Instant confirmation via encrypted card checkout.'
-          : 'Online card payments are currently unavailable. Please choose Bank Transfer / Proforma Invoice.',
+          : 'Not available yet. Please pay by bank transfer.',
       },
       {
         id: 'bank_transfer',
-        label: 'Bank Transfer / Proforma Invoice',
-        description: 'Receive an order reference immediately with bank transfer details and VAT invoice.',
+        label: 'Bank transfer',
+        description: 'You get an order number now, and our team then confirms the bank details.',
         ready: true,
-        statusNote: 'Available immediately for all UK and trade orders.',
+        statusNote: '',
       },
     ];
 
@@ -456,7 +456,7 @@ export async function createApp() {
           if (!isStripeConfigured()) {
             res.status(503).json({
               error:
-                'Online card checkout is temporarily unavailable. Please choose Bank Transfer / Proforma Invoice or contact our sales desk.',
+                'Card payment is not available yet. Please pay by bank transfer or contact us.',
               orderNumber: order.orderNumber,
             });
             return;
@@ -491,7 +491,7 @@ export async function createApp() {
           deduplicated,
           provider: 'bank_transfer',
           proformaInstructions:
-            'Proforma order registered. Accrington Surgical will confirm official bank remittance details, delivery schedule, and formal VAT invoice directly to your verified organisational email.',
+            'Thank you. Our team will contact you to confirm the bank details, delivery and VAT invoice.',
         });
       } catch (err) {
         res.status(400).json({ error: err instanceof Error ? err.message : 'Checkout validation failed.' });

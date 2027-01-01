@@ -134,7 +134,7 @@ export function CustomSelect({
                     <span className="min-w-0">
                       <span className="block truncate">{option.label}</span>
                       {option.hint && (
-                        <span className="block text-[11px] font-normal text-[#64748B] truncate">
+                        <span className="block text-xs font-normal text-[#64748B] truncate">
                           {option.hint}
                         </span>
                       )}

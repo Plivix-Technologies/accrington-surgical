@@ -116,7 +116,7 @@ export function QuickViewModal({
         <div className="px-6 py-4 bg-white border-b border-[#E2E8F0] flex items-center justify-between gap-4">
           <p className="text-xs text-[#64748B]">
             <span className="font-semibold text-[#0A6AB8]">{product.categoryName}</span> ·{' '}
-            <span className="font-mono text-[#0A1E33]">{selectedVariant?.sku || product.sku}</span>
+            <span className="text-[#0A1E33]">{selectedVariant?.sku || product.sku}</span>
           </p>
           <button
             type="button"
@@ -200,7 +200,7 @@ export function QuickViewModal({
 
             <div className="mt-5 pb-4 border-b border-[#E2E8F0] flex items-baseline justify-between gap-4">
               <div>
-                <p className="font-mono text-2xl font-bold text-[#0A6AB8] tabular-nums">
+                <p className="text-2xl font-bold text-[#0A6AB8] tabular-nums">
                   {isOnlineOrder && !isAuthenticated
                     ? 'Log in to see price'
                     : isOnlineOrder && selectedVariant?.priceMinor != null
@@ -247,11 +247,11 @@ export function QuickViewModal({
                     >
                       <div className="min-w-0">
                         <p className="font-medium truncate">{v.label}</p>
-                        <p className="font-mono text-[11px] text-[#64748B]">
+                        <p className="text-xs text-[#64748B]">
                           {v.sku} {v.dimensions ? `· ${v.dimensions}` : ''}
                         </p>
                       </div>
-                      <span className="font-mono font-semibold text-[#0A1E33] shrink-0 tabular-nums">
+                      <span className="font-semibold text-[#0A1E33] shrink-0 tabular-nums">
                         {v.priceMinor === null
                           ? 'Quote'
                           : isAuthenticated
@@ -276,7 +276,7 @@ export function QuickViewModal({
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="w-10 text-center font-mono text-sm tabular-nums">{quantity}</span>
+                  <span className="w-10 text-center text-sm tabular-nums">{quantity}</span>
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.min(500, q + 1))}

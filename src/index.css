@@ -107,6 +107,15 @@
   color: var(--accent-royal);
 }
 
+/* Phones zoom the page when a field's text is under 16px */
+@media (pointer: coarse) {
+  input:not([type='radio']):not([type='checkbox']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* Instruments lying on the theatre drape (home hero) */
 .drape {
   background-color: var(--surface-drape);
@@ -115,6 +124,14 @@
 
 .on-drape {
   filter: drop-shadow(0 14px 10px rgba(3, 32, 64, 0.42));
+}
+
+/* Text of the server's page waits for the intro, or appears by itself if the script never loads */
+.hero-intro [data-hero-text] {
+  animation: hero-text-wait 5s step-end;
+}
+@keyframes hero-text-wait {
+  from { opacity: 0; }
 }
 
 /* Home category tiles: uncovered by HomeView through --cover */

@@ -5,7 +5,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, ArrowUp, CheckCircle2, ShoppingCart, X, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowUp, CheckCircle2, X, XCircle } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { formatMinorMoney, type DisplayCurrency } from './shared/money.ts';
 import type {
@@ -284,9 +284,13 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
 
   useEffect(() => {
     if (!cartToast) return;
+    if (basketOpen) {
+      setCartToast(null);
+      return;
+    }
     const timer = window.setTimeout(() => setCartToast(null), 3200);
     return () => window.clearTimeout(timer);
-  }, [cartToast]);
+  }, [cartToast, basketOpen]);
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 620);
@@ -662,14 +666,14 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
               className="editorial-link inline-flex items-center gap-1.5 text-sm font-medium text-[#485E75] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Website
+              Back to the site
             </button>
             <div className="bg-white border border-[#D4DEEA] rounded-3xl p-7 sm:p-10 space-y-6 shadow-xs">
               <div className="flex items-start gap-3.5">
                 <CheckCircle2 className="w-7 h-7 text-[#15803D] shrink-0 mt-1" />
                 <div>
                   <p className="text-xs font-semibold text-[#15803D]">
-                    Order Registered
+                    Order received
                   </p>
                   <h1 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-[#0A1E33] leading-[1.15]">
                     Order {lastCompletedOrder.order.orderNumber} —{' '}
@@ -693,7 +697,7 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#475569]">Subtotal</span>
-                  <span className="font-mono text-[#0A1E33] tabular-nums">
+                  <span className="text-[#0A1E33] tabular-nums">
                     {formatMinorMoney(
                       lastCompletedOrder.order.subtotalMinor,
                       lastCompletedOrder.order.currencyCode
@@ -702,7 +706,7 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#475569]">Delivery</span>
-                  <span className="font-mono text-[#0A1E33] tabular-nums">
+                  <span className="text-[#0A1E33] tabular-nums">
                     {formatMinorMoney(
                       lastCompletedOrder.order.shippingMinor,
                       lastCompletedOrder.order.currencyCode
@@ -711,7 +715,7 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#475569]">Estimated VAT / Tax</span>
-                  <span className="font-mono text-[#0A1E33] tabular-nums">
+                  <span className="text-[#0A1E33] tabular-nums">
                     {formatMinorMoney(
                       lastCompletedOrder.order.taxMinor,
                       lastCompletedOrder.order.currencyCode
@@ -720,7 +724,7 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
                 </div>
                 <div className="flex justify-between pt-2.5 border-t border-[#CBD5E1] text-base font-bold text-[#0A1E33]">
                   <span>Total ({lastCompletedOrder.order.currencyCode})</span>
-                  <span className="font-mono tabular-nums">
+                  <span className="tabular-nums">
                     {formatMinorMoney(
                       lastCompletedOrder.order.totalMinor,
                       lastCompletedOrder.order.currencyCode
@@ -952,7 +956,7 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
         )}
       </AnimatePresence>
       <AnimatePresence>
-        {cartToast && (
+        {cartToast && !basketOpen && (
           <motion.div
             key={cartToast.id}
             role="status"
@@ -961,16 +965,13 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className={`fixed right-4 sm:right-5 z-50 flex items-center gap-3 rounded-2xl bg-[#073566] text-white shadow-[0_24px_50px_-18px_rgba(7,27,48,0.65)] px-4 py-3 max-w-[calc(100vw-2rem)] sm:max-w-sm ${
-              compareProducts.length > 0 ? 'bottom-20' : 'bottom-5'
+            className={`fixed right-4 sm:right-5 z-50 flex items-center gap-3 rounded-lg bg-[#073566] text-white shadow-[0_24px_50px_-18px_rgba(7,27,48,0.65)] px-4 py-3 max-w-[calc(100vw-2rem)] sm:max-w-sm ${
+              compareProducts.length > 0 ? 'bottom-20' : view.name === 'product' ? 'bottom-[88px] lg:bottom-5' : 'bottom-5'
             }`}
           >
-            <div className="w-8 h-8 rounded-full bg-[#15803D]/25 border border-[#4ADE80]/30 flex items-center justify-center shrink-0">
-              <ShoppingCart className="w-4 h-4 text-[#4ADE80]" />
-            </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-white">Added to cart</p>
-              <p className="text-[11px] text-[#CBE7FF] truncate">{cartToast.name}</p>
+              <p className="text-xs text-[#CBE7FF] truncate">{cartToast.name}</p>
             </div>
             <button
               type="button"
@@ -978,15 +979,15 @@ export default function App({ initialStore = null }: { initialStore?: StoreData 
                 setCartToast(null);
                 setBasketOpen(true);
               }}
-              className="shrink-0 px-3 py-1.5 rounded-md bg-white hover:bg-[#DCEBFA] text-xs font-semibold text-[#073566] transition-colors cursor-pointer"
+              className="shrink-0 min-h-11 px-4 rounded-md bg-white hover:bg-[#DCEBFA] text-sm font-semibold text-[#073566] transition-colors cursor-pointer"
             >
-              View Cart
+              View cart
             </button>
             <button
               type="button"
               onClick={() => setCartToast(null)}
               aria-label="Dismiss notification"
-              className="shrink-0 p-1 text-white/60 hover:text-white transition-colors"
+              className="-mr-2 inline-flex h-11 w-9 shrink-0 items-center justify-center text-white/70 hover:text-white transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>

@@ -24,7 +24,7 @@ export function PolicyView({ page, shippingZones, onNavigatePolicy }: PolicyView
     );
   }
 
-  const sections = page.contentMarkdown.split(/\n\n+/);
+  const sections = page.contentMarkdown.replace(/^(##.*)\n/gm, '$1\n\n').split(/\n\n+/);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -34,7 +34,7 @@ export function PolicyView({ page, shippingZones, onNavigatePolicy }: PolicyView
             key={link.slug}
             type="button"
             onClick={() => onNavigatePolicy(link.slug)}
-            className={`px-3.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+            className={`min-h-11 px-3.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
               page.slug === link.slug
                 ? 'bg-[#0B4C8C] text-white'
                 : 'bg-[#F3F6FA] text-[#33455C] hover:bg-[#E7EEF7]'
@@ -48,19 +48,16 @@ export function PolicyView({ page, shippingZones, onNavigatePolicy }: PolicyView
       <div className="mt-8 max-w-3xl">
         <p className="text-xs text-[#556478]">
           {page.approvalStatus === 'approved_by_business'
-            ? 'Business-approved policy'
-            : 'Draft template — pending Accrington Surgical legal review and sign-off before launch'}{' '}
-          &middot; Updated {new Date(page.updatedAt).toLocaleDateString('en-GB')}
+            ? 'Last updated'
+            : 'Draft, last updated'} {new Date(page.updatedAt).toLocaleDateString('en-GB')}
         </p>
 
         <h1 className="mt-2 font-display text-3xl font-bold text-[#0B4C8C]">{page.title}</h1>
 
         {page.approvalStatus !== 'approved_by_business' && (
-          <div className="mt-5 p-4 rounded-md bg-[#F6F8FB] border border-[#CFD9E7] text-xs text-[#3D4E63] leading-relaxed">
-            <strong className="text-[#0B4C8C]">Pre-launch review notice:</strong> This editable
-            policy page contains structured placeholder wording only. Accrington Surgical must review
-            and approve final UK and international destination wording with qualified legal advisers
-            in the Admin Console before accepting live orders.
+          <div className="mt-5 p-4 rounded-md bg-[#F6F8FB] border border-[#CFD9E7] text-sm text-[#3D4E63] leading-relaxed">
+            This policy is a draft. Accrington Surgical is still reviewing it, so the final wording
+            may change.
           </div>
         )}
 
@@ -95,46 +92,24 @@ export function PolicyView({ page, shippingZones, onNavigatePolicy }: PolicyView
       {page.slug === 'shipping' && (
         <div className="mt-12">
           <h2 className="font-display text-xl font-semibold text-[#0B4C8C] mb-4">
-            Configured Destination Controls
+            Where we deliver
           </h2>
-          <div className="overflow-x-auto border border-[#D4DEEA] rounded-lg bg-white">
-            <table className="w-full text-left text-sm border-collapse">
-              <thead className="bg-[#F6F8FB] border-b border-[#D4DEEA] text-xs text-[#3B4C62]">
-                <tr>
-                  <th className="py-3 px-4 font-semibold">Destination</th>
-                  <th className="py-3 px-4 font-semibold">Online Checkout</th>
-                  <th className="py-3 px-4 font-semibold">Currency</th>
-                  <th className="py-3 px-4 font-semibold">Base Delivery</th>
-                  <th className="py-3 px-4 font-semibold">Delivery &amp; Tax Notes</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EDF1F7]">
-                {shippingZones.map((zone) => (
-                  <tr key={zone.countryCode}>
-                    <td className="py-3.5 px-4 font-medium text-[#0B4C8C] whitespace-nowrap">
-                      {zone.countryName} ({zone.countryCode})
-                    </td>
-                    <td className="py-3.5 px-4 text-xs">
-                      {zone.onlineCheckoutEnabled ? (
-                        <span className="font-medium text-[#0E5132]">Enabled</span>
-                      ) : (
-                        <span className="text-[#556478]">Enquiry / Quote Only</span>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-xs">{zone.currencyCode}</td>
-                    <td className="py-3.5 px-4 font-mono text-xs tabular-nums">
-                      {zone.onlineCheckoutEnabled
-                        ? formatMinorMoney(zone.baseShippingMinor, zone.currencyCode)
-                        : 'Confirmed on quote'}
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-[#4A5B70] max-w-md">
-                      {zone.estimatedDeliveryText}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="border-t border-[#C3D0DE]">
+            {shippingZones.map((zone) => (
+              <li
+                key={zone.countryCode}
+                className="grid gap-x-8 gap-y-1 border-b border-[#C3D0DE] py-4 text-[15px] sm:grid-cols-[13rem_9rem_1fr]"
+              >
+                <span className="font-semibold text-[#0A1E33]">{zone.countryName}</span>
+                <span className="tabular-nums text-[#0A1E33]">
+                  {zone.onlineCheckoutEnabled
+                    ? formatMinorMoney(zone.baseShippingMinor, zone.currencyCode)
+                    : 'By quote'}
+                </span>
+                <span className="text-[#485E75]">{zone.estimatedDeliveryText}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

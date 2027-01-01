@@ -113,7 +113,7 @@ export function WishlistDrawer({
                               className="w-full h-full object-contain"
                             />
                           ) : (
-                            <span className="font-mono text-[10px] text-[#485E75]">{product.sku}</span>
+                            <span className="text-xs text-[#485E75]">{product.sku}</span>
                           )}
                         </button>
 
@@ -128,7 +128,7 @@ export function WishlistDrawer({
                           >
                             {product.name}
                           </button>
-                          <p className="font-mono text-[11px] text-[#485E75] mt-0.5">
+                          <p className="text-xs text-[#485E75] mt-0.5">
                             {product.sku}
                             {!isOrderable
                               ? ', quote on request'

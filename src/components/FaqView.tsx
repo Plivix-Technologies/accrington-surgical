@@ -12,23 +12,22 @@ export function FaqView({ onContact }: FaqViewProps) {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <h1 className="mt-1.5 font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
-        Frequently Asked Questions
+        Common questions
       </h1>
       <p className="mt-2.5 text-sm sm:text-base text-[#4A5B70] leading-relaxed">
-        Clear guidance on catalogue quotations, UK and international ordering, genuine product
-        imagery, and payment security.
+        Product codes, delivery, procedure packs and payment.
       </p>
 
       <div className="mt-8 divide-y divide-[#D4DEEA] border-y border-[#D4DEEA]">
         {VERIFIED_FAQS.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
-            <div key={item.question} className="py-5">
+            <div key={item.question} className="py-2">
               <button
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
                 aria-expanded={isOpen}
-                className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                className="min-h-12 w-full flex items-center justify-between gap-4 text-left cursor-pointer"
               >
                 <span className="font-display text-base font-semibold text-[#0B4C8C]">
                   {item.question}
@@ -44,7 +43,7 @@ export function FaqView({ onContact }: FaqViewProps) {
                 style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
               >
                 <div className="overflow-hidden" aria-hidden={!isOpen}>
-                  <p className="pt-3 pr-8 text-[15px] leading-relaxed text-[#3D4E63]">{item.answer}</p>
+                  <p className="pt-1 pb-4 pr-8 text-[15px] leading-relaxed text-[#3D4E63]">{item.answer}</p>
                 </div>
               </div>
             </div>
@@ -55,10 +54,10 @@ export function FaqView({ onContact }: FaqViewProps) {
       <div className="mt-10 bg-[#F6F8FB] border border-[#D4DEEA] rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-base font-semibold text-[#0B4C8C]">
-            Need specific instrument documentation or international export advice?
+            Still need an answer?
           </h2>
           <p className="mt-1 text-sm text-[#4A5B70]">
-            Speak directly with Accrington Surgical in Lancashire, UK.
+            Our sales team in Accrington can help with documents, export and orders.
           </p>
         </div>
         <button

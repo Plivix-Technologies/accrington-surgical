@@ -32,7 +32,7 @@ export const VERIFIED_COMPANY_INFO = {
   faxDisplay: '+44 (0) 1254 397 737',
   email: 'info@accringtonsurgical.co.uk',
   nhsFrameworkRefNote:
-    'NHS Supply Chain framework reference FAG16218 (reusable surgical instruments range — current contract eligibility confirmed on order).',
+    'NHS Supply Chain framework reference FAG16218 for reusable surgical instruments. We confirm current eligibility when you order.',
   codeTaxonomy: [
     { prefix: 'AS-', label: 'Reusable Theatre Quality Surgical Instrument' },
     { prefix: 'AD-', label: 'Reusable Dental Surgical Instrument' },
@@ -42,23 +42,23 @@ export const VERIFIED_COMPANY_INFO = {
   ],
   coreServices: [
     {
-      title: 'Theatre-Quality Reusable & Single-Use Instruments',
+      title: 'Reusable and single-use instruments',
       summary:
-        'UK-stocked range of reusable stainless steel and tungsten-carbide instruments across core surgical specialties.',
+        'Reusable stainless steel and tungsten carbide instruments, and single-use ones, held in stock in the UK.',
       imageUrl: ACCRINGTON_BRAND_ASSETS.tcSetShowcaseUrl,
       imageAlt: 'Accrington Surgical gold-handled tungsten carbide scissors and needle holder set',
     },
     {
-      title: 'Cleanroom Packing & Custom Procedure Packs',
+      title: 'Procedure packs made to your list',
       summary:
-        'On-site controlled cleanroom packing and heat-sealing for custom sterile single-use packs made to your clinic or theatre list.',
+        'Send us your list and we pack and heat-seal sterile single-use packs to match it, in our own cleanroom.',
       imageUrl: ACCRINGTON_BRAND_ASSETS.cleanroomPackingUrl,
       imageAlt: 'Accrington Surgical cleanroom team inspecting and packing surgical instruments',
     },
     {
-      title: 'Ethylene Oxide (ETO) Sterilisation Service',
+      title: 'Ethylene oxide (ETO) sterilisation',
       summary:
-        'Dedicated ETO sterilisation processing with biological and chemical dosimeter verification for medical packs and delicate instruments.',
+        'For medical packs and delicate instruments. Loads are checked with biological and chemical dosimeters.',
       imageUrl: ACCRINGTON_BRAND_ASSETS.etoSterilisationUrl,
       imageAlt: 'Ethylene oxide gas steriliser at Accrington Surgical with its door open',
     },
@@ -123,7 +123,7 @@ export const INITIAL_CATEGORIES: Category[] = [
     slug: 'podiatry',
     name: 'Podiatry & Procedure Packs',
     description:
-      'Precision stainless steel podiatry nail nippers (PCT-) and pre-assembled sterile single-use clinical procedure packs (SU-).',
+      'Stainless steel podiatry nail nippers (PCT-) and pre-assembled sterile single-use clinical procedure packs (SU-).',
     sortOrder: 6,
     isActive: true,
     verifiedSourceNote: 'Verified category on accringtonsurgical.co.uk',
@@ -167,7 +167,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Reusable theatre-quality stainless steel surgical scissors with tungsten carbide cutting inserts and gold-plated identification rings.',
     fullDescription:
-      'Authentic Accrington Surgical AS-00734 theatre-quality reusable surgical scissors photographed from the official Accrington catalogue. Engineered with precision-ground stainless steel blades and gold-ringed handles denoting tungsten carbide durability for repeated autoclave reprocessing.',
+      'Reusable operating scissors with ground stainless steel blades and tungsten carbide cutting inserts. The gold rings mark them as tungsten carbide. They can be autoclaved again and again.',
     instrumentUsageType: 'reusable',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -182,14 +182,13 @@ export const INITIAL_PRODUCTS: Product[] = [
       'Blade Inserts': 'Tungsten Carbide (Gold Ring Identification)',
       'Finish': 'Satin matte anti-glare stainless steel',
       'Reprocessing': 'Autoclavable reusable instrument',
-      'Source Photography': 'Verified accringtonsurgical.co.uk studio image (AS-00734.jpg)',
     },
     variants: [
       {
         id: 'var-as-00734-145',
         productId: 'prod-as-00734-tc-scissors',
         sku: 'AS-00734-145',
-        label: 'Straight Sharp/Blunt — 14.5 cm (Single)',
+        label: 'Straight Sharp/Blunt, 14.5 cm (Single)',
         dimensions: '145 mm overall length',
         packSize: 'Single instrument',
         priceMinor: 3450,
@@ -204,7 +203,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-as-00734-165',
         productId: 'prod-as-00734-tc-scissors',
         sku: 'AS-00734-165',
-        label: 'Straight Sharp/Blunt — 16.5 cm (Single)',
+        label: 'Straight Sharp/Blunt, 16.5 cm (Single)',
         dimensions: '165 mm overall length',
         packSize: 'Single instrument',
         priceMinor: 3890,
@@ -255,7 +254,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Matched reusable theatre-quality tungsten carbide needle holder, iris/dissecting scissors, and Metzenbaum scissors laser-etched with the Accrington mark.',
     fullDescription:
-      'Matched 3-piece gold-ringed tungsten carbide theatre instrument set featuring Mayo-Hegar needle holder, fine dissecting scissors, and extended Metzenbaum scissors. Each instrument carries the laser-etched Accrington Surgical triangle crest for theatre traceability.',
+      'A set of three tungsten carbide instruments with gold rings: a Mayo-Hegar needle holder, fine dissecting scissors and long Metzenbaum scissors. Each one is laser-etched with the Accrington triangle.',
     instrumentUsageType: 'reusable',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -269,7 +268,6 @@ export const INITIAL_PRODUCTS: Product[] = [
       'Series': 'AS- Reusable Theatre Quality (Tungsten Carbide)',
       'Set Contents': '1× TC Needle Holder, 1× Fine TC Scissors, 1× Metzenbaum TC Scissors',
       'Identification': 'Gold-plated rings & laser-etched Accrington mark',
-      'Source Photography': 'Verified accringtonsurgical.co.uk studio photograph',
     },
     variants: [
       {
@@ -332,7 +330,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Theatre-grade perforated stainless steel instrument basket with woven wire mesh base and folding carry handles for autoclave sterilisation.',
     fullDescription:
-      'Heavy-duty perforated wall and woven wire-mesh base sterilisation basket built for steam penetration, ultrasonic washing, and theatre set organisation. Available in verified Accrington Surgical tray dimensions including 250 × 150 × 51 mm and 270 × 150 × 30 mm.',
+      'A sterilisation basket with perforated walls and a woven wire base, so steam and ultrasonic cleaning reach the whole set. Sizes include 250 × 150 × 51 mm and 270 × 150 × 30 mm.',
     instrumentUsageType: 'equipment',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -353,7 +351,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-tray-250x150x51',
         productId: 'prod-mesh-sterilisation-tray',
         sku: 'AS-TRAY-250-150-51',
-        label: 'Instrument Tray — 250 × 150 × 51 mm',
+        label: 'Instrument Tray, 250 × 150 × 51 mm',
         dimensions: '250 mm × 150 mm × 51 mm',
         packSize: 'Single tray (instruments shown for scale)',
         priceMinor: 4950,
@@ -368,7 +366,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-tray-270x150x30',
         productId: 'prod-mesh-sterilisation-tray',
         sku: 'AS-TRAY-270-150-30',
-        label: 'Low-Profile Tray — 270 × 150 × 30 mm',
+        label: 'Low-Profile Tray, 270 × 150 × 30 mm',
         dimensions: '270 mm × 150 mm × 30 mm',
         packSize: 'Single tray',
         priceMinor: 4450,
@@ -383,7 +381,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-tray-din-full',
         productId: 'prod-mesh-sterilisation-tray',
         sku: 'AS-TRAY-DIN-480',
-        label: 'Full-Size DIN Mesh Basket — 480 × 250 × 50 mm',
+        label: 'Full-Size DIN Mesh Basket, 480 × 250 × 50 mm',
         dimensions: '480 mm × 250 mm × 50 mm',
         packSize: 'Single basket',
         priceMinor: 7600,
@@ -437,7 +435,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Reusable satin-finish stainless steel box-joint podiatry nail nipper with double leaf spring and grooved non-slip grip handles.',
     fullDescription:
-      'Accrington Surgical PCT- series podiatry nail nipper for clinic chiropody and podiatry work, with a smooth double-leaf return spring, box joint, and concave cutting jaws.',
+      'A nail nipper for chiropody and podiatry clinics, with a double leaf spring, a box joint and concave jaws.',
     instrumentUsageType: 'reusable',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -510,11 +508,11 @@ export const INITIAL_PRODUCTS: Product[] = [
     categoryId: 'cat-dental',
     categorySlug: 'dental',
     categoryName: 'Dental Instruments',
-    name: 'AD-0018 Dental Extraction Forceps — Fig. 18',
+    name: 'AD-0018 Dental Extraction Forceps, Fig. 18',
     shortDescription:
-      'English-pattern reusable stainless steel upper right molar dental extraction forceps (Fig. 18) with diamond-knurled ergonomic handles.',
+      'English-pattern reusable stainless steel upper right molar dental extraction forceps (Fig. 18) with diamond-knurled handles.',
     fullDescription:
-      'Accrington Surgical AD-0018 Fig. 18 anatomical dental extraction forceps for upper right molars. Crafted with serrated anatomical beaks, precision riveted joint bearing the Accrington crest, and diamond-checkered grip handles for secure control.',
+      'Fig. 18 extraction forceps for upper right molars, with serrated beaks, a riveted joint marked with the Accrington crest and diamond-pattern handles for grip.',
     instrumentUsageType: 'reusable',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -535,7 +533,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-ad-fig18-reusable',
         productId: 'prod-dental-fig18',
         sku: 'AD-0018-R',
-        label: 'Fig. 18 Upper Right Molar — Reusable (Single)',
+        label: 'Fig. 18 Upper Right Molar, Reusable (Single)',
         dimensions: '170 mm overall length',
         packSize: 'Single instrument',
         priceMinor: 2990,
@@ -591,7 +589,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'High-visibility yellow insulated bipolar electrosurgical forceps featuring fine non-stick coagulation tips and twin-pin gold connectors.',
     fullDescription:
-      'Precision-insulated Accrington Surgical bipolar coagulation forceps designed for controlled haemostasis in delicate theatre procedures. Supplied with ergonomic ribbed grip insulation and gold-plated standard twin-pin electrosurgical generator plugs.',
+      'Insulated bipolar forceps for controlling bleeding in delicate procedures. They have a ribbed grip and gold-plated plugs that fit a standard twin-pin generator.',
     instrumentUsageType: 'single_use',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -612,7 +610,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-bipolar-180-05',
         productId: 'prod-bipolar-forceps',
         sku: 'SU-EL-210-180',
-        label: '18 cm Straight, 0.5 mm Tip — Sterile Single-Use (Box of 10)',
+        label: '18 cm Straight, 0.5 mm Tip, Sterile Single-Use (Box of 10)',
         dimensions: '180 mm length · 0.5 mm tip',
         packSize: 'Box of 10 sterile units',
         priceMinor: 9500,
@@ -627,7 +625,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-bipolar-200-10',
         productId: 'prod-bipolar-forceps',
         sku: 'SU-EL-210-200',
-        label: '20 cm Straight, 1.0 mm Tip — Sterile Single-Use (Box of 10)',
+        label: '20 cm Straight, 1.0 mm Tip, Sterile Single-Use (Box of 10)',
         dimensions: '200 mm length · 1.0 mm tip',
         packSize: 'Box of 10 sterile units',
         priceMinor: 10200,
@@ -668,7 +666,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Ultra-lightweight blue anodised titanium micro-surgical tying and toothed forceps with fenestrated handles and protective tip guard.',
     fullDescription:
-      'Precision-balanced blue anodised titanium ophthalmic and micro-surgical forceps from Accrington Surgical. Non-magnetic, corrosion-resistant titanium construction reduces glare under operating microscopes and minimizes hand fatigue during extended micro-procedures.',
+      'Blue anodised titanium forceps for ophthalmic and micro-surgery. They are light, non-magnetic and corrosion-resistant, and the finish cuts glare under a microscope.',
     instrumentUsageType: 'reusable',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -689,7 +687,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-ti-tying',
         productId: 'prod-titanium-micro-forceps',
         sku: 'AS-OPH-402-TY',
-        label: 'Titanium Straight Tying Forceps — 10.5 cm',
+        label: 'Titanium Straight Tying Forceps, 10.5 cm',
         dimensions: '105 mm overall length · 0.3 mm platform',
         packSize: 'Single instrument with tip guard',
         priceMinor: 7850,
@@ -704,7 +702,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-ti-toothed',
         productId: 'prod-titanium-micro-forceps',
         sku: 'AS-OPH-402-12',
-        label: 'Titanium 1×2 Toothed Micro Forceps — 10.5 cm',
+        label: 'Titanium 1×2 Toothed Micro Forceps, 10.5 cm',
         dimensions: '105 mm overall length · 0.12 mm teeth',
         packSize: 'Single instrument with tip guard',
         priceMinor: 8400,
@@ -745,7 +743,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Sterile single-use stainless steel Vannas angled micro-scissors with fenestrated flat spring handle and clear single-use laser marking.',
     fullDescription:
-      'Accrington Surgical SU-0809 sterile single-use angled Vannas spring scissors designed for ophthalmic and micro-surgical theatres requiring guaranteed sharpness on every procedure with zero cross-contamination risk.',
+      'Sterile angled Vannas spring scissors for ophthalmic and micro-surgery. Use once, then dispose of them.',
     instrumentUsageType: 'single_use',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -766,7 +764,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-su-0809-bx10',
         productId: 'prod-su-0809-vannas',
         sku: 'SU-0809-BX10',
-        label: 'Angled Vannas Spring Scissors — Box of 10 Sterile',
+        label: 'Angled Vannas Spring Scissors, Box of 10 Sterile',
         dimensions: '85 mm overall length · 5 mm blades',
         packSize: 'Box of 10 sterile units',
         priceMinor: 7200,
@@ -807,7 +805,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Slender-shanked reusable Aufricht ENT and rhinoplasty dissecting scissors available in straight, curved, and angular profiles.',
     fullDescription:
-      'Precision-balanced ENT dissecting scissors photographed directly from the Accrington Surgical ENT instrument catalogue. Long slender shanks provide unobstructed line-of-sight inside nasal and auricular cavities.',
+      'ENT dissecting scissors with long, slender shanks that keep your view clear inside the nose and ear.',
     instrumentUsageType: 'reusable',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -828,7 +826,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-aufricht-straight',
         productId: 'prod-aufricht-scissors',
         sku: 'AS-ENT-4467-STR',
-        label: 'Aufricht Straight Scissors — 14 cm',
+        label: 'Aufricht Straight Scissors, 14 cm',
         dimensions: '140 mm overall length',
         packSize: 'Single instrument',
         priceMinor: 2450,
@@ -843,7 +841,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-aufricht-curved',
         productId: 'prod-aufricht-scissors',
         sku: 'AS-ENT-4468-CRV',
-        label: 'Aufricht Curved Scissors — 14 cm',
+        label: 'Aufricht Curved Scissors, 14 cm',
         dimensions: '140 mm overall length',
         packSize: 'Single instrument',
         priceMinor: 2650,
@@ -858,7 +856,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-angular-scissors',
         productId: 'prod-aufricht-scissors',
         sku: 'AS-ENT-4451-ANG',
-        label: 'Angular ENT Scissors — 14 cm',
+        label: 'Angular ENT Scissors, 14 cm',
         dimensions: '140 mm overall length',
         packSize: 'Single instrument',
         priceMinor: 2790,
@@ -925,7 +923,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Three-ring stainless steel ENT nasal polypus snare supplied with replaceable snare wire cannula for outpatient and theatre ENT clinics.',
     fullDescription:
-      'Reusable stainless steel three-ring ENT polypus snare designed for smooth single-handed wire loop retraction. Supplied with a detachable stainless snare tip cannula and compatible with standard replacement ENT snare wires.',
+      'A reusable three-ring snare that draws the wire loop back with one hand. It comes with a detachable stainless steel tip and takes standard replacement snare wires.',
     instrumentUsageType: 'reusable',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -987,7 +985,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Cleanroom-packed, ETO-sterilised single-use podiatry clinical procedure packs assembled at Accrington Surgical’s Lancashire facility.',
     fullDescription:
-      'Pre-assembled single-use clinical procedure packs sealed in Accrington Surgical’s ISO cleanroom and sterilised via Ethylene Oxide (ETO). Available as standard Podiatry Procedure Pack, Podiatry Assistants Pack, Corn Removal Pack, or custom specification.',
+      'Single-use packs sealed in our cleanroom and sterilised with ethylene oxide (ETO). Choose the Podiatry Procedure Pack, Podiatry Assistants Pack or Corn Removal Pack, or send us your own list.',
     instrumentUsageType: 'pack',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -1008,7 +1006,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-podiatry-pack-std',
         productId: 'prod-su-podiatry-pack',
         sku: 'SU-PACK-POD-25',
-        label: 'Podiatry Procedure Pack — Case of 25 Sterile Packs',
+        label: 'Podiatry Procedure Pack, Case of 25 Sterile Packs',
         dimensions: 'Sterile double-peel clinical pouches',
         packSize: 'Case of 25 sterile packs',
         priceMinor: 11250,
@@ -1023,7 +1021,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-podiatry-corn-25',
         productId: 'prod-su-podiatry-pack',
         sku: 'SU-PACK-CORN-25',
-        label: 'Accrington Corn Removal Pack — Case of 25 Sterile Packs',
+        label: 'Accrington Corn Removal Pack, Case of 25 Sterile Packs',
         dimensions: 'Sterile single-use clinical pouches',
         packSize: 'Case of 25 sterile packs',
         priceMinor: 9800,
@@ -1077,7 +1075,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Custom-specified single-use instrument packs (Dental, Cataract, Minor Ops, Debridement, Oculoplastics) packed and ETO-sterilised to order.',
     fullDescription:
-      'Work directly with Accrington Surgical’s Lancashire team to specify bespoke single-use packs matching your NHS Trust or clinic protocol. Includes instrument sourcing, controlled cleanroom assembly, validated heat-sealing, and Ethylene Oxide (ETO) sterilisation.',
+      'Tell our Lancashire team what your protocol needs and we make single-use packs to match. We source the instruments, pack them in the cleanroom, heat-seal them and sterilise them with ethylene oxide (ETO).',
     instrumentUsageType: 'pack',
     pricingMode: 'quote_required',
     onlineSaleEnabled: false,
@@ -1098,7 +1096,7 @@ export const INITIAL_PRODUCTS: Product[] = [
         id: 'var-bespoke-pack-quote',
         productId: 'prod-bespoke-procedure-pack',
         sku: 'SU-BESPOKE-QUOTE',
-        label: 'Custom Protocol Specification — Quote on Request',
+        label: 'Custom Protocol Specification, Quote on Request',
         dimensions: 'Tailored to clinical pack contents',
         packSize: 'Custom case quantities',
         priceMinor: null,
@@ -1152,7 +1150,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Complete reusable stainless steel theatre set comprising self-retaining Weitlaner retractor, Langenbeck retractor, TC needle holder, forceps, scissors, and sterilisation basket.',
     fullDescription:
-      'Curated reusable minor-ops and outpatient surgical theatre set housed in a perforated wire-mesh sterilisation basket. Photographed directly from Accrington Surgical’s instrument showcase featuring satin-finished theatre instruments ready for CSSD decontamination.',
+      'A reusable set for minor operations and outpatient surgery, in its own wire-mesh sterilisation basket. The instruments have a satin finish.',
     instrumentUsageType: 'reusable',
     pricingMode: 'fixed_price',
     onlineSaleEnabled: true,
@@ -1228,7 +1226,7 @@ export const INITIAL_SHIPPING_ZONES: ShippingZone[] = [
     baseShippingMinor: 995,
     freeShippingThresholdMinor: 15000,
     vatRateBps: 2000,
-    estimatedDeliveryText: 'Next-working-day or 2–3 working days tracked courier from Accrington, Lancashire (final courier SLA confirmed on dispatch).',
+    estimatedDeliveryText: 'Tracked courier from Accrington, next working day or 2–3 working days.',
     taxAndDutiesNotice: 'Standard 20% UK VAT calculated at checkout. Trade VAT invoices issued for all UK organisations.',
     restrictionsNote: null,
   },
@@ -1284,7 +1282,7 @@ export const INITIAL_SHIPPING_ZONES: ShippingZone[] = [
     baseShippingMinor: 0,
     freeShippingThresholdMinor: null,
     vatRateBps: 0,
-    estimatedDeliveryText: 'International air export by confirmed quotation only.',
+    estimatedDeliveryText: 'We’ll quote for delivery.',
     taxAndDutiesNotice: 'US customs clearance, duties, and FDA importer documentation must be verified prior to shipment.',
     restrictionsNote: 'Restricted destination: online checkout blocked until US import compliance is confirmed by Accrington Surgical.',
   },
@@ -1298,7 +1296,7 @@ export const INITIAL_SHIPPING_ZONES: ShippingZone[] = [
     baseShippingMinor: 0,
     freeShippingThresholdMinor: null,
     vatRateBps: 0,
-    estimatedDeliveryText: 'International export by confirmed quotation only.',
+    estimatedDeliveryText: 'We’ll quote for delivery.',
     taxAndDutiesNotice: 'Destination import permits, customs clearance, and duties are confirmed prior to dispatch.',
     restrictionsNote: 'Restricted destination: online checkout blocked pending confirmed Middle East fulfilment setup.',
   },
@@ -1312,7 +1310,7 @@ export const INITIAL_SHIPPING_ZONES: ShippingZone[] = [
     baseShippingMinor: 0,
     freeShippingThresholdMinor: null,
     vatRateBps: 0,
-    estimatedDeliveryText: 'International export by confirmed quotation only.',
+    estimatedDeliveryText: 'We’ll quote for delivery.',
     taxAndDutiesNotice: 'Australian GST, duties, and TGA regulatory clearance must be confirmed prior to shipment.',
     restrictionsNote: 'Restricted destination: online checkout blocked pending confirmed Australian market eligibility.',
   },
@@ -1328,7 +1326,7 @@ export const INITIAL_CMS_PAGES: CmsPage[] = [
 Orders and quotations are fulfilled from Accrington Surgical Instrument Suppliers Ltd, Unit 6a Petre Court, Petre Road, Clayton Business Park, Clayton-le-Moors, Accrington, Lancashire, BB5 5JB, United Kingdom.
 
 ## UK & International Delivery Terms
-- Free UK courier delivery applies on qualifying orders over £150.00 (ex. VAT); standard tracked UK delivery is £9.95 (final trade rates configurable in Admin).
+- Free UK courier delivery applies on qualifying orders over £150.00 (ex. VAT); standard tracked UK delivery is £9.95.
 - Selected European destinations (Ireland, Germany, France) support direct online ordering with zero-rated UK export; local import VAT and duties apply on arrival.
 - Other international destinations (including USA, UAE, and Australia) require a formal export quotation so customs and medical-device import eligibility are confirmed prior to dispatch.`,
   },
@@ -1353,7 +1351,7 @@ Accrington Surgical Instrument Suppliers Ltd, Unit 6a Petre Court, Petre Road, C
 
 ## Data Minimisation & Payment Security
 - Only information required to respond to enquiries, verify clinical/trade accounts, and fulfil orders is collected.
-- Raw payment card numbers and security codes are never processed or stored on Accrington Surgical servers. Payments run through provider-hosted Stripe checkout flows.
+- Raw payment card numbers and security codes are never processed or stored on Accrington Surgical servers. Payments run through Stripe’s own checkout pages.
 - Customers may request access to, correction of, or deletion of personal data in accordance with UK GDPR, subject to statutory medical-supply traceability retention obligations.`,
   },
   {
@@ -1362,7 +1360,7 @@ Accrington Surgical Instrument Suppliers Ltd, Unit 6a Petre Court, Petre Road, C
     approvalStatus: 'draft_pending_legal_review',
     updatedAt: '2026-12-15T00:00:00.000Z',
     contentMarkdown: `## Essential & Optional Storage
-- **Strictly Necessary Storage**: Used for your procurement basket, saved requisition list, selected currency/destination, and security preferences.
+- **Strictly Necessary Storage**: Used for your cart, saved list, currency, delivery country and security settings.
 - **Optional Analytics Cookies**: Disabled by default unless explicitly opted in via the Cookie Preferences control.`,
   },
   {
@@ -1377,28 +1375,28 @@ Complete Terms of Sale covering online transactions, formal trade quotations, NH
 
 export const VERIFIED_FAQS = [
   {
-    question: 'What do the Accrington Surgical product code prefixes mean?',
+    question: 'What do the letters in a product code mean?',
     answer:
-      'Accrington Surgical uses a clear coding system across its catalogue: AS- denotes Reusable Theatre Quality Surgical Instruments; AD- denotes Reusable Dental Instruments; PCT- denotes Reusable Podiatry Instruments; SU- denotes Single-Use Instruments or Procedure Packs; and SU-AD- denotes Single-Use Dental Instruments.',
+      'AS is a reusable surgical instrument, AD is reusable dental and PCT is reusable podiatry. SU is a single-use instrument or procedure pack, and SU-AD is single-use dental.',
   },
   {
-    question: 'Does Accrington Surgical supply NHS Trusts and private healthcare providers?',
+    question: 'Do you supply the NHS as well as private clinics?',
     answer:
-      'Yes. Accrington Surgical supplies NHS Trusts, private hospitals, general practices, dental surgeries, podiatry clinics, and veterinary practices across the UK, including NHS Supply Chain framework ordering (confirm current framework applicability with our sales desk).',
+      'Yes. We supply NHS Trusts, private hospitals, GP practices, dental surgeries, podiatry clinics and vets across the UK. For NHS Supply Chain orders, check with our sales desk that the framework currently applies.',
   },
   {
-    question: 'How does international delivery work for destinations outside the UK?',
+    question: 'Do you deliver outside the UK?',
     answer:
-      'Tracked UK and selected European destinations (Ireland, Germany, France) can proceed directly through server-verified checkout with clear VAT and customs disclosure. Destinations requiring export documentation (such as the US, UAE, or Australia) are automatically routed to our formal International Quotation Desk so compliance is verified before dispatch.',
+      'Yes. You can order online for Ireland, Germany and France. For other countries, such as the US, UAE and Australia, we send you a quote first so the export paperwork is right.',
   },
   {
-    question: 'Can I request bespoke procedure packs or ETO sterilisation?',
+    question: 'Can you make packs to our own list, or sterilise for us?',
     answer:
-      'Yes. Accrington Surgical operates an on-site cleanroom packing facility and Ethylene Oxide (ETO) sterilisation service in Lancashire, UK. Select the Bespoke Procedure Pack listing or submit an enquiry with your required instrument list and case volume.',
+      'Yes, we have our own cleanroom and ethylene oxide (ETO) steriliser. Send us the instruments you need in each pack and how many cases you use.',
   },
   {
-    question: 'How are online payments protected?',
+    question: 'Is it safe to pay by card?',
     answer:
-      'Card, Apple Pay, and Google Pay transactions use provider-hosted checkout pages. No raw card numbers or CVVs ever pass through or are stored on our servers, and all payment confirmations are verified server-side via signed webhooks.',
+      'Yes. You enter your card details on our payment provider’s own secure page. We never see or store your card number.',
   },
 ];

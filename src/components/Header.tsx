@@ -51,7 +51,7 @@ interface HeaderProps {
 function CountBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <span key={count} className="count-pop absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#0A6AB8] px-1 text-[11px] font-semibold tabular-nums text-white">
+    <span key={count} className="count-pop absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#0A6AB8] px-1 text-xs font-semibold tabular-nums text-white">
       {count}
     </span>
   );

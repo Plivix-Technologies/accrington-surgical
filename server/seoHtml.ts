@@ -45,14 +45,14 @@ const categoryList = (data: PageData) =>
 /** The heading each page shows once React has drawn it. */
 const HEADINGS: Partial<Record<AppView['name'], string>> = {
   about: 'Accrington Surgical Instrument Suppliers Ltd',
-  services: 'Surgical Supply, Cleanroom Packing & ETO Sterilisation',
+  services: 'Instruments, procedure packs and sterilisation',
   quality: 'Checked, packed and sterilised in Accrington',
-  news: 'News & Updates',
-  'payment-options': 'Payment Options',
-  'credit-account': 'Credit Account Applications',
-  faq: 'Frequently Asked Questions',
-  contact: 'Contact Us',
-  'track-order': 'Track an Accrington Surgical Order',
+  news: 'News',
+  'payment-options': 'Payment options',
+  'credit-account': 'Credit account',
+  faq: 'Common questions',
+  contact: 'Contact us',
+  'track-order': 'Track your order',
   account: 'Login',
   checkout: 'Checkout',
 };
@@ -66,8 +66,8 @@ function renderHeader() {
 
 function renderHome(data: PageData) {
   // Same classes as the hero in HomeView, so nothing jumps when React takes over.
-  return `<section class="drape relative flex min-h-[680px] flex-col items-center overflow-hidden px-[var(--gutter)] text-center text-white lg:h-[calc(100svh-116px)] lg:max-h-[860px] lg:min-h-[600px] lg:justify-center">
-<div class="relative z-10 max-w-[46rem] pt-14 sm:pt-20 lg:-mt-6 lg:pt-0">
+  return `<section class="drape relative flex min-h-[max(680px,calc(100svh-112px))] flex-col items-center overflow-hidden px-[var(--gutter)] text-center text-white sm:min-h-[680px] lg:h-[calc(100svh-116px)] lg:max-h-[860px] lg:min-h-[600px] lg:justify-center">
+<div data-hero-text class="relative z-10 max-w-[46rem] pt-14 sm:pt-20 lg:-mt-6 lg:pt-0">
 <h1 class="font-display text-[clamp(2.6rem,5.6vw,5rem)] font-medium leading-[1.02] tracking-[-0.035em]">${esc(HOME_HERO.title)}</h1>
 <p class="mx-auto mt-5 max-w-[34rem] text-[17px] leading-relaxed text-white/90 sm:text-lg">${esc(HOME_HERO.text)}</p>
 <div class="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">${a({ name: 'catalogue' }, 'Shop instruments', 'inline-flex h-12 items-center rounded-md bg-white px-7 text-[15px] font-semibold text-[#073566]')}${a({ name: 'contact' }, 'Ask for a quote', 'text-[15px] font-medium text-white underline decoration-white/50 underline-offset-[6px]')}</div>
@@ -142,7 +142,9 @@ export function renderPage(template: string, view: AppView, data: PageData, orig
     `<meta property="og:image" content="${esc(image)}" />`,
     `<link rel="preload" as="fetch" href="/api/catalogue" crossorigin="anonymous" />`,
     view.name === 'home'
-      ? `<link rel="preload" as="image" type="image/webp" href="${WEB}cut-scissors.webp" />`
+      ? ['top', 'bottom']
+          .map((half) => `<link rel="preload" as="image" type="image/webp" href="${WEB}cut-scissors-${half}.webp" />`)
+          .join('\n    ')
       : '',
     `<script type="application/ld+json" id="page-jsonld">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>`,
   ]

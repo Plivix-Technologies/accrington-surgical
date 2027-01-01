@@ -58,7 +58,7 @@ export function CookieBanner({
                 Accept Analytics
               </button>
               {analyticsAllowed && (
-                <span className="text-[11px] text-[#485E75]">Optional analytics enabled</span>
+                <span className="text-xs text-[#485E75]">Optional analytics enabled</span>
               )}
             </div>
           </div>

@@ -55,7 +55,7 @@ export function CompareBarAndModal({
                     key={p.id}
                     className="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full text-xs whitespace-nowrap"
                   >
-                    <span className="font-mono text-[11px] text-[#9ED0FF]">{p.sku}</span>
+                    <span className="text-xs text-[#9ED0FF]">{p.sku}</span>
                     <span className="max-w-[110px] truncate">{p.name}</span>
                     <button
                       type="button"
@@ -182,7 +182,7 @@ export function CompareBarAndModal({
                     <tr>
                       <td className="py-3 pr-4 font-semibold text-[#485E75]">SKU Code</td>
                       {products.map((p) => (
-                        <td key={p.id} className="py-3 px-4 font-mono text-[#0A1E33]">
+                        <td key={p.id} className="py-3 px-4 text-[#0A1E33]">
                           {p.sku}
                         </td>
                       ))}
@@ -223,7 +223,7 @@ export function CompareBarAndModal({
                     <tr>
                       <td className="py-3 pr-4 font-semibold text-[#485E75]">NHS Framework Ref</td>
                       {products.map((p) => (
-                        <td key={p.id} className="py-3 px-4 font-mono text-[#485E75]">
+                        <td key={p.id} className="py-3 px-4 text-[#485E75]">
                           {p.nhsFrameworkRef || 'Enquire for framework'}
                         </td>
                       ))}
@@ -233,7 +233,7 @@ export function CompareBarAndModal({
                       {products.map((p) => (
                         <td
                           key={p.id}
-                          className="py-3 px-4 font-mono text-sm font-semibold text-[#0A1E33] tabular-nums"
+                          className="py-3 px-4 text-sm font-semibold text-[#0A1E33] tabular-nums"
                         >
                           {p.variants[0]?.priceMinor == null
                             ? 'Quote on request'

@@ -13,6 +13,11 @@
     <meta name="theme-color" content="#0B4C8C" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
+    <script>
+      // The home page opens with the scissors (src/components/Hero.tsx), so its text waits for them
+      if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.documentElement.classList.add('hero-intro');
+    </script>
   </head>
   <body class="bg-[#F3F6FA] text-[#0A1E33] antialiased selection:bg-[#0A6AB8]/15 selection:text-[#0B4C8C]">
     <div id="root"><!-- page --></div>

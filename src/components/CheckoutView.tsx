@@ -2,14 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowRight,
   Check,
   ChevronDown,
   ChevronUp,
   Lock,
   ShieldCheck,
 } from 'lucide-react';
-import { PaymentMarks } from './PaymentMarks.tsx';
 import { getAppliedBulkTier } from '../shared/bulkPricing.ts';
 import { formatMinorMoney } from '../shared/money.ts';
 import type {
@@ -52,9 +50,9 @@ interface CheckoutViewProps {
 }
 
 const STEPS = [
-  { id: 1, label: 'Your Details' },
-  { id: 2, label: 'Delivery Address' },
-  { id: 3, label: 'Payment & Confirm' },
+  { id: 1, label: 'Details' },
+  { id: 2, label: 'Delivery' },
+  { id: 3, label: 'Payment' },
 ] as const;
 
 export function CheckoutView({
@@ -265,12 +263,12 @@ export function CheckoutView({
                 <p className="font-medium text-[#0A1E33] text-xs sm:text-sm leading-snug">
                   {item.productName}
                 </p>
-                <p className="text-[11px] text-[#64748B]">
-                  {item.variantLabel} &middot; Qty {item.quantity}
-                  {applied ? ` · Bulk -${applied.discountPercent}%` : ''}
+                <p className="text-xs text-[#64748B]">
+                  {item.variantLabel}, qty {item.quantity}
+                  {applied ? `, ${applied.discountPercent}% bulk discount` : ''}
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#0A1E33] tabular-nums shrink-0">
+              <span className="text-xs text-[#0A1E33] tabular-nums shrink-0">
                 {formatMinorMoney(effectiveUnit * item.quantity, item.currencyCode)}
               </span>
             </li>
@@ -285,8 +283,8 @@ export function CheckoutView({
       ) : quote ? (
         <div className="space-y-2 border-t border-[#E2E8F0] pt-3 text-xs sm:text-sm">
           <div className="flex justify-between">
-            <span className="text-[#475569]">Items Subtotal</span>
-            <span className="font-mono text-[#0A1E33] tabular-nums">
+            <span className="text-[#475569]">Subtotal</span>
+            <span className="text-[#0A1E33] tabular-nums">
               {formatMinorMoney(quote.subtotalMinor, quote.currencyCode)}
             </span>
           </div>
@@ -294,21 +292,21 @@ export function CheckoutView({
             <span className="text-[#475569]">
               Delivery ({quote.destinationZone?.countryName || selectedCountry})
             </span>
-            <span className="font-mono text-[#0A1E33] tabular-nums">
+            <span className="text-[#0A1E33] tabular-nums">
               {formatMinorMoney(quote.shippingMinor, quote.currencyCode)}
             </span>
           </div>
           <div className="flex justify-between">
             <span className="text-[#475569]">
-              VAT / Tax ({((quote.destinationZone?.vatRateBps || 0) / 100).toFixed(0)}%)
+              VAT ({((quote.destinationZone?.vatRateBps || 0) / 100).toFixed(0)}%)
             </span>
-            <span className="font-mono text-[#0A1E33] tabular-nums">
+            <span className="text-[#0A1E33] tabular-nums">
               {formatMinorMoney(quote.taxMinor, quote.currencyCode)}
             </span>
           </div>
           <div className="flex justify-between pt-2.5 border-t border-[#CBD5E1] text-sm sm:text-base font-bold text-[#0A1E33]">
             <span>Total ({quote.currencyCode})</span>
-            <span className="font-mono tabular-nums">
+            <span className="tabular-nums">
               {formatMinorMoney(quote.totalMinor, quote.currencyCode)}
             </span>
           </div>
@@ -328,9 +326,9 @@ export function CheckoutView({
           <button
             type="button"
             onClick={onGoCatalogue}
-            className="text-xs font-semibold text-[#0A6AB8] hover:underline whitespace-nowrap"
+            className="min-h-11 text-sm font-semibold text-[#0A6AB8] hover:underline whitespace-nowrap"
           >
-            Continue Shopping
+            Continue shopping
           </button>
         </div>
 
@@ -347,7 +345,7 @@ export function CheckoutView({
                     if (s.id < step) setStep(s.id);
                   }}
                   disabled={s.id > step}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg border text-xs font-medium flex items-center gap-2 transition-colors ${
+                  className={`w-full text-left min-h-11 px-2.5 sm:px-3 py-2.5 rounded-lg border text-[13px] font-medium flex items-center gap-2 transition-colors ${
                     active
                       ? 'border-[#0A6AB8] bg-[#EEF4FB] text-[#0A1E33]'
                       : done
@@ -356,7 +354,7 @@ export function CheckoutView({
                   }`}
                 >
                   <span
-                    className={`w-5 h-5 rounded-full text-[11px] font-mono font-semibold inline-flex items-center justify-center shrink-0 ${
+                    className={`w-5 h-5 rounded-full text-xs font-semibold inline-flex items-center justify-center shrink-0 ${
                       active || done ? 'bg-[#0A6AB8] text-white' : 'bg-[#E2E8F0] text-[#64748B]'
                     }`}
                   >
@@ -377,10 +375,10 @@ export function CheckoutView({
             className="w-full px-4 py-3 flex items-center justify-between text-xs font-semibold text-[#0A1E33]"
           >
             <span className="inline-flex items-center gap-1.5">
-              Order Summary ({orderItems.reduce((a, b) => a + b.quantity, 0)} items)
+              Your order ({orderItems.reduce((a, b) => a + b.quantity, 0)})
               {mobileSummaryOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </span>
-            <span className="font-mono text-sm font-semibold text-[#0A6AB8] tabular-nums">
+            <span className="text-sm font-semibold text-[#0A6AB8] tabular-nums">
               {quote
                 ? formatMinorMoney(quote.totalMinor, quote.currencyCode)
                 : formatMinorMoney(
@@ -405,7 +403,7 @@ export function CheckoutView({
           {step === 1 && (
             <section className="bg-white border border-[#D4DEEA] rounded-xl p-5 sm:p-6 space-y-4">
               <h2 className="font-display text-lg font-bold text-[#0A1E33]">
-                Step 1: Contact &amp; Destination
+                Your details
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -415,12 +413,13 @@ export function CheckoutView({
                   </label>
                   <input
                     id="chk-name"
+                    autoComplete="name"
                     type="text"
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Dr. Sarah Ahmed"
-                    className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
+                    className="w-full h-12 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
                   />
                 </div>
                 <div>
@@ -429,12 +428,13 @@ export function CheckoutView({
                   </label>
                   <input
                     id="chk-email"
+                    autoComplete="email"
                     type="email"
                     required
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="procurement@clinic.co.uk"
-                    className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
+                    placeholder="you@yourpractice.co.uk"
+                    className="w-full h-12 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
                   />
                 </div>
               </div>
@@ -476,11 +476,12 @@ export function CheckoutView({
                   </label>
                   <input
                     id="chk-org"
+                    autoComplete="organization"
                     type="text"
                     value={organizationName}
                     onChange={(e) => setOrganizationName(e.target.value)}
                     placeholder="Royal Lancashire Trust"
-                    className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
+                    className="w-full h-12 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
                   />
                 </div>
                 <div>
@@ -493,7 +494,7 @@ export function CheckoutView({
                     value={purchaseOrderNumber}
                     onChange={(e) => setPurchaseOrderNumber(e.target.value)}
                     placeholder="PO-2026-0412"
-                    className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm font-mono text-[#0A1E33]"
+                    className="w-full h-12 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
                   />
                 </div>
               </div>
@@ -532,10 +533,9 @@ export function CheckoutView({
                 <button
                   type="submit"
                   disabled={Boolean(quote && !quote.eligible)}
-                  className="w-full sm:w-auto sm:min-w-[230px] h-11 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold hover:bg-[#08396E] disabled:opacity-50 inline-flex items-center justify-center gap-2 transition-colors"
+                  className="w-full sm:w-auto sm:min-w-[230px] h-12 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold hover:bg-[#08396E] disabled:opacity-50 inline-flex items-center justify-center gap-2 transition-colors"
                 >
-                  Continue to Delivery Address
-                  <ArrowRight className="w-4 h-4" />
+                  Continue to delivery
                 </button>
               </div>
             </section>
@@ -544,7 +544,7 @@ export function CheckoutView({
           {step === 2 && (
             <section className="bg-white border border-[#D4DEEA] rounded-xl p-5 sm:p-6 space-y-4">
               <h2 className="font-display text-lg font-bold text-[#0A1E33]">
-                Step 2: Delivery Address
+                Delivery address
               </h2>
 
               <div>
@@ -553,12 +553,13 @@ export function CheckoutView({
                 </label>
                 <input
                   id="chk-line1"
+                  autoComplete="address-line1"
                   type="text"
                   required
                   value={line1}
                   onChange={(e) => setLine1(e.target.value)}
                   placeholder="Unit 6a Petre Court, Petre Road"
-                  className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
+                  className="w-full h-12 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
                 />
               </div>
 
@@ -568,11 +569,12 @@ export function CheckoutView({
                 </label>
                 <input
                   id="chk-line2"
+                  autoComplete="address-line2"
                   type="text"
                   value={line2}
                   onChange={(e) => setLine2(e.target.value)}
                   placeholder="Surgical Theatres Goods In"
-                  className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
+                  className="w-full h-12 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
                 />
               </div>
 
@@ -583,12 +585,13 @@ export function CheckoutView({
                   </label>
                   <input
                     id="chk-city"
+                    autoComplete="address-level2"
                     type="text"
                     required
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Manchester"
-                    className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
+                    className="w-full h-12 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
                   />
                 </div>
                 <div>
@@ -597,11 +600,12 @@ export function CheckoutView({
                   </label>
                   <input
                     id="chk-county"
+                    autoComplete="address-level1"
                     type="text"
                     value={countyState}
                     onChange={(e) => setCountyState(e.target.value)}
                     placeholder="Lancashire"
-                    className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
+                    className="w-full h-12 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
                   />
                 </div>
                 <div>
@@ -610,12 +614,13 @@ export function CheckoutView({
                   </label>
                   <input
                     id="chk-postcode"
+                    autoComplete="postal-code"
                     type="text"
                     required
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
                     placeholder="BB5 5JB"
-                    className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm font-mono text-[#0A1E33]"
+                    className="w-full h-12 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-sm text-[#0A1E33]"
                   />
                 </div>
               </div>
@@ -651,10 +656,9 @@ export function CheckoutView({
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 sm:flex-none sm:min-w-[230px] h-11 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold hover:bg-[#08396E] inline-flex items-center justify-center gap-2 transition-colors"
+                  className="flex-1 sm:flex-none sm:min-w-[230px] h-12 px-6 rounded-md bg-[#0A6AB8] text-white text-sm font-semibold hover:bg-[#08396E] inline-flex items-center justify-center gap-2 transition-colors"
                 >
-                  Continue to Payment
-                  <ArrowRight className="w-4 h-4" />
+                  Continue to payment
                 </button>
               </div>
             </section>
@@ -664,7 +668,7 @@ export function CheckoutView({
             <section className="bg-white border border-[#D4DEEA] rounded-xl p-5 sm:p-6 space-y-5">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-display text-lg font-bold text-[#0A1E33]">
-                  Step 3: Payment &amp; Review
+                  Payment
                 </h2>
                 <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B]">
                   <Lock className="w-3.5 h-3.5 text-[#0A6AB8]" />
@@ -676,7 +680,7 @@ export function CheckoutView({
               <div className="p-4 rounded-lg bg-[#F3F6FA] border border-[#D4DEEA] text-xs text-[#475569] space-y-1">
                 <p>
                   <strong className="text-[#0A1E33]">{customerName}</strong> ({customerEmail})
-                  {organizationName ? ` · ${organizationName}` : ''}
+                  {organizationName ? `, ${organizationName}` : ''}
                 </p>
                 <p>
                   {line1}
@@ -713,24 +717,17 @@ export function CheckoutView({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="text-sm font-semibold text-[#0A1E33]">{method.label}</p>
                           {!method.ready && (
-                            <span className="text-[11px] font-medium text-[#64748B]">
+                            <span className="text-xs font-medium text-[#64748B]">
                               Unavailable
                             </span>
                           )}
                         </div>
                         <p className="text-xs text-[#475569] mt-0.5">{method.description}</p>
-                        <p className="text-[11px] text-[#64748B] mt-1">{method.statusNote}</p>
+                        <p className="text-xs text-[#64748B] mt-1">{method.statusNote}</p>
                       </div>
                     </div>
                   </label>
                 ))}
-              </div>
-
-              <div className="rounded-xl bg-[#EEF4FB] border border-[#C6DAF2] p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-                <span className="font-medium text-[#0A1E33]">
-                  Direct settlement to Accrington Surgical’s UK business account
-                </span>
-                <PaymentMarks />
               </div>
 
               {submitError && (
@@ -757,7 +754,7 @@ export function CheckoutView({
                     ? 'Verifying & Creating Order...'
                     : paymentProvider === 'stripe'
                       ? 'Continue to Stripe Hosted Checkout'
-                      : 'Confirm B2B Proforma Order'}
+                      : 'Place order'}
                 </button>
               </div>
             </section>
@@ -767,7 +764,7 @@ export function CheckoutView({
         {/* Desktop Sticky Right Order Summary */}
         <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 bg-[#F3F6FA] border border-[#D4DEEA] rounded-xl p-6 space-y-5">
           <h2 className="font-display text-base font-bold text-[#0A1E33]">
-            Order Summary
+            Your order
           </h2>
 
           {orderSummaryContent}
@@ -785,7 +782,7 @@ export function CheckoutView({
             </div>
           )}
 
-          <p className="flex items-start gap-2 text-[11px] text-[#64748B] leading-relaxed pt-2 border-t border-[#D4DEEA]">
+          <p className="flex items-start gap-2 text-xs text-[#64748B] leading-relaxed pt-2 border-t border-[#D4DEEA]">
             <ShieldCheck className="w-4 h-4 text-[#0A6AB8] shrink-0 mt-0.5" />
             <span>
               Prices, stock availability, and delivery costs are confirmed before your order is

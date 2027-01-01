@@ -1,15 +1,11 @@
 import { Photo } from './Photo.tsx';
 import { PaymentMarks, type PaymentMark } from './PaymentMarks.tsx';
-import { CheckCircle2 } from 'lucide-react';
 import {
   ACCRINGTON_BRAND_ASSETS,
   VERIFIED_COMPANY_INFO,
 } from '../shared/verifiedCatalogue.ts';
 import type { AppView } from './Header.tsx';
-import {
-  SplitWordText,
-  StaggerItem,
-} from './MotionPrimitives.tsx';
+import { SplitWordText } from './MotionPrimitives.tsx';
 
 export type InfoPageSlug =
   | 'about'
@@ -18,6 +14,23 @@ export type InfoPageSlug =
   | 'news'
   | 'payment-options'
   | 'credit-account';
+
+/** Ruled rows: name on the left, what it means on the right. */
+function Rows({ items }: { items: { title: string; text: string }[] }) {
+  return (
+    <dl className="border-t border-[#C3D0DE]">
+      {items.map((item) => (
+        <div
+          key={item.title}
+          className="grid gap-x-10 gap-y-1.5 border-b border-[#C3D0DE] py-5 sm:py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+        >
+          <dt className="font-display text-lg font-semibold leading-snug text-[#0A1E33]">{item.title}</dt>
+          <dd className="max-w-[62ch] text-[15px] leading-relaxed text-[#485E75]">{item.text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 interface InfoPagesViewProps {
   page: InfoPageSlug;
@@ -57,14 +70,14 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
                 onClick={() => onNavigate({ name: 'catalogue' })}
                 className="group/btn btn-curtain h-11 px-6 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
-                <span>Browse Online Shop</span>
+                <span>Browse the shop</span>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate({ name: 'contact' })}
                 className="btn-outline-curtain h-11 px-6 rounded-md border border-[#0B4C8C]/35 bg-white text-[#0B4C8C] text-sm font-semibold cursor-pointer"
               >
-                Request a Quote
+                Ask for a quote
               </button>
             </div>
           </div>
@@ -83,31 +96,22 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
+        <Rows
+          items={[
             {
-              title: 'Private Healthcare Focus',
-              text: 'Online ordering and multi-quantity discounts for GP practices, private surgery clinics, podiatrists, dentists, and individual clinical buyers.',
+              title: 'Who we supply',
+              text: 'GP practices, private surgery clinics, podiatrists, dentists and individual clinical buyers.',
             },
             {
-              title: 'Stocked in Lancashire',
-              text: 'Dispatched straight from our warehouse in Clayton-le-Moors, Accrington (BB5 5JB) with fast UK courier delivery and export quotes.',
+              title: 'Where it comes from',
+              text: 'Orders leave our own warehouse in Clayton-le-Moors, Accrington. UK orders go by tracked courier, and we quote for export.',
             },
             {
-              title: 'Clear Account Pricing',
-              text: 'Log in for unit prices, with automatic bulk discounts at 3+, 10+, and 25+ units.',
+              title: 'How pricing works',
+              text: 'Log in to see unit prices. Buy 3 or more of an item and save 10%, 10 or more 15%, 25 or more 20%.',
             },
-          ].map((card) => (
-            <StaggerItem key={card.title}>
-              <div className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-3">
-                <h2 className="font-display text-lg font-semibold text-[#0A1E33]">
-                  {card.title}
-                </h2>
-                <p className="text-sm text-[#485E75] leading-relaxed">{card.text}</p>
-              </div>
-            </StaggerItem>
-          ))}
-        </div>
+          ]}
+        />
       </div>
     );
   }
@@ -120,48 +124,40 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
         >
           <SplitWordText
             as="h1"
-            text="Surgical Supply, Cleanroom Packing & ETO Sterilisation"
+            text="Instruments, procedure packs and sterilisation"
             className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08]"
           />
           <p
             className="text-[15px] text-[#485E75] leading-relaxed"
           >
-            From individual reusable theatre steel to custom sterile procedure packs processed in
-            our own facility, every service is handled directly by our Lancashire team.
+            We do all three from our own building in Accrington, so you deal with one team.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-          {VERIFIED_COMPANY_INFO.coreServices.map((svc) => (
-            <div
-              key={svc.title}
-              className="group rounded-2xl bg-white border border-[#D4DEEA] overflow-hidden flex flex-col"
-            >
-              <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#E8EEF5]">
-                <Photo
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                  src={svc.imageUrl}
-                  alt={svc.imageAlt}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                />
-              </div>
-              <div className="p-6 space-y-2.5 flex-1 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <h2 className="font-display text-lg font-semibold text-[#0A1E33] leading-snug">
-                    {svc.title}
-                  </h2>
-                  <p className="text-sm text-[#485E75] leading-relaxed">{svc.summary}</p>
-                </div>
+        <div className="space-y-12 sm:space-y-16">
+          {VERIFIED_COMPANY_INFO.coreServices.map((svc, idx) => (
+            <section key={svc.title} className="grid items-center gap-5 md:grid-cols-2 md:gap-12">
+              <Photo
+                sizes="(min-width: 768px) 50vw, 100vw"
+                src={svc.imageUrl}
+                alt={svc.imageAlt}
+                referrerPolicy="no-referrer"
+                className={`aspect-[4/3] w-full rounded-lg bg-white object-cover ${idx % 2 ? 'md:order-2' : ''}`}
+              />
+              <div className="max-w-[30rem]">
+                <h2 className="font-display text-[clamp(1.45rem,2.3vw,2rem)] font-medium leading-tight text-[#0A1E33]">
+                  {svc.title}
+                </h2>
+                <p className="mt-3 text-[16px] leading-relaxed text-[#485E75]">{svc.summary}</p>
                 <button
                   type="button"
                   onClick={() => onNavigate({ name: 'contact' })}
-                  className="editorial-link text-xs font-semibold text-[#0B4C8C] self-start pt-3 cursor-pointer"
+                  className="editorial-link mt-2 min-h-11 cursor-pointer text-[15px] font-semibold text-[#0B4C8C]"
                 >
-                  <span>Enquire about this service</span>
+                  Ask about this service
                 </button>
               </div>
-            </div>
+            </section>
           ))}
         </div>
       </div>
@@ -181,26 +177,9 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
               className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08]"
             />
             <p className="text-[15px] text-[#485E75] leading-relaxed">
-              Every reusable instrument and sterile single-use pack dispatched from Accrington
-              passes structured inspection, cleanroom heat-sealing controls, and sterilisation
-              verification before leaving our warehouse.
+              We inspect reusable instruments and seal and sterilise single-use packs here before
+              they leave the warehouse.
             </p>
-            <ul className="space-y-2.5 pt-2 text-sm text-[#0A1E33]">
-              {[
-                'On-site controlled cleanroom packing and validated heat-sealing',
-                'Dedicated Ethylene Oxide (ETO) chamber with biological & chemical dosimeters',
-                'Batch traceability across reusable AS-, AD-, PCT-, and single-use SU- lines',
-                'Direct technical code-matching support from our UK sales desk',
-              ].map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-[#0A6AB8] shrink-0 mt-0.5" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
           </div>
           <div
             className="lg:col-span-6"
@@ -217,83 +196,62 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
+        <Rows
+          items={[
             {
-              title: 'Material Inspection',
-              text: 'Surgical stainless steel and gold-ringed tungsten carbide inserts verified for alignment, jaw tension, and smooth box-lock operation.',
+              title: 'Instruments',
+              text: 'Stainless steel and gold-ringed tungsten carbide instruments are checked for alignment, jaw tension and smooth joints.',
             },
             {
-              title: 'Cleanroom Assembly',
-              text: 'Custom procedure packs assembled and double-pouched in our controlled Lancashire cleanroom.',
+              title: 'Procedure packs',
+              text: 'Packs are put together and double-pouched in our cleanroom, then heat-sealed.',
             },
             {
-              title: 'Framework Reference',
-              text: VERIFIED_COMPANY_INFO.nhsFrameworkRefNote,
+              title: 'Sterilisation',
+              text: 'We run our own ethylene oxide (ETO) chamber and check each load with biological and chemical dosimeters.',
             },
-          ].map((card) => (
-            <StaggerItem key={card.title}>
-              <div className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-3">
-                <h2 className="font-display text-lg font-semibold text-[#0A1E33]">
-                  {card.title}
-                </h2>
-                <p className="text-sm text-[#485E75] leading-relaxed">{card.text}</p>
-              </div>
-            </StaggerItem>
-          ))}
-        </div>
+            {
+              title: 'Traceability',
+              text: 'Batches can be traced across our reusable (AS, AD, PCT) and single-use (SU) lines.',
+            },
+            { title: 'NHS Supply Chain', text: VERIFIED_COMPANY_INFO.nhsFrameworkRefNote },
+          ]}
+        />
       </div>
     );
   }
 
   if (page === 'news') {
-    const items = [
-      {
-        title: 'Direct Online Ordering Open',
-        summary:
-          'Create a free account to see prices and order online, for practices, clinics and individual buyers.',
-      },
-      {
-        title: 'Quantity Discounts Available',
-        summary:
-          'Automatic savings at 3+, 10+, and 25+ units applied directly in your cart once you are logged in.',
-      },
-      {
-        title: 'Card, Klarna & Clearpay',
-        summary:
-          'Flexible checkout options alongside trade bank transfer and proforma invoicing.',
-      },
-    ];
     return (
       <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-10 sm:py-14 space-y-8 overflow-x-clip">
-        <div className="max-w-xl">
-          <SplitWordText
-            as="h1"
-            text="News & Updates"
-            className="font-display text-[clamp(1.85rem,3.4vw,2.75rem)] font-semibold text-[#0A1E33] leading-[1.1]"
-          />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {items.map((item) => (
-            <StaggerItem key={item.title}>
-              <article className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-3 flex flex-col justify-between">
-                <div className="space-y-2.5">
-                  <h2 className="font-display text-lg font-semibold text-[#0A1E33] leading-snug">
-                    {item.title}
-                  </h2>
-                  <p className="text-sm text-[#485E75] leading-relaxed">{item.summary}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'catalogue' })}
-                  className="editorial-link text-xs font-semibold text-[#0B4C8C] self-start pt-2 cursor-pointer"
-                >
-                  <span>Explore the shop</span>
-                </button>
-              </article>
-            </StaggerItem>
-          ))}
-        </div>
+        <SplitWordText
+          as="h1"
+          text="News"
+          className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08]"
+        />
+        <Rows
+          items={[
+            {
+              title: 'You can now order online',
+              text: 'Practices, clinics and individual buyers can create a free account, see prices and order from the shop.',
+            },
+            {
+              title: 'Savings on larger quantities',
+              text: 'Buy 3 or more of an item and save 10%, 10 or more 15%, 25 or more 20%. The discount shows in your cart.',
+            },
+            {
+              title: 'Card, Klarna and Clearpay',
+              text: 'These sit alongside bank transfer and proforma invoices at checkout.',
+            },
+          ]}
+        />
+        <button
+          type="button"
+          onClick={() => onNavigate({ name: 'catalogue' })}
+          className="editorial-link min-h-11 cursor-pointer text-[15px] font-semibold text-[#0B4C8C]"
+        >
+          Go to the online shop
+        </button>
       </div>
     );
   }
@@ -304,58 +262,58 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
         <div className="max-w-3xl space-y-3">
           <SplitWordText
             as="h1"
-            text="Payment Options"
+            text="Payment options"
             className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08]"
           />
           <p className="text-[15px] text-[#485E75] leading-relaxed">
-            Customers purchasing through our online shop can choose from multiple secure payment
-            methods. All completed online payments settle directly into Accrington Surgical
-            Instrument Suppliers Ltd’s main UK business account.
+            Choose how to pay at checkout. All payments go to Accrington Surgical Instrument
+            Suppliers Ltd.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <ul className="border-t border-[#C3D0DE]">
           {(
             [
             {
-              title: 'Debit & Credit Card',
+              title: 'Debit or credit card',
               marks: ['visa', 'mastercard', 'amex'],
-              text: 'Instant encrypted online card payment at checkout for UK and international orders.',
+              text: 'Pay by card at checkout, for UK and international orders.',
             },
             {
               title: 'Klarna',
               marks: ['klarna'],
-              text: 'Spread eligible clinic or individual purchases into convenient scheduled instalments.',
+              text: 'Spread the cost of an eligible order over instalments.',
             },
             {
               title: 'Clearpay',
               marks: ['clearpay'],
-              text: 'Split eligible online shop orders into 4 interest-free payments subject to approval.',
+              text: 'Split an eligible order into 4 interest-free payments, subject to approval.',
             },
             {
-              title: 'Bank Transfer',
+              title: 'Bank transfer',
               marks: [],
               text: 'Request a proforma invoice and pay by BACS transfer.',
             },
             ] as { title: string; marks: PaymentMark[]; text: string }[]
           ).map((m) => (
-            <StaggerItem key={m.title}>
-              <div className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-2.5">
-                <h2 className="font-display text-lg font-semibold text-[#0A1E33]">{m.title}</h2>
-                {m.marks.length > 0 && <PaymentMarks marks={m.marks} className="py-1" />}
-                <p className="text-sm text-[#485E75] leading-relaxed">{m.text}</p>
-              </div>
-            </StaggerItem>
+            <li
+              key={m.title}
+              className="grid items-center gap-x-10 gap-y-2 border-b border-[#C3D0DE] py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_9rem]"
+            >
+              <h2 className="font-display text-lg font-semibold text-[#0A1E33]">{m.title}</h2>
+              <p className="text-[15px] leading-relaxed text-[#485E75]">{m.text}</p>
+              {m.marks.length > 0 && <PaymentMarks marks={m.marks} className="py-1" />}
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <div className="rounded-2xl bg-[#EEF4FB] border border-[#D4DEEA] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-lg bg-[#E3ECF6] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="font-display text-xl font-semibold text-[#0A1E33]">
-              Need a trade credit account or formal quotation?
+              Want to pay on invoice?
             </h2>
             <p className="text-sm text-[#485E75]">
-              Regular clinics, GP practices, and distributors can apply for invoiced terms.
+              Clinics, GP practices and distributors who order regularly can apply for a credit account.
             </p>
           </div>
           <button
@@ -363,7 +321,7 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
             onClick={() => onNavigate({ name: 'credit-account' })}
             className="btn-curtain h-11 px-6 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold shrink-0 cursor-pointer"
           >
-            View Credit Account
+            About credit accounts
           </button>
         </div>
       </div>
@@ -376,38 +334,27 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
       <div className="max-w-3xl space-y-3">
         <SplitWordText
           as="h1"
-          text="Credit Account Applications"
+          text="Credit account"
           className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#0A1E33] leading-[1.08]"
         />
         <p className="text-[15px] text-[#485E75] leading-relaxed">
-          We offer straightforward account ordering for GP practices, private hospitals, dental
-          surgeries, podiatry clinics, veterinary practices, and international distributors.
+          Order on a purchase order and pay by invoice. Open to GP practices, private hospitals,
+          dental, podiatry and veterinary practices, and distributors abroad.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <ol className="max-w-3xl space-y-5">
         {[
-          {
-            title: '1. Browse & Select',
-            text: 'Look through the range and specifications online. Log in to see prices and bulk discounts.',
-          },
-          {
-            title: '2. Submit Practice Details',
-            text: 'Send your organisation name, company number, and estimated monthly instrument volume to our sales desk.',
-          },
-          {
-            title: '3. Order on Terms',
-            text: 'Once approved, place recurring orders against a purchase order with fast Lancashire dispatch.',
-          },
-        ].map((step) => (
-          <StaggerItem key={step.title}>
-            <div className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-2.5">
-              <h2 className="font-display text-lg font-semibold text-[#0A1E33]">{step.title}</h2>
-              <p className="text-sm text-[#485E75] leading-relaxed">{step.text}</p>
-            </div>
-          </StaggerItem>
+          'Send us your organisation name, company number and roughly how much you order each month.',
+          'Our sales desk reviews it and replies to you.',
+          'Once approved, order against a purchase order whenever you need to.',
+        ].map((text, idx) => (
+          <li key={text} className="flex gap-4 text-[16px] leading-relaxed text-[#33485E]">
+            <span className="w-6 shrink-0 font-display text-xl font-semibold leading-snug text-[#0A6AB8]">{idx + 1}</span>
+            <span>{text}</span>
+          </li>
         ))}
-      </div>
+      </ol>
 
       <div className="flex flex-wrap gap-3">
         <button
@@ -415,14 +362,14 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
           onClick={() => onNavigate({ name: 'contact' })}
           className="group/btn btn-curtain h-11 px-6 rounded-md bg-[#0B4C8C] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
         >
-          <span>Apply via Sales Desk</span>
+          <span>Apply for an account</span>
         </button>
         <button
           type="button"
           onClick={() => onNavigate({ name: 'catalogue' })}
           className="btn-outline-curtain h-11 px-6 rounded-md border border-[#0B4C8C]/35 bg-white text-[#0B4C8C] text-sm font-semibold cursor-pointer"
         >
-          Browse Online Shop
+          Browse the shop
         </button>
       </div>
     </div>

@@ -128,13 +128,12 @@ export function AccountView({
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D4DEEA] pb-6">
           <div>
-            <p className="text-xs font-medium text-[#0B4C8C]">Your Account</p>
             <h1 className="mt-1 font-display text-2xl font-bold text-[#0B4C8C]">
               {authUser.fullName || authUser.email}
             </h1>
             <p className="text-sm text-[#4A5B70] mt-0.5">
               {authUser.email}
-              {authUser.organizationName ? ` · ${authUser.organizationName}` : ''}
+              {authUser.organizationName ? `, ${authUser.organizationName}` : ''}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -150,7 +149,7 @@ export function AccountView({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[#C6D3E3] text-xs font-medium text-[#182433] hover:bg-[#F5F7FA]"
+              className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-md border border-[#C6D3E3] text-sm font-medium text-[#182433] hover:bg-[#F5F7FA]"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign out</span>
@@ -160,12 +159,12 @@ export function AccountView({
 
         {/* Customer Orders */}
         <section className="space-y-4">
-          <h2 className="font-display text-lg font-semibold text-[#0B4C8C]">Your Order History</h2>
+          <h2 className="font-display text-lg font-semibold text-[#0B4C8C]">Your orders</h2>
           {!history ? (
             <AccountHistorySkeleton />
           ) : history.orders.length === 0 ? (
             <p className="text-sm text-[#556478] bg-white border border-[#DCE5F0] rounded-xl p-6">
-              No online orders yet.
+              You haven’t ordered online yet.
             </p>
           ) : (
             <div className="overflow-x-auto border border-[#D4DEEA] rounded-lg bg-white">
@@ -182,7 +181,7 @@ export function AccountView({
                 <tbody className="divide-y divide-[#EDF1F7]">
                   {history.orders.map((order) => (
                     <tr key={order.id}>
-                      <td className="py-3 px-4 font-mono text-xs font-medium text-[#0B4C8C]">
+                      <td className="py-3 px-4 text-xs font-medium text-[#0B4C8C]">
                         {order.orderNumber}
                       </td>
                       <td className="py-3 px-4 text-xs text-[#4A5B70]">
@@ -192,7 +191,7 @@ export function AccountView({
                       <td className="py-3 px-4 text-xs capitalize">
                         {order.status.replace(/_/g, ' ')}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-xs tabular-nums">
+                      <td className="py-3 px-4 text-right text-xs tabular-nums">
                         {formatMinorMoney(order.totalMinor, order.currencyCode)}
                       </td>
                     </tr>
@@ -206,7 +205,7 @@ export function AccountView({
         {/* Customer Enquiries */}
         <section className="space-y-4">
           <h2 className="font-display text-lg font-semibold text-[#0B4C8C]">
-            Your Quotation &amp; Support Enquiries
+            Your enquiries
           </h2>
           {!history ? (
             <AccountHistorySkeleton />
@@ -222,8 +221,8 @@ export function AccountView({
                   className="bg-white border border-[#D4DEEA] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <div>
-                    <p className="font-mono text-xs font-medium text-[#0B4C8C]">
-                      {enq.referenceCode} &middot; {enq.enquiryType.replace(/_/g, ' ')}
+                    <p className="text-xs font-medium text-[#0B4C8C]">
+                      {enq.referenceCode}, {enq.enquiryType.replace(/_/g, ' ')}
                     </p>
                     <p className="text-sm text-[#3D4E63] mt-1 line-clamp-2">{enq.message}</p>
                   </div>
@@ -240,8 +239,8 @@ export function AccountView({
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 sm:px-6 py-14">
-      <div className="bg-white border border-[#D4DEEA] rounded-lg p-7 sm:p-8 space-y-6">
+    <div className="max-w-lg mx-auto px-4 sm:px-6 py-8 sm:py-14">
+      <div className="bg-white border border-[#D4DEEA] rounded-lg p-5 sm:p-8 space-y-6">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#0B4C8C]">
             {mode === 'login' ? 'Login' : 'Register'}
@@ -260,7 +259,7 @@ export function AccountView({
               setMode('login');
               setError(null);
             }}
-            className={`flex-1 py-2 text-xs font-medium rounded ${
+            className={`flex-1 min-h-11 py-2 text-sm font-medium rounded ${
               mode === 'login' ? 'bg-white text-[#0B4C8C] shadow-xs' : 'text-[#556478]'
             }`}
           >
@@ -272,7 +271,7 @@ export function AccountView({
               setMode('register');
               setError(null);
             }}
-            className={`flex-1 py-2 text-xs font-medium rounded ${
+            className={`flex-1 min-h-11 py-2 text-sm font-medium rounded ${
               mode === 'register' ? 'bg-white text-[#0B4C8C] shadow-xs' : 'text-[#556478]'
             }`}
           >
@@ -285,32 +284,34 @@ export function AccountView({
             <>
               <div>
                 <label htmlFor="acc-name" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                  Full Name *
+                  Full name *
                 </label>
                 <input
                   id="acc-name"
+                  autoComplete="name"
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full h-10 px-3 rounded-md border border-[#C6D3E3] text-sm"
+                  className="w-full h-12 px-3 rounded-md border border-[#C6D3E3] text-sm"
                 />
               </div>
               <div>
                 <label htmlFor="acc-org" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                  Organisation / NHS Trust / Practice
+                  Organisation or practice
                 </label>
                 <input
                   id="acc-org"
+                  autoComplete="organization"
                   type="text"
                   value={organizationName}
                   onChange={(e) => setOrganizationName(e.target.value)}
-                  className="w-full h-10 px-3 rounded-md border border-[#C6D3E3] text-sm"
+                  className="w-full h-12 px-3 rounded-md border border-[#C6D3E3] text-sm"
                 />
               </div>
               <div>
                 <label htmlFor="acc-type" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-                  Organisation Type
+                  Type of organisation
                 </label>
                 <CustomSelect
                   id="acc-type"
@@ -324,15 +325,16 @@ export function AccountView({
 
           <div>
             <label htmlFor="acc-email" className="block text-xs font-semibold text-[#0B4C8C] mb-1.5">
-              Email Address *
+              Email address *
             </label>
             <input
               id="acc-email"
+              autoComplete="email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full h-10 px-3 rounded-md border border-[#C6D3E3] text-sm"
+              className="w-full h-12 px-3 rounded-md border border-[#C6D3E3] text-sm"
             />
           </div>
 
@@ -342,12 +344,13 @@ export function AccountView({
             </label>
             <input
               id="acc-password"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               type="password"
               required
               minLength={mode === 'register' ? 10 : 1}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full h-10 px-3 rounded-md border border-[#C6D3E3] text-sm"
+              className="w-full h-12 px-3 rounded-md border border-[#C6D3E3] text-sm"
             />
           </div>
 
