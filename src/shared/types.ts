@@ -36,7 +36,7 @@ export type PaymentStatus =
   | 'partially_refunded'
   | 'disputed';
 
-export type PaymentProvider = 'stripe' | 'paypal' | 'bank_transfer';
+export type PaymentProvider = 'stripe' | 'bank_transfer';
 
 export type AvailabilityStatus =
   | 'in_stock'
@@ -264,9 +264,6 @@ export interface PublicRuntimeConfig {
   supabasePublishableKey: string | null;
   supabaseConfigured: boolean;
   stripeConfigured: boolean;
-  paypalConfigured: boolean;
-  paypalClientId: string | null;
-  paypalEnv: 'sandbox' | 'live';
   bankTransferEnabled: boolean;
   adminSetupRequired: boolean;
 }

@@ -168,7 +168,6 @@ export const api = {
       deduplicated: boolean;
       provider: PaymentProvider;
       redirectUrl?: string;
-      paypalOrderId?: string;
       proformaInstructions?: string;
     }>('/api/checkout/session', {
       method: 'POST',

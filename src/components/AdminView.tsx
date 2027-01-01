@@ -403,7 +403,7 @@ export function AdminView({
                     checkout starts disabled. Click below to temporarily activate clearly labeled
                     sandbox test pricing on 4 variants for UK (GB) and Ireland (IE) so you can test
                     the basket, server-side VAT/shipping calculation, destination blocking (e.g. US),
-                    and Stripe/PayPal/Proforma order creation immediately.
+                    and Stripe/Proforma order creation immediately.
                   </p>
                 </div>
                 <button

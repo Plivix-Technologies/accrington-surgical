@@ -1,4 +1,5 @@
 import { Photo } from './Photo.tsx';
+import { PaymentMarks, type PaymentMark } from './PaymentMarks.tsx';
 import { CheckCircle2 } from 'lucide-react';
 import {
   ACCRINGTON_BRAND_ASSETS,
@@ -73,8 +74,8 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
             <div className="overflow-hidden rounded-lg bg-white">
               <Photo
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                src={ACCRINGTON_BRAND_ASSETS.tcSetShowcaseUrl}
-                alt="Accrington Surgical tungsten carbide needle holders and dissecting scissors"
+                src={ACCRINGTON_BRAND_ASSETS.premisesSignUrl}
+                alt="Accrington Surgical sign on the company’s building in Lancashire"
                 referrerPolicy="no-referrer"
                 className="aspect-[6/5] w-full object-cover"
               />
@@ -207,8 +208,8 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
             <div className="overflow-hidden rounded-lg bg-white">
               <Photo
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                src={ACCRINGTON_BRAND_ASSETS.etoSterilisationUrl}
-                alt="Accrington Surgical Ethylene Oxide sterilisation chamber with dosimeter pouches"
+                src={ACCRINGTON_BRAND_ASSETS.cleanroomTeamUrl}
+                alt="Two Accrington Surgical staff packing instruments in the cleanroom"
                 referrerPolicy="no-referrer"
                 className="aspect-[6/5] w-full object-cover"
               />
@@ -258,7 +259,7 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
           'Automatic savings at 3+, 10+, and 25+ units applied directly in your cart once you are logged in.',
       },
       {
-        title: 'Card, PayPal, Klarna & Clearpay',
+        title: 'Card, Klarna & Clearpay',
         summary:
           'Flexible checkout options alongside trade bank transfer and proforma invoicing.',
       },
@@ -314,32 +315,34 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {[
+          {(
+            [
             {
               title: 'Debit & Credit Card',
-              badge: 'VISA / Mastercard / Amex',
+              marks: ['visa', 'mastercard', 'amex'],
               text: 'Instant encrypted online card payment at checkout for UK and international orders.',
             },
             {
               title: 'Klarna',
-              badge: 'Flexible Instalments',
+              marks: ['klarna'],
               text: 'Spread eligible clinic or individual purchases into convenient scheduled instalments.',
             },
             {
               title: 'Clearpay',
-              badge: 'Pay in 4',
+              marks: ['clearpay'],
               text: 'Split eligible online shop orders into 4 interest-free payments subject to approval.',
             },
             {
-              title: 'PayPal & Bank Transfer',
-              badge: 'BACS / Proforma',
-              text: 'Pay swiftly with PayPal or request an official proforma invoice / BACS transfer.',
+              title: 'Bank Transfer',
+              marks: [],
+              text: 'Request a proforma invoice and pay by BACS transfer.',
             },
-          ].map((m) => (
+            ] as { title: string; marks: PaymentMark[]; text: string }[]
+          ).map((m) => (
             <StaggerItem key={m.title}>
               <div className="h-full border-t-2 border-[#0B4C8C] pt-5 space-y-2.5">
                 <h2 className="font-display text-lg font-semibold text-[#0A1E33]">{m.title}</h2>
-                <p className="text-sm font-medium text-[#0A6AB8]">{m.badge}</p>
+                {m.marks.length > 0 && <PaymentMarks marks={m.marks} className="py-1" />}
                 <p className="text-sm text-[#485E75] leading-relaxed">{m.text}</p>
               </div>
             </StaggerItem>

@@ -9,7 +9,10 @@ export const ACCRINGTON_BRAND_ASSETS = {
   heroInstrumentsUrl: '/src/assets/images/accrington/hero-instruments.jpg',
   cleanroomPackingUrl: '/src/assets/images/accrington/sterile-packs-web.jpg',
   cleanroomSealingUrl: '/src/assets/images/accrington/hero-slider.jpg',
-  etoSterilisationUrl: '/src/assets/images/accrington/sterilisation-unit.jpg',
+  etoSterilisationUrl: '/src/assets/images/accrington/eto-steriliser.jpg',
+  premisesSignUrl: '/src/assets/images/accrington/premises-sign.jpg',
+  premisesEntranceUrl: '/src/assets/images/accrington/premises-entrance.jpg',
+  cleanroomTeamUrl: '/src/assets/images/accrington/cleanroom-team.jpg',
   tcSetShowcaseUrl: '/src/assets/images/accrington/tray-instruments-3.jpg',
   meshTrayShowcaseUrl: '/src/assets/images/accrington/tray-instruments-2.jpg',
 } as const;
@@ -57,7 +60,7 @@ export const VERIFIED_COMPANY_INFO = {
       summary:
         'Dedicated ETO sterilisation processing with biological and chemical dosimeter verification for medical packs and delicate instruments.',
       imageUrl: ACCRINGTON_BRAND_ASSETS.etoSterilisationUrl,
-      imageAlt: 'Sterile medical pouches with EO gas dosimeter inside Accrington Surgical sterilisation chamber',
+      imageAlt: 'Ethylene oxide gas steriliser at Accrington Surgical with its door open',
     },
   ],
   confirmedAudienceNote:
@@ -141,7 +144,7 @@ export const CATEGORY_THUMBNAILS: Record<string, string> = {
   'general-surgical': '/src/assets/images/accrington/as-00734.jpg',
   'trays-sterilisation': '/src/assets/images/accrington/tray-instruments-2.jpg',
   'ophthalmic-micro': '/src/assets/images/accrington/surgical-instrument-a.png',
-  electrosurgery: '/src/assets/images/accrington/electro-instrument.png',
+  electrosurgery: '/src/assets/images/accrington/bipolar-forceps.jpg',
   dental: '/src/assets/images/accrington/dental-fig18.png',
   podiatry: '/src/assets/images/accrington/podiatry.png',
   ent: '/src/assets/images/accrington/aufricht-scissors.jpg',
@@ -642,11 +645,11 @@ export const INITIAL_PRODUCTS: Product[] = [
         productId: 'prod-bipolar-forceps',
         variantId: null,
         assetCode: 'AS-EL-210',
-        url: '/src/assets/images/accrington/electro-instrument.png',
+        url: '/src/assets/images/accrington/bipolar-forceps.jpg',
         altText: 'Accrington Surgical yellow insulated bipolar coagulation forceps with twin-pin gold connectors',
         caption: 'Insulated bipolar electrosurgery forceps with twin-pin connectors.',
         approvalStatus: 'approved',
-        attributionRecord: 'Sourced directly from accringtonsurgical.co.uk/wp-content/uploads/2016/08/electro.png',
+        attributionRecord: 'Sourced directly from accringtonsurgical.co.uk/wp-content/uploads/2016/08/Bipolar-Forceps-2.png',
         requiredShotNotes: 'Verified studio image active.',
         isPrimary: true,
       },
@@ -1121,6 +1124,19 @@ export const INITIAL_PRODUCTS: Product[] = [
         requiredShotNotes: 'Verified cleanroom equipment photo active.',
         isPrimary: true,
       },
+      {
+        id: 'img-bespoke-tray',
+        productId: 'prod-bespoke-procedure-pack',
+        variantId: null,
+        assetCode: 'SU-BESPOKE-02',
+        url: '/src/assets/images/accrington/bespoke-tray.jpg',
+        altText: 'Bespoke instrument set laid out in a mesh tray on a pink silicone mat',
+        caption: 'A set put together to one customer’s list.',
+        approvalStatus: 'approved',
+        attributionRecord: 'Sourced directly from accringtonsurgical.co.uk/wp-content/uploads/2016/06/Bespoke.jpg',
+        requiredShotNotes: 'Verified studio image active.',
+        isPrimary: false,
+      },
     ],
     documents: [],
     isActive: true,
@@ -1337,7 +1353,7 @@ Accrington Surgical Instrument Suppliers Ltd, Unit 6a Petre Court, Petre Road, C
 
 ## Data Minimisation & Payment Security
 - Only information required to respond to enquiries, verify clinical/trade accounts, and fulfil orders is collected.
-- Raw payment card numbers and security codes are never processed or stored on Accrington Surgical servers. Payments run through provider-hosted Stripe and PayPal checkout flows.
+- Raw payment card numbers and security codes are never processed or stored on Accrington Surgical servers. Payments run through provider-hosted Stripe checkout flows.
 - Customers may request access to, correction of, or deletion of personal data in accordance with UK GDPR, subject to statutory medical-supply traceability retention obligations.`,
   },
   {
@@ -1383,6 +1399,6 @@ export const VERIFIED_FAQS = [
   {
     question: 'How are online payments protected?',
     answer:
-      'Card, Apple Pay, Google Pay, and PayPal transactions use provider-hosted checkout pages. No raw card numbers or CVVs ever pass through or are stored on our servers, and all payment confirmations are verified server-side via signed webhooks.',
+      'Card, Apple Pay, and Google Pay transactions use provider-hosted checkout pages. No raw card numbers or CVVs ever pass through or are stored on our servers, and all payment confirmations are verified server-side via signed webhooks.',
   },
 ];

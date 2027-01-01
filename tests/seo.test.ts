@@ -58,6 +58,10 @@ try {
     const res = await get(from);
     assert.deepEqual([res.status, res.location], [301, to], from);
   }
+  assert.ok(!/aistudio/.test((await get('/')).html));
+  for (const path of ['/src/assets/images/payments/visa.svg', '/src/assets/images/accrington/web/premises-sign-1024.webp'])
+    assert.equal((await get(path)).status, 200, path);
+
   console.log('PASS Missing pages return 404, private pages are noindex, old addresses redirect.');
 } finally {
   server.close();

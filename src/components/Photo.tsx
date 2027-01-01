@@ -4,13 +4,18 @@ const ROOT = '/src/assets/images/accrington/';
 
 /** Original pixel width of each photo that has compressed WebP copies in `web/`. */
 const ORIGINAL_WIDTH: Record<string, number> = {
+  'bespoke-tray': 1024,
+  'bipolar-forceps': 1024,
+  'cleanroom-team': 1024,
+  'eto-steriliser': 1024,
+  'premises-entrance': 1024,
+  'premises-sign': 1024,
   'angular-scissors': 255,
   'as-00734': 800,
   'aufricht-curved': 298,
   'aufricht-scissors': 298,
   'dental-fig18': 959,
   'dental-range': 500,
-  'electro-instrument': 800,
   'hero-instruments': 1024,
   'hero-slider': 1024,
   podiatry: 800,

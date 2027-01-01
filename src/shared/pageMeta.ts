@@ -64,7 +64,7 @@ const PAGES: Partial<Record<AppView['name'], { path: string; name: string; title
     name: 'Payment options',
     title: 'Payment Options',
     description:
-      'Pay for surgical instruments by card, PayPal, Klarna, Clearpay or bank transfer with Accrington Surgical.',
+      'Pay for surgical instruments by card, Klarna, Clearpay or bank transfer with Accrington Surgical.',
   },
   'credit-account': {
     path: '/credit-account',

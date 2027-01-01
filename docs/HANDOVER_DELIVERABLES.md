@@ -6,7 +6,7 @@
 - **Home (`/`)**: Concise clinical hero, verified categories, selected verified listings, company services overview, UK contact & NHS ordering info.
 - **Verified Catalogue & Category Views**: Procedure Packs, Trays & Sterilisation Equipment, Cardiovascular Instruments, Dental Instruments, ENT Instruments, General & Specialty Instruments — with keyword/SKU search, usage-type filters, online-orderable filter, sorting, and live destination indicator.
 - **Product Detail Pages (PDP)**: Contiguous specification, variant selector, dimensions/pack size, live destination eligibility check, approved documentation panel, and honest `"Add to Order Basket"` vs. `"Add to Quotation Basket"` CTA.
-- **Basket Drawer & International Checkout**: Separates confirmed online-priced items from quotation-basket items; server-recalculated subtotal, delivery, VAT/tax, exact charge currency, customs/duties disclosure, and hosted payment selection (Stripe, PayPal, B2B Bank Transfer Proforma).
+- **Basket Drawer & International Checkout**: Separates confirmed online-priced items from quotation-basket items; server-recalculated subtotal, delivery, VAT/tax, exact charge currency, customs/duties disclosure, and hosted payment selection (Stripe, B2B Bank Transfer Proforma).
 - **Direct Contact & Quotation Enquiry**: Verified Lancashire UK office details + structured quote/export/B2B enquiry form with attached basket items.
 - **FAQ & Editable Legal/Policy Pages**: Shipping & International Delivery, Returns & Refunds, Privacy Policy, Cookie Policy, Terms of Sale (all editable in Admin and explicitly flagged until legal sign-off).
 - **Optional Customer Account**: Sign-in/registration, isolated Order History, and Quotation Enquiry History.
@@ -27,7 +27,6 @@
 | Provider / Method | Strengths for UK Clinical Supplier | Tradeoffs & Considerations |
 | --- | --- | --- |
 | **Stripe Hosted Checkout** (Cards, Apple Pay, Google Pay, EU local methods e.g. SEPA/iDEAL/Bancontact) | Fastest UK merchant onboarding, PCI SAQ-A via hosted checkout, strong multi-currency support (`GBP`, `EUR`, `USD`, `AUD`), robust signed webhooks & refund APIs. | Standard UK/international card + FX conversion fees; medical-device merchant underwriting review required before live activation. |
-| **PayPal Orders v2** | Recognized globally by clinics and international buyers; server-side capture & webhook verification supported. | Higher cross-border FX/transaction fees; dispute/chargeback workflow requires clear dispatch proof. |
 | **B2B Bank Transfer / Proforma Invoice** | Essential for UK NHS Trusts, private hospital groups, and larger international B2B trade orders with PO numbers; zero card percentage fee. | Manual reconciliation until accounting/bank-feed integration (e.g. Xero/Sage) is approved. |
 
 ---
@@ -35,7 +34,7 @@
 ## 4. Security & Personal-Data Handling Approach
 - **Zero Card Storage**: Raw card numbers and CVVs never touch Accrington Surgical servers or Supabase. Only minimum provider references (`provider_reference`, `provider_checkout_id`, status, minor-unit amounts) are stored.
 - **Server-Authoritative Commerce**: Browser-supplied prices, VAT, shipping, roles, and payment statuses are ignored. `/api/checkout/quote` and `/api/checkout/session` recalculate all integer minor-unit figures server-side.
-- **Idempotency**: Both checkout creation (`Idempotency-Key`) and Stripe/PayPal webhook processing (`webhook_events` unique `(provider, provider_event_id)`) deduplicate retries so orders and stock decrements are never duplicated.
+- **Idempotency**: Both checkout creation (`Idempotency-Key`) and Stripe webhook processing (`webhook_events` unique `(provider, provider_event_id)`) deduplicate retries so orders and stock decrements are never duplicated.
 - **Supabase Row Level Security (RLS)**: Enabled on all 18 tables (`supabase/migrations/0002_rls_and_storage.sql`). Customers can only access their own `profiles`, `addresses`, `carts`, `orders`, `order_items`, `payment_records`, and `enquiries`. A `BEFORE UPDATE` trigger blocks customers from self-escalating `profiles.role`.
 - **Storage Isolation**: `product-images` bucket allows public reads only for intended catalogue imagery and restricts writes to staff/admin; `product-documents` bucket is private and requires server-issued signed URLs or staff access.
 - **Abuse Controls**: `helmet` headers, `zod` input validation, `express-rate-limit` on auth, checkout, and enquiry routes, in-memory Bearer auth tokens (not stored in `localStorage`), and immutable `audit_events` for admin actions.
@@ -73,9 +72,6 @@
 | `SUPABASE_SECRET_KEY` | **Secret (Server-Only)** | Server-only secret store — NEVER expose to browser or `NEXT_PUBLIC_` |
 | `STRIPE_SECRET_KEY` | **Secret (Server-Only)** | Server-only secret store (`sk_test_...` until launch approval) |
 | `STRIPE_WEBHOOK_SECRET` | **Secret (Server-Only)** | Server-only secret store (`whsec_...` for `/api/webhooks/stripe`) |
-| `PAYPAL_CLIENT_ID` | Public & Server | Server/client environment (Sandbox Client ID until launch approval) |
-| `PAYPAL_CLIENT_SECRET` | **Secret (Server-Only)** | Server-only secret store (Sandbox secret until launch approval) |
-| `PAYPAL_WEBHOOK_ID` | **Secret (Server-Only)** | Server-only secret store for `/api/webhooks/paypal` verification |
 | `APP_URL` | Public / Server | Production/staging HTTPS origin for hosted checkout return URLs |
 
 ---
@@ -87,5 +83,5 @@
 4. **Genuine Photography & Licensing**: Supply verified studio photos for every active SKU and variant plus written ownership/licensing confirmation.
 5. **Approved Documentation**: Upload official IFUs, sterilisation guides, and conformity documents to the private `product-documents` bucket.
 6. **Legal Policy Sign-Off**: Review and approve Privacy Policy, Cookie Policy, Shipping Policy, Returns Policy, and Terms of Sale with UK legal advisers.
-7. **Payment & Accounting Setup**: Complete Stripe UK and/or PayPal merchant onboarding, test live-like sandbox webhooks, confirm official B2B bank transfer remittance instructions, and confirm accounting/ERP sync (e.g. Xero/Sage).
+7. **Payment & Accounting Setup**: Complete Stripe UK merchant onboarding, test live-like sandbox webhooks, confirm official B2B bank transfer remittance instructions, and confirm accounting/ERP sync (e.g. Xero/Sage).
 8. **Operations & Security Readiness**: Apply Supabase migrations (`0001`–`0003`), enable Supabase automated daily backups & Point-in-Time Recovery (PITR), enforce MFA for all staff/admin accounts, set up separate dev/staging/production Supabase projects, run `npm run test:security` against live Supabase, and verify rollback/restore drills.

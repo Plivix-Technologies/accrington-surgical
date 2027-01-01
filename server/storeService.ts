@@ -1008,7 +1008,7 @@ class StoreService {
 
   /**
    * Explicit Admin-only Sandbox Test Configuration.
-   * Allows authorized staff to test end-to-end Cart, Destination Checks, Stripe, PayPal,
+   * Allows authorized staff to test end-to-end Cart, Destination Checks, Stripe,
    * and Bank Transfer checkout flows using clearly flagged sandbox test pricing without
    * inventing real commercial prices by default.
    */

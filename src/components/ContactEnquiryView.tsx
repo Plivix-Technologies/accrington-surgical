@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
-import { VERIFIED_COMPANY_INFO } from '../shared/verifiedCatalogue.ts';
+import { ACCRINGTON_BRAND_ASSETS, VERIFIED_COMPANY_INFO } from '../shared/verifiedCatalogue.ts';
+import { Photo } from './Photo.tsx';
 import type { AuthUser, BasketItem, CustomerType, Enquiry, ShippingZone } from '../shared/types.ts';
 import { api } from '../lib/api.ts';
 import { CustomSelect } from './CustomSelect.tsx';
@@ -110,7 +111,14 @@ export function ContactEnquiryView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Verified Company Contact Panel */}
         <aside className="lg:col-span-4 space-y-6">
-          <div className="bg-[#F6F8FB] border border-[#D4DEEA] rounded-lg p-6 space-y-5">
+          <div className="overflow-hidden bg-[#F6F8FB] border border-[#D4DEEA] rounded-lg">
+            <Photo
+              src={ACCRINGTON_BRAND_ASSETS.premisesEntranceUrl}
+              alt="Entrance to Unit 6a, with the Accrington Surgical sign above the door"
+              sizes="(min-width: 1024px) 33vw, 100vw"
+              className="aspect-[7/5] w-full object-cover"
+            />
+            <div className="p-6 space-y-5">
             <h2 className="font-display text-base font-semibold text-[#0B4C8C]">
               {VERIFIED_COMPANY_INFO.legalName}
             </h2>
@@ -150,6 +158,7 @@ export function ContactEnquiryView({
               >
                 {VERIFIED_COMPANY_INFO.email}
               </a>
+            </div>
             </div>
           </div>
 

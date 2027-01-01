@@ -9,6 +9,7 @@ import {
   Lock,
   ShieldCheck,
 } from 'lucide-react';
+import { PaymentMarks } from './PaymentMarks.tsx';
 import { getAppliedBulkTier } from '../shared/bulkPricing.ts';
 import { formatMinorMoney } from '../shared/money.ts';
 import type {
@@ -230,7 +231,7 @@ export function CheckoutView({
         authToken
       );
 
-      if (res.redirectUrl && (res.provider === 'stripe' || res.provider === 'paypal')) {
+      if (res.redirectUrl && res.provider === 'stripe') {
         onClearOrderItems();
         window.location.assign(res.redirectUrl);
         return;
@@ -729,13 +730,7 @@ export function CheckoutView({
                 <span className="font-medium text-[#0A1E33]">
                   Direct settlement to Accrington Surgical’s UK business account
                 </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded bg-white text-[#1434CB] font-bold text-[10px]">VISA</span>
-                  <span className="px-2 py-0.5 rounded bg-white text-[#EB001B] font-bold text-[10px]">Mastercard</span>
-                  <span className="px-2 py-0.5 rounded bg-white text-[#003087] font-bold text-[10px]">PayPal</span>
-                  <span className="px-2 py-0.5 rounded bg-[#FFB3C7] text-[#0B051D] font-bold text-[10px]">Klarna</span>
-                  <span className="px-2 py-0.5 rounded bg-[#B2FCE4] text-[#0B051D] font-bold text-[10px]">Clearpay</span>
-                </div>
+                <PaymentMarks />
               </div>
 
               {submitError && (
@@ -762,9 +757,7 @@ export function CheckoutView({
                     ? 'Verifying & Creating Order...'
                     : paymentProvider === 'stripe'
                       ? 'Continue to Stripe Hosted Checkout'
-                      : paymentProvider === 'paypal'
-                        ? 'Continue to PayPal Checkout'
-                        : 'Confirm B2B Proforma Order'}
+                      : 'Confirm B2B Proforma Order'}
                 </button>
               </div>
             </section>

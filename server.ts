@@ -10,7 +10,6 @@ import { createServer as createViteServer } from 'vite';
 import {
   SERVER_ENV,
   getEnvDiagnostics,
-  isPayPalConfigured,
   isStripeConfigured,
   isSupabaseClientConfigured,
 } from './server/env.ts';
@@ -28,11 +27,8 @@ import {
 } from './server/authSession.ts';
 import { storeService } from './server/storeService.ts';
 import {
-  capturePayPalOrder,
-  createPayPalOrder,
   createStripeCheckoutSession,
   issueStripeRefund,
-  verifyPayPalWebhookSignature,
   verifyStripeWebhookSignature,
 } from './server/payments.ts';
 import { permanentRedirect, renderPage, renderSitemap } from './server/seoHtml.ts';
@@ -83,7 +79,7 @@ const checkoutSessionSchema = checkoutQuoteSchema.extend({
   organizationName: z.string().trim().max(160).optional(),
   shippingAddress: addressSchema,
   billingAddress: addressSchema,
-  paymentProvider: z.enum(['stripe', 'paypal', 'bank_transfer']),
+  paymentProvider: z.enum(['stripe', 'bank_transfer']),
   purchaseOrderNumber: z.string().trim().max(80).optional(),
   notes: z.string().trim().max(1000).optional(),
   idempotencyKey: z.string().trim().min(8).max(128).optional(),
@@ -240,65 +236,6 @@ export async function createApp() {
   app.use(express.json({ limit: '512kb' }));
 
   // -------------------------------------------------------------------------
-  // PayPal Webhook Route (Signature-verified + Idempotent)
-  // -------------------------------------------------------------------------
-  app.post('/api/webhooks/paypal', async (req, res) => {
-    const valid = await verifyPayPalWebhookSignature(req.headers, req.body);
-    if (!valid) {
-      res.status(400).json({ error: 'PayPal webhook signature verification failed.' });
-      return;
-    }
-
-    const eventId = typeof req.body?.id === 'string' ? req.body.id : '';
-    const eventType = typeof req.body?.event_type === 'string' ? req.body.event_type : '';
-    if (!eventId || !eventType) {
-      res.status(400).json({ error: 'Malformed PayPal event payload.' });
-      return;
-    }
-
-    const claimed = await storeService.claimWebhookEvent(
-      'paypal',
-      eventId,
-      eventType,
-      JSON.stringify(req.body)
-    );
-    if (!claimed) {
-      res.status(200).json({ received: true, deduplicated: true });
-      return;
-    }
-
-    const customId = req.body?.resource?.custom_id;
-    const captureId = req.body?.resource?.id;
-    if (typeof customId === 'string' && captureId) {
-      if (eventType === 'PAYMENT.CAPTURE.COMPLETED') {
-        storeService.attachPaymentReference({
-          orderId: customId,
-          provider: 'paypal',
-          providerReference: String(captureId),
-          status: 'succeeded',
-        });
-      } else if (eventType === 'PAYMENT.CAPTURE.DENIED') {
-        storeService.attachPaymentReference({
-          orderId: customId,
-          provider: 'paypal',
-          providerReference: String(captureId),
-          status: 'failed',
-          failureReason: eventType,
-        });
-      } else if (eventType === 'PAYMENT.CAPTURE.REFUNDED') {
-        storeService.attachPaymentReference({
-          orderId: customId,
-          provider: 'paypal',
-          providerReference: String(captureId),
-          status: 'refunded',
-        });
-      }
-    }
-
-    res.status(200).json({ received: true });
-  });
-
-  // -------------------------------------------------------------------------
   // Public Config (ONLY public keys — NEVER secret keys!)
   // -------------------------------------------------------------------------
   app.get('/api/public-config', (_req, res) => {
@@ -307,9 +244,6 @@ export async function createApp() {
       supabasePublishableKey: SERVER_ENV.supabasePublishableKey,
       supabaseConfigured: isSupabaseClientConfigured(),
       stripeConfigured: isStripeConfigured(),
-      paypalConfigured: isPayPalConfigured(),
-      paypalClientId: SERVER_ENV.paypalClientId,
-      paypalEnv: SERVER_ENV.paypalEnv,
       bankTransferEnabled: true,
       adminSetupRequired: isAdminSetupRequired(),
     });
@@ -468,7 +402,7 @@ export async function createApp() {
 
     const quote = await storeService.validateAndQuoteCheckout(parsed.data);
     const availablePaymentMethods: Array<{
-      id: 'stripe' | 'paypal' | 'bank_transfer';
+      id: 'stripe' | 'bank_transfer';
       label: string;
       description: string;
       ready: boolean;
@@ -482,15 +416,6 @@ export async function createApp() {
         statusNote: isStripeConfigured()
           ? 'Instant confirmation via encrypted card checkout.'
           : 'Online card payments are currently unavailable. Please choose Bank Transfer / Proforma Invoice.',
-      },
-      {
-        id: 'paypal',
-        label: 'PayPal',
-        description: 'Pay quickly with your PayPal balance or linked card.',
-        ready: isPayPalConfigured(),
-        statusNote: isPayPalConfigured()
-          ? 'Instant confirmation via PayPal.'
-          : 'PayPal checkout is currently unavailable. Please choose Bank Transfer / Proforma Invoice.',
       },
       {
         id: 'bank_transfer',
@@ -553,33 +478,6 @@ export async function createApp() {
           return;
         }
 
-        if (parsed.data.paymentProvider === 'paypal') {
-          if (!isPayPalConfigured()) {
-            res.status(503).json({
-              error:
-                'PayPal checkout is temporarily unavailable. Please choose Bank Transfer / Proforma Invoice or contact our sales desk.',
-              orderNumber: order.orderNumber,
-            });
-            return;
-          }
-          const paypalOrder = await createPayPalOrder(order);
-          storeService.attachPaymentReference({
-            orderId: order.id,
-            provider: 'paypal',
-            providerReference: paypalOrder.paypalOrderId,
-            providerCheckoutId: paypalOrder.paypalOrderId,
-            status: 'pending',
-          });
-          res.status(201).json({
-            order,
-            deduplicated,
-            provider: 'paypal',
-            paypalOrderId: paypalOrder.paypalOrderId,
-            redirectUrl: paypalOrder.approvalUrl,
-          });
-          return;
-        }
-
         // B2B Bank Transfer / Proforma Invoice
         storeService.attachPaymentReference({
           orderId: order.id,
@@ -600,30 +498,6 @@ export async function createApp() {
       }
     }
   );
-
-  app.post('/api/checkout/paypal/capture', checkoutLimiter, async (req, res) => {
-    const parsed = z.object({ paypalOrderId: z.string().trim().min(4).max(120) }).safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: 'Valid paypalOrderId required.' });
-      return;
-    }
-
-    try {
-      const result = await capturePayPalOrder(parsed.data.paypalOrderId);
-      if (result.customOrderId && result.captureId) {
-        storeService.attachPaymentReference({
-          orderId: result.customOrderId,
-          provider: 'paypal',
-          providerReference: result.captureId,
-          providerCheckoutId: parsed.data.paypalOrderId,
-          status: result.status === 'COMPLETED' ? 'succeeded' : 'pending',
-        });
-      }
-      res.json({ capture: result });
-    } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : 'PayPal capture failed.' });
-    }
-  });
 
   // -------------------------------------------------------------------------
   // Customer Account Orders & Enquiries (Strictly Scoped to Signed-In Owner)
@@ -949,10 +823,6 @@ export async function createApp() {
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     // Built files carry a hash in their name, so browsers may keep them for good.
-    app.use('/assets', (req, res, next) => {
-      if (/^\/aistudio\//.test(req.path)) res.setHeader('X-Robots-Tag', 'noindex');
-      next();
-    });
     app.use(
       express.static(distDir, {
         index: false,

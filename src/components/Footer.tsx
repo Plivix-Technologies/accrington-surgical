@@ -3,6 +3,7 @@ import { VERIFIED_COMPANY_INFO } from '../shared/verifiedCatalogue.ts';
 import { BrandMark } from './BrandMark.tsx';
 import type { AppView } from './Header.tsx';
 import { EXPO_EASE } from './MotionPrimitives.tsx';
+import { PaymentMarks } from './PaymentMarks.tsx';
 import { NavLink } from './NavLink.tsx';
 
 interface FooterProps {
@@ -110,13 +111,7 @@ export function Footer({ onNavigate, onOpenCookieSettings }: FooterProps) {
 
         <div className="mt-14 flex flex-col gap-4 border-t border-white/20 pt-6 text-sm text-white/80 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2027 {VERIFIED_COMPANY_INFO.legalName}</p>
-          <ul aria-label="Accepted payment methods" className="flex flex-wrap gap-2">
-            {['Visa', 'Mastercard', 'PayPal', 'Klarna', 'Clearpay'].map((name) => (
-              <li key={name} className="rounded bg-white px-2.5 py-1 text-[13px] font-semibold text-[#0A1E33]">
-                {name}
-              </li>
-            ))}
-          </ul>
+          <PaymentMarks />
         </div>
 
         <motion.p

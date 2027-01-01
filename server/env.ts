@@ -12,13 +12,9 @@ export const SERVER_ENV = {
   // Server-only Supabase secret key (NEVER sent to browser)
   supabaseSecretKey: process.env.SUPABASE_SECRET_KEY?.trim() || null,
 
-  // Payment provider secrets (SERVER-ONLY except PayPal public client ID)
+  // Payment provider secrets (SERVER-ONLY)
   stripeSecretKey: process.env.STRIPE_SECRET_KEY?.trim() || null,
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET?.trim() || null,
-  paypalClientId: process.env.PAYPAL_CLIENT_ID?.trim() || null,
-  paypalClientSecret: process.env.PAYPAL_CLIENT_SECRET?.trim() || null,
-  paypalWebhookId: process.env.PAYPAL_WEBHOOK_ID?.trim() || null,
-  paypalEnv: (process.env.PAYPAL_ENV?.trim().toLowerCase() === 'live' ? 'live' : 'sandbox') as 'sandbox' | 'live',
 
   appUrl: (process.env.APP_URL?.trim() || 'http://localhost:3000').replace(/\/+$/, ''),
   adminPreviewPasscode: process.env.ADMIN_PREVIEW_PASSCODE?.trim() || null,
@@ -35,10 +31,6 @@ export function isSupabaseAdminConfigured(): boolean {
 
 export function isStripeConfigured(): boolean {
   return Boolean(SERVER_ENV.stripeSecretKey);
-}
-
-export function isPayPalConfigured(): boolean {
-  return Boolean(SERVER_ENV.paypalClientId && SERVER_ENV.paypalClientSecret);
 }
 
 export function getEnvDiagnostics() {
@@ -72,18 +64,6 @@ export function getEnvDiagnostics() {
       scope: 'secret',
       configured: Boolean(SERVER_ENV.stripeWebhookSecret),
       where: 'Server-only secret environment (whsec_... from Stripe Webhook endpoint)',
-    },
-    {
-      name: 'PAYPAL_CLIENT_ID',
-      scope: 'public_and_server',
-      configured: Boolean(SERVER_ENV.paypalClientId),
-      where: 'Server & client environment (use Sandbox Client ID until launch approval)',
-    },
-    {
-      name: 'PAYPAL_CLIENT_SECRET',
-      scope: 'secret',
-      configured: Boolean(SERVER_ENV.paypalClientSecret),
-      where: 'Server-only secret environment (NEVER expose to browser)',
     },
   ];
 }
