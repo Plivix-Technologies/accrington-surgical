@@ -5,6 +5,7 @@ import { formatDisplayMoney, type DisplayCurrency } from '../shared/money.ts';
 import type { Product } from '../shared/types.ts';
 import { ProductImageFrame } from './ProductImageFrame.tsx';
 import { NavLink } from './NavLink.tsx';
+import { PAGE_PHOTO_SIZES, preloadPhoto } from './Photo.tsx';
 
 interface ProductCardProps {
   key?: string;
@@ -87,6 +88,7 @@ export function ProductCard({
         to={{ name: 'product', slug: product.slug }}
         onNavigate={() => onSelect(product.slug)}
         className="block"
+        onPointerEnter={() => preloadPhoto(primaryImage?.url, PAGE_PHOTO_SIZES)}
       >
         <div className="overflow-hidden rounded-lg bg-white">
           <ProductImageFrame
@@ -96,6 +98,7 @@ export function ProductCard({
             fit={isScenePhoto ? 'cover' : 'contain'}
             sizes="(min-width: 1024px) 320px, 50vw"
             hoverZoom
+            cardSlug={product.slug}
           />
         </div>
         <h3 className="mt-3 text-[14px] font-semibold leading-snug text-[#0A1E33] underline-offset-4 group-hover:text-[#0A6AB8] sm:text-[16px]">

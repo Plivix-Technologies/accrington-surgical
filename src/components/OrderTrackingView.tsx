@@ -72,7 +72,7 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
         <p className="font-mono text-xs uppercase tracking-wider text-[#0B4C8C]">
           Order Status &amp; Dispatch
         </p>
-        <h1 className="font-display text-3xl font-bold text-[#0B4C8C]">
+        <h1 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
           Track an Accrington Surgical Order
         </h1>
         <p className="text-sm text-[#4A5B70] max-w-[62ch] leading-relaxed">

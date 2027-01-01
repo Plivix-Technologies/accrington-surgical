@@ -11,6 +11,7 @@ interface CatalogueViewProps {
   shippingZones: ShippingZone[];
   initialCategory?: string;
   initialSearch?: string;
+  onOpenCategory: (category?: string, search?: string) => void;
   selectedCountry: string;
   displayCurrency: DisplayCurrency;
   isAuthenticated?: boolean;
@@ -51,6 +52,7 @@ export function CatalogueView({
   shippingZones,
   initialCategory,
   initialSearch,
+  onOpenCategory,
   selectedCountry,
   displayCurrency,
   isAuthenticated = false,
@@ -141,7 +143,7 @@ export function CatalogueView({
   }, [products, categorySlug, usageType, availabilityMode, search, sortBy]);
 
   const clearFilters = () => {
-    setCategorySlug('all');
+    if (categorySlug !== 'all' || initialSearch) onOpenCategory();
     setSearch('');
     setUsageType('all');
     setAvailabilityMode('all');
@@ -191,8 +193,9 @@ export function CatalogueView({
             title="Category"
             value={categorySlug}
             onChange={(value) => {
-              setCategorySlug(value);
+              // Each category has its own address, so it can be shared and found in search
               setFiltersOpen(false);
+              onOpenCategory(value === 'all' ? undefined : value, search.trim() || undefined);
             }}
             options={[
               { value: 'all', label: 'All products', count: products.length },

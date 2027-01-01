@@ -9,17 +9,19 @@ interface NavLinkProps {
   className?: string;
   current?: boolean;
   label?: string;
+  onPointerEnter?: () => void;
   children: ReactNode;
 }
 
 /** Real link (open in new tab, copy address) that navigates inside the app on a plain click. */
-export function NavLink({ to, onNavigate, className, current, label, children }: NavLinkProps) {
+export function NavLink({ to, onNavigate, className, current, label, onPointerEnter, children }: NavLinkProps) {
   return (
     <a
       href={viewToPath(to)}
       aria-current={current ? 'page' : undefined}
       aria-label={label}
       className={className}
+      onPointerEnter={onPointerEnter}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();

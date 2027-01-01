@@ -1,6 +1,8 @@
+import { motion } from 'motion/react';
 import { VERIFIED_COMPANY_INFO } from '../shared/verifiedCatalogue.ts';
 import { BrandMark } from './BrandMark.tsx';
 import type { AppView } from './Header.tsx';
+import { EXPO_EASE } from './MotionPrimitives.tsx';
 import { NavLink } from './NavLink.tsx';
 
 interface FooterProps {
@@ -117,12 +119,25 @@ export function Footer({ onNavigate, onOpenCookieSettings }: FooterProps) {
           </ul>
         </div>
 
-        <p
+        <motion.p
           aria-hidden="true"
-          className="-mb-[0.2em] mt-8 whitespace-nowrap text-center font-display text-[min(10.6vw,9.1rem)] font-medium leading-none tracking-[-0.045em] text-white/[0.14]"
+          initial="below"
+          whileInView="in"
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ staggerChildren: 0.025 }}
+          className="-mb-[0.2em] mt-8 overflow-hidden whitespace-nowrap text-center font-display text-[min(10.6vw,9.1rem)] font-medium leading-none tracking-[-0.045em] text-white/[0.14]"
         >
-          Accrington Surgical
-        </p>
+          {'Accrington Surgical'.split('').map((letter, i) => (
+            <motion.span
+              key={i}
+              variants={{ below: { y: '100%' }, in: { y: 0 } }}
+              transition={{ duration: 0.9, ease: EXPO_EASE }}
+              className="inline-block whitespace-pre"
+            >
+              {letter}
+            </motion.span>
+          ))}
+        </motion.p>
       </div>
     </footer>
   );

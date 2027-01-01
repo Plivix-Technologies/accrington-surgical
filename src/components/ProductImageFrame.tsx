@@ -11,6 +11,9 @@ interface ProductImageFrameProps {
   hoverZoom?: boolean;
   sizes?: string;
   eager?: boolean;
+  /** Marks the photo so it can travel between its card and its page. */
+  cardSlug?: string;
+  isPagePhoto?: boolean;
 }
 
 /** Product photo on white. Shows a plain notice when no approved photo exists yet. */
@@ -22,6 +25,8 @@ export function ProductImageFrame({
   hoverZoom = false,
   sizes = '(min-width: 1024px) 50vw, 100vw',
   eager = false,
+  cardSlug,
+  isPagePhoto = false,
 }: ProductImageFrameProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -31,6 +36,8 @@ export function ProductImageFrame({
 
     return (
       <div
+        data-card-photo={cardSlug}
+        data-page-photo={isPagePhoto || undefined}
         className={`relative w-full ${aspectClass} bg-white overflow-hidden flex items-center justify-center ${padClass}`}
       >
         <Photo

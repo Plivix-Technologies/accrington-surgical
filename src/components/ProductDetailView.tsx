@@ -21,6 +21,7 @@ import { getAppliedBulkTier, getBulkTiers } from '../shared/bulkPricing.ts';
 import { formatDisplayMoney, type DisplayCurrency } from '../shared/money.ts';
 import type { Product, ProductVariant, ShippingZone } from '../shared/types.ts';
 import { ProductImageFrame } from './ProductImageFrame.tsx';
+import { PAGE_PHOTO_SIZES } from './Photo.tsx';
 import { ProductCard } from './ProductCard.tsx';
 import { CustomSelect } from './CustomSelect.tsx';
 import { EXPO_EASE, SplitWordText, StaggerItem } from './MotionPrimitives.tsx';
@@ -196,6 +197,9 @@ export function ProductDetailView({
                   productName={product.name}
                   aspectClass="aspect-square"
                   fit="contain"
+                  sizes={PAGE_PHOTO_SIZES}
+                  eager
+                  isPagePhoto
                 />
               </motion.div>
             </AnimatePresence>

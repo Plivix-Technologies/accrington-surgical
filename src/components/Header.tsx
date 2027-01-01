@@ -15,6 +15,7 @@ const CURRENCY_OPTIONS = [
 ];
 
 export type AppView =
+  | { name: 'not-found'; path: string }
   | { name: 'home' }
   | { name: 'about' }
   | { name: 'services' }
@@ -50,7 +51,7 @@ interface HeaderProps {
 function CountBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#0A6AB8] px-1 text-[11px] font-semibold tabular-nums text-white">
+    <span key={count} className="count-pop absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#0A6AB8] px-1 text-[11px] font-semibold tabular-nums text-white">
       {count}
     </span>
   );
@@ -201,7 +202,7 @@ export function Header({
   );
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 bg-white">
+    <header style={{ viewTransitionName: 'site-header' }} className="fixed inset-x-0 top-0 z-40 bg-white">
       <div className="mx-auto grid max-w-[var(--container-max)] grid-cols-[1fr_auto] items-center gap-x-4 px-[var(--gutter)] lg:grid-cols-[auto_1fr_auto] lg:gap-x-10">
         <NavLink
           to={{ name: 'home' }}
@@ -318,6 +319,7 @@ export function Header({
           </button>
           <button
             type="button"
+            data-cart-button
             onClick={onOpenBasket}
             aria-label={`Cart, ${basketCount} items`}
             title="Cart"
@@ -370,7 +372,7 @@ export function Header({
       </div>
 
       {menuOpen && (
-        <div className="max-h-[calc(100dvh-112px)] overflow-y-auto border-t border-[#D4DEEA] bg-white px-[var(--gutter)] pb-6 pt-2 shadow-[0_24px_40px_-20px_rgba(7,27,48,0.4)] lg:hidden">
+        <div className="menu-open max-h-[calc(100dvh-112px)] overflow-y-auto border-t border-[#D4DEEA] bg-white px-[var(--gutter)] pb-6 pt-2 shadow-[0_24px_40px_-20px_rgba(7,27,48,0.4)] lg:hidden">
           <nav aria-label="Main navigation">
             {navItems.map((item) => (
               <NavLink

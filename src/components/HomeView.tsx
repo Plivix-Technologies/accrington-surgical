@@ -1,10 +1,19 @@
-import { useRef, useState, type CSSProperties } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'motion/react';
 import { CATEGORY_THUMBNAILS, VERIFIED_COMPANY_INFO } from '../shared/verifiedCatalogue.ts';
 import type { DisplayCurrency } from '../shared/money.ts';
 import type { Category, Product } from '../shared/types.ts';
 import type { AppView } from './Header.tsx';
-import { EXPO_EASE } from './MotionPrimitives.tsx';
+import { HOME_HERO } from '../shared/pageMeta.ts';
+import { EXPO_EASE, RisingHeading } from './MotionPrimitives.tsx';
 import { NavLink } from './NavLink.tsx';
 import { Photo } from './Photo.tsx';
 import { ProductCard } from './ProductCard.tsx';
@@ -40,14 +49,19 @@ interface InstrumentProps {
   from: number;
   delay: number;
   drift: MotionValue<number>;
+  /** Pointer position over the hero, -1 to 1, and how far this piece follows it in px. */
+  pointer: { x: MotionValue<number>; y: MotionValue<number> };
+  depth: number;
   tilt?: number;
   width: number;
   height: number;
 }
 
-function Instrument({ file, className, from, delay, drift, tilt = 0, width, height }: InstrumentProps) {
+function Instrument({ file, className, from, delay, drift, pointer, depth, tilt = 0, width, height }: InstrumentProps) {
+  const x = useTransform(() => drift.get() + pointer.x.get() * depth);
+  const y = useTransform(() => pointer.y.get() * depth * 0.7);
   return (
-    <motion.div style={{ x: drift }} className={`absolute ${className}`}>
+    <motion.div style={{ x, y }} className={`absolute ${className}`}>
       <motion.img
         src={`${PHOTOS}web/${file}.webp`}
         alt=""
@@ -73,9 +87,23 @@ function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
   const toRight = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 220]);
   const toRightSlow = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : 110]);
 
+  const spring = { stiffness: 60, damping: 18, mass: 0.8 };
+  const pointer = { x: useSpring(useMotionValue(0), spring), y: useSpring(useMotionValue(0), spring) };
+  const followPointer = (e: PointerEvent<HTMLElement>) => {
+    if (still || e.pointerType !== 'mouse') return;
+    const box = e.currentTarget.getBoundingClientRect();
+    pointer.x.set(((e.clientX - box.left) / box.width) * 2 - 1);
+    pointer.y.set(((e.clientY - box.top) / box.height) * 2 - 1);
+  };
+
   return (
     <section
       ref={ref}
+      onPointerMove={followPointer}
+      onPointerLeave={() => {
+        pointer.x.set(0);
+        pointer.y.set(0);
+      }}
       className="drape relative flex min-h-[680px] flex-col items-center overflow-hidden px-[var(--gutter)] text-center text-white lg:h-[calc(100svh-116px)] lg:max-h-[860px] lg:min-h-[600px] lg:justify-center"
     >
       <div aria-hidden="true" className="absolute inset-0">
@@ -87,6 +115,8 @@ function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
           delay={0}
           tilt={8}
           drift={toLeft}
+          pointer={pointer}
+          depth={-26}
           className="-left-[16%] top-[61%] w-[54%] sm:-left-[6%] sm:top-[56%] sm:w-[38%] lg:-left-[3%] lg:top-[3%] lg:w-[27%]"
         />
         <Instrument
@@ -96,7 +126,9 @@ function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
           from={-320}
           delay={0.1}
           drift={toLeftSlow}
-          className="bottom-[5%] left-0 hidden w-[27%] lg:block"
+          pointer={pointer}
+          depth={16}
+          className="-left-6 bottom-[5%] hidden w-[27%] lg:block"
         />
         <Instrument
           file="cut-needle-holder"
@@ -106,6 +138,8 @@ function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
           delay={0.06}
           tilt={-24}
           drift={toRightSlow}
+          pointer={pointer}
+          depth={20}
           className="-right-[14%] top-[59%] w-[56%] sm:hidden lg:block lg:-right-[6%] lg:top-[4%] lg:w-[29%]"
         />
         <Instrument
@@ -115,17 +149,18 @@ function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
           from={320}
           delay={0.16}
           drift={toRight}
-          className="bottom-[3%] right-0 w-[52%] sm:w-[40%] lg:bottom-[5%] lg:w-[27%]"
+          pointer={pointer}
+          depth={-20}
+          className="-right-6 bottom-[3%] w-[52%] sm:w-[40%] lg:bottom-[5%] lg:w-[27%]"
         />
       </div>
 
       <div className="relative z-10 max-w-[46rem] pt-14 sm:pt-20 lg:-mt-6 lg:pt-0">
         <h1 className="font-display text-[clamp(2.6rem,5.6vw,5rem)] font-medium leading-[1.02] tracking-[-0.035em]">
-          Surgical instruments for every procedure
+          {HOME_HERO.title}
         </h1>
         <p className="mx-auto mt-5 max-w-[34rem] text-[17px] leading-relaxed text-white/90 sm:text-lg">
-          Reusable and single-use instruments for GP practices, clinics, dentists and podiatrists,
-          sent from our warehouse in Accrington.
+          {HOME_HERO.text}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
           <NavLink
@@ -155,11 +190,12 @@ function CategoryGrid({
   categories: Category[];
   onNavigate: (view: AppView) => void;
 }) {
+  const still = useReducedMotion();
   return (
     <section className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-16 sm:py-24">
-      <h2 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight">
+      <RisingHeading className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight">
         Shop by category
-      </h2>
+      </RisingHeading>
       <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-4">
         {(categories.length ? categories : Array.from({ length: 7 }, () => null)).map((cat, i) => {
           const wide = i === 0;
@@ -175,14 +211,27 @@ function CategoryGrid({
           // The first tile is a wide one and uses the three-instrument photo.
           const src = wide ? `${PHOTOS}tray-instruments-3.jpg` : CATEGORY_THUMBNAILS[cat.slug];
           return (
-            <li key={cat.id} className={wide ? 'col-span-2' : ''}>
+            <motion.li
+              key={cat.id}
+              // Watched here because a fully covered tile never counts as visible itself
+              initial={still ? false : 'covered'}
+              whileInView="open"
+              viewport={{ once: true, amount: 0.25 }}
+              className={wide ? 'col-span-2' : ''}
+            >
               <NavLink
                 to={{ name: 'catalogue', category: cat.slug }}
                 onNavigate={onNavigate}
                 className="group block"
               >
-                <span
-                  className={`flex items-center justify-center overflow-hidden rounded-lg bg-white ${
+                <motion.span
+                  // Tiles uncover from left to right, one after another
+                  variants={{
+                    covered: { '--cover': '100%' },
+                    open: { '--cover': '0%' },
+                  }}
+                  transition={{ duration: 0.9, delay: (i < 3 ? i : i - 3) * 0.09, ease: EXPO_EASE }}
+                  className={`tile flex items-center justify-center overflow-hidden rounded-lg bg-white ${
                     wide ? 'aspect-[2/1] lg:aspect-[2.06/1]' : 'aspect-square p-5 sm:p-8'
                   }`}
                 >
@@ -192,12 +241,12 @@ function CategoryGrid({
                     sizes={wide ? '(min-width: 1024px) 660px, 100vw' : '(min-width: 1024px) 320px, 50vw'}
                     className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                   />
-                </span>
+                </motion.span>
                 <span className="mt-3 block text-[15px] font-semibold leading-snug text-[#0A1E33] underline-offset-4 group-hover:text-[#0A6AB8] group-hover:underline sm:text-[17px]">
                   {cat.name}
                 </span>
               </NavLink>
-            </li>
+            </motion.li>
           );
         })}
       </ul>
@@ -293,22 +342,26 @@ function TrayToCleanroom({ onNavigate }: { onNavigate: (view: AppView) => void }
 
 function Services({ onNavigate }: { onNavigate: (view: AppView) => void }) {
   const services = VERIFIED_COMPANY_INFO.coreServices;
-  const [active, setActive] = useState(0);
+  const still = useReducedMotion();
+  // The open service, and the one it replaced (kept underneath while the photo wipes)
+  const [[active, previous], setShown] = useState([0, 0]);
+  const shown = [active, previous];
+  const open = (i: number) => setShown(([current, before]) => (i === current ? [current, before] : [i, current]));
 
   return (
     <section className="bg-white">
       <div className="mx-auto grid max-w-[var(--container-max)] items-center gap-10 px-[var(--gutter)] py-16 sm:py-24 lg:grid-cols-2 lg:gap-16">
         <div>
-          <h2 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight">
+          <RisingHeading className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight">
             What we do
-          </h2>
+          </RisingHeading>
           <ul className="mt-6 divide-y divide-[#D4DEEA] border-y border-[#D4DEEA]">
             {services.map((svc, i) => (
               <li key={svc.title}>
                 <button
                   type="button"
                   aria-expanded={active === i}
-                  onClick={() => setActive(i)}
+                  onClick={() => open(i)}
                   className="w-full cursor-pointer py-5 text-left"
                 >
                   <span
@@ -342,15 +395,22 @@ function Services({ onNavigate }: { onNavigate: (view: AppView) => void }) {
         </div>
         <div className="relative aspect-[5/4] overflow-hidden rounded-lg bg-[#E3EBF4]">
           {services.map((svc, i) => (
-            <Photo
+            <motion.div
               key={svc.title}
-              src={svc.imageUrl}
-              alt={active === i ? svc.imageAlt : ''}
-              sizes="(min-width: 1024px) 640px, 100vw"
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
-                active === i ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
+              initial={false}
+              // The new photo wipes up over the one before it
+              animate={{ clipPath: shown.includes(i) ? 'inset(0% 0 0 0)' : 'inset(100% 0 0 0)' }}
+              transition={{ duration: still || !shown.includes(i) ? 0 : 0.7, ease: EXPO_EASE }}
+              style={{ zIndex: active === i ? 2 : shown.includes(i) ? 1 : 0 }}
+              className="absolute inset-0"
+            >
+              <Photo
+                src={svc.imageUrl}
+                alt={active === i ? svc.imageAlt : ''}
+                sizes="(min-width: 1024px) 640px, 100vw"
+                className="h-full w-full object-cover"
+              />
+            </motion.div>
           ))}
         </div>
       </div>
@@ -387,9 +447,9 @@ export function HomeView({
         <section className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-16 sm:py-24">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <div>
-              <h2 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight">
+              <RisingHeading className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight">
                 From the online shop
-              </h2>
+              </RisingHeading>
               <p className="mt-2 text-[15px] text-[#485E75]">
                 Buy 3 or more of an item and save 10%, 10 or more 15%, 25 or more 20%.
               </p>
@@ -426,9 +486,9 @@ export function HomeView({
 
       <section className="mx-auto flex max-w-[var(--container-max)] flex-col gap-6 px-[var(--gutter)] py-16 sm:py-20 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="font-display text-[clamp(1.7rem,2.8vw,2.5rem)] font-medium leading-tight">
+          <RisingHeading className="font-display text-[clamp(1.7rem,2.8vw,2.5rem)] font-medium leading-tight">
             Can’t find the instrument you need?
-          </h2>
+          </RisingHeading>
           <p className="mt-2 max-w-[36rem] text-[15px] leading-relaxed text-[#485E75]">
             Send us the code or a photo and our sales team will look for a match.
           </p>

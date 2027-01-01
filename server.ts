@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
+import compression from 'compression';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
@@ -34,6 +35,8 @@ import {
   verifyPayPalWebhookSignature,
   verifyStripeWebhookSignature,
 } from './server/payments.ts';
+import { permanentRedirect, renderPage, renderSitemap } from './server/seoHtml.ts';
+import { pathToView } from './src/lib/seo.ts';
 
 // ---------------------------------------------------------------------------
 // Input Validation Schemas (Zod)
@@ -131,6 +134,8 @@ export async function createApp() {
       crossOriginEmbedderPolicy: false,
     })
   );
+
+  app.use(compression());
 
   // Rate limiters for sensitive flows
   const authLimiter = rateLimit({
@@ -906,44 +911,29 @@ export async function createApp() {
   // -------------------------------------------------------------------------
   // SEO: robots.txt & dynamic sitemap.xml
   // -------------------------------------------------------------------------
-  app.get('/robots.txt', (req, res) => {
-    const origin = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
-    res.type('text/plain').send(
-      `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /checkout\n\nSitemap: ${origin}/sitemap.xml\n`
-    );
-  });
+  const siteOrigin = (req: express.Request) =>
+    (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
 
-  app.get('/sitemap.xml', async (req, res) => {
-    const origin = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+  const loadPageData = async () => {
     const [categories, products, cmsPages] = await Promise.all([
       storeService.getCategories(),
       storeService.getProducts({}),
       storeService.getCmsPages(),
     ]);
-    const staticPaths = [
-      '/',
-      '/about',
-      '/services',
-      '/shop',
-      '/news',
-      '/quality',
-      '/faq',
-      '/contact',
-      '/payment-options',
-      '/credit-account',
-      '/track-order',
-    ];
-    const dynamicPaths = [
-      ...categories.map((c) => `/category/${encodeURIComponent(c.slug)}`),
-      ...products.map((p) => `/product/${encodeURIComponent(p.slug)}`),
-      ...cmsPages.map((p) => `/policy/${encodeURIComponent(p.slug)}`),
-    ];
-    const urls = [...staticPaths, ...dynamicPaths]
-      .map((p) => `  <url><loc>${origin}${p}</loc></url>`)
-      .join('\n');
-    res
-      .type('application/xml')
-      .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+    return { categories, products, cmsPages };
+  };
+
+  app.get('/robots.txt', (req, res) => {
+    // Private pages carry a noindex tag, which crawlers can only read if they may open them.
+    // The catalogue API stays open because the pages need it to draw.
+    res.type('text/plain').send(
+      `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin(req)}/sitemap.xml\n`
+    );
+  });
+
+  app.get('/sitemap.xml', async (req, res) => {
+    const data = await loadPageData();
+    res.type('application/xml').send(renderSitemap(data, siteOrigin(req)));
   });
 
   // -------------------------------------------------------------------------
@@ -958,7 +948,25 @@ export async function createApp() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    // Built files carry a hash in their name, so browsers may keep them for good.
+    app.use('/assets', (req, res, next) => {
+      if (/^\/aistudio\//.test(req.path)) res.setHeader('X-Robots-Tag', 'noindex');
+      next();
+    });
+    app.use(
+      express.static(distDir, {
+        index: false,
+        redirect: false,
+        setHeaders: (res, filePath) => {
+          const file = path.relative(distDir, filePath).split(path.sep).join('/');
+          if (/^assets\/[^/]+-[\w-]{8}\.\w+$/.test(file)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (/\.(webp|jpe?g|png)$/.test(file)) {
+            res.setHeader('Cache-Control', 'public, max-age=604800');
+          }
+        },
+      })
+    );
     app.get('*', async (req, res, next) => {
       if (req.path.startsWith('/api/')) return next();
       const indexFile = path.join(distDir, 'index.html');
@@ -966,161 +974,23 @@ export async function createApp() {
         res.status(404).send('Build output not found.');
         return;
       }
-      const esc = (s: string) =>
-        s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const origin = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
-      const canonical = `${origin}${req.path === '/' ? '/' : req.path.replace(/\/+$/, '')}`;
 
-      const routeMeta: Record<string, { title: string; desc: string }> = {
-        '/about': {
-          title: 'About Us — Accrington Surgical',
-          desc: 'Learn about Accrington Surgical Instrument Suppliers Ltd in Lancashire, UK.',
-        },
-        '/services': {
-          title: 'Services — Accrington Surgical',
-          desc: 'Surgical instrument supply, cleanroom packing, and dedicated ETO sterilisation.',
-        },
-        '/shop': {
-          title: 'Online Shop — Accrington Surgical',
-          desc: 'Buy reusable stainless steel, tungsten carbide, and sterile surgical instruments online.',
-        },
-        '/quality': {
-          title: 'Quality & Sterilisation — Accrington Surgical',
-          desc: 'Inspection, cleanroom assembly, batch traceability, and sterilisation quality standards.',
-        },
-        '/news': {
-          title: 'News & Updates — Accrington Surgical',
-          desc: 'Latest store updates, bulk discounts, and payment options from Accrington Surgical.',
-        },
-        '/faq': {
-          title: "FAQ's — Accrington Surgical",
-          desc: 'Answers on online ordering, delivery, bulk discounts, returns, and sterilisation.',
-        },
-        '/contact': {
-          title: 'Contact Us — Accrington Surgical',
-          desc: 'Request formal quotations, part code matching, or export shipping details.',
-        },
-        '/payment-options': {
-          title: 'Payment Options — Accrington Surgical',
-          desc: 'Pay with debit card, credit card, PayPal, Klarna, Clearpay, or trade transfer.',
-        },
-        '/credit-account': {
-          title: 'Credit Account — Accrington Surgical',
-          desc: 'Apply for trade credit terms for clinics, practices, hospitals, and distributors.',
-        },
-        '/track-order': {
-          title: 'Track Your Order — Accrington Surgical',
-          desc: 'Check dispatch and delivery status for your Accrington Surgical order.',
-        },
-      };
-
-      const noIndexPaths = new Set([
-        '/admin',
-        '/checkout',
-        '/order-confirmed',
-        '/checkout-result',
-        '/account',
-        '/login',
-        '/register',
-      ]);
-
-      let title = 'Accrington Surgical — UK Surgical Instruments & Procedure Packs';
-      let desc =
-        'Buy reusable stainless steel, tungsten carbide, and sterile single-use surgical instruments direct from Accrington Surgical Instrument Suppliers Ltd, Lancashire, UK.';
-      let extraHeadTags = '';
-
-      const normalizedPath = req.path.replace(/\/+$/, '') || '/';
-      if (noIndexPaths.has(normalizedPath)) {
-        extraHeadTags += '  <meta name="robots" content="noindex, nofollow" />\n';
+      const query = req.originalUrl.slice(req.originalUrl.split('?')[0].length);
+      const view = pathToView(req.path, query);
+      const moved = permanentRedirect(req.path, query, view);
+      if (moved) {
+        res.redirect(301, moved);
+        return;
       }
 
-      if (routeMeta[normalizedPath]) {
-        title = routeMeta[normalizedPath].title;
-        desc = routeMeta[normalizedPath].desc;
-      } else if (normalizedPath.startsWith('/category/')) {
-        const slug = decodeURIComponent(normalizedPath.slice('/category/'.length));
-        const cats = await storeService.getCategories();
-        const cat = cats.find((c) => c.slug === slug);
-        if (cat) {
-          title = `${cat.name} — Accrington Surgical`;
-          desc = cat.description;
-        }
-      } else if (normalizedPath.startsWith('/product/')) {
-        const slug = decodeURIComponent(normalizedPath.slice('/product/'.length));
-        const prod = await storeService.getProductBySlug(slug);
-        if (prod) {
-          title = `${prod.name} (${prod.sku}) — Accrington Surgical`;
-          desc = prod.shortDescription;
-          const primaryImg = prod.images.find((i) => i.isPrimary)?.url || prod.images[0]?.url;
-          const absImg = primaryImg ? (primaryImg.startsWith('http') ? primaryImg : `${origin}${primaryImg}`) : undefined;
-          if (absImg) {
-            extraHeadTags += `  <meta property="og:image" content="${esc(absImg)}" />\n`;
-          }
-          const leadVariant = prod.variants[0];
-          const priceGbp = leadVariant?.priceMinor != null ? (leadVariant.priceMinor / 100).toFixed(2) : undefined;
-          const productLd = {
-            '@context': 'https://schema.org',
-            '@type': 'Product',
-            name: prod.name,
-            sku: prod.sku,
-            description: prod.shortDescription,
-            category: prod.categoryName,
-            ...(absImg ? { image: absImg } : {}),
-            brand: { '@type': 'Brand', name: 'Accrington Surgical' },
-            ...(priceGbp
-              ? {
-                  offers: {
-                    '@type': 'Offer',
-                    priceCurrency: 'GBP',
-                    price: priceGbp,
-                    availability:
-                      (leadVariant?.quantityAvailable ?? 0) > 0
-                        ? 'https://schema.org/InStock'
-                        : 'https://schema.org/PreOrder',
-                    url: canonical,
-                  },
-                }
-              : {}),
-          };
-          extraHeadTags += `  <script type="application/ld+json">${JSON.stringify(productLd).replace(/</g, '\\u003c')}</script>\n`;
-        }
-      } else if (normalizedPath.startsWith('/policy/')) {
-        const slug = decodeURIComponent(normalizedPath.slice('/policy/'.length));
-        const pages = await storeService.getCmsPages();
-        const cmsPage = pages.find((p) => p.slug === slug);
-        if (cmsPage) {
-          title = `${cmsPage.title} — Accrington Surgical`;
-        }
-      }
-
-      let html = fs.readFileSync(indexFile, 'utf8');
-      html = html
-        .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
-        .replace(
-          /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
-          `<meta name="description" content="${esc(desc)}" />`
-        )
-        .replace(
-          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
-          `<meta property="og:title" content="${esc(title)}" />`
-        )
-        .replace(
-          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
-          `<meta property="og:description" content="${esc(desc)}" />`
-        )
-        .replace(
-          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
-          `<meta name="twitter:title" content="${esc(title)}" />`
-        )
-        .replace(
-          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/,
-          `<meta name="twitter:description" content="${esc(desc)}" />`
-        )
-        .replace(
-          '</head>',
-          `  <link rel="canonical" href="${esc(canonical)}" />\n    <meta property="og:url" content="${esc(canonical)}" />\n${extraHeadTags}  </head>`
-        );
-      res.status(200).type('html').send(html);
+      const page = renderPage(
+        fs.readFileSync(indexFile, 'utf8'),
+        view,
+        await loadPageData(),
+        siteOrigin(req)
+      );
+      res.status(page.status).type('html').setHeader('Cache-Control', 'no-cache');
+      res.send(page.html);
     });
   }
 

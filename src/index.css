@@ -117,6 +117,60 @@
   filter: drop-shadow(0 14px 10px rgba(3, 32, 64, 0.42));
 }
 
+/* Home category tiles: uncovered by HomeView through --cover */
+.tile {
+  clip-path: inset(0 var(--cover, 0%) 0 0 round 8px);
+}
+
+/* Cart and saved counts pop when they change */
+.count-pop {
+  animation: count-pop 0.35s var(--ease-expo);
+}
+@keyframes count-pop {
+  from { transform: scale(0.3); }
+  60% { transform: scale(1.25); }
+}
+
+.menu-open {
+  animation: menu-open 0.28s var(--ease-expo);
+}
+@keyframes menu-open {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page transitions (see lib/pageTransition.ts)                               */
+/* -------------------------------------------------------------------------- */
+::view-transition-old(root) {
+  animation: page-out 0.12s ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.42s 0.07s var(--ease-expo) both;
+}
+@keyframes page-out {
+  to { opacity: 0; transform: translateX(calc(var(--page-from, 1) * -28px)); }
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateX(calc(var(--page-from, 1) * 56px)); }
+}
+html[data-nav='back'] { --page-from: -1; }
+
+/* The header is the same on every page, so it stays put */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 2;
+}
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+/* The product photo travels between its card and its page */
+::view-transition-group(product-photo) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-calm);
+  z-index: 1;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Loading Skeleton Shimmer                                                   */
 /* -------------------------------------------------------------------------- */

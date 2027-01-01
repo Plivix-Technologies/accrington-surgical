@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowLeft, ArrowUp, CheckCircle2, ShoppingCart, X, XCircle } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
@@ -30,38 +30,26 @@ import { QuickViewModal } from './components/QuickViewModal.tsx';
 import { WishlistDrawer } from './components/WishlistDrawer.tsx';
 import { CompareBarAndModal } from './components/CompareBarAndModal.tsx';
 import { CatalogueSkeleton } from './components/LoadingSkeleton.tsx';
+import {
+  AccountView,
+  AdminView,
+  CatalogueView,
+  CheckoutView,
+  ContactEnquiryView,
+  FaqView,
+  InfoPagesView,
+  OrderTrackingView,
+  PolicyView,
+  ProductDetailView,
+  isViewReady,
+  preloadView,
+} from './lib/lazyViews.tsx';
+import { loadStore, type StoreData } from './lib/loadStore.ts';
+import { changePage, flyToCart } from './lib/pageTransition.ts';
+import { NotFoundView } from './components/NotFoundView.tsx';
 import { applyPageSeo, legacyHashToView, pathToView, viewToPath } from './lib/seo.ts';
 
-const CatalogueView = lazy(() =>
-  import('./components/CatalogueView.tsx').then((m) => ({ default: m.CatalogueView }))
-);
-const ProductDetailView = lazy(() =>
-  import('./components/ProductDetailView.tsx').then((m) => ({ default: m.ProductDetailView }))
-);
-const CheckoutView = lazy(() =>
-  import('./components/CheckoutView.tsx').then((m) => ({ default: m.CheckoutView }))
-);
-const ContactEnquiryView = lazy(() =>
-  import('./components/ContactEnquiryView.tsx').then((m) => ({ default: m.ContactEnquiryView }))
-);
-const FaqView = lazy(() => import('./components/FaqView.tsx').then((m) => ({ default: m.FaqView })));
-const PolicyView = lazy(() =>
-  import('./components/PolicyView.tsx').then((m) => ({ default: m.PolicyView }))
-);
-const AccountView = lazy(() =>
-  import('./components/AccountView.tsx').then((m) => ({ default: m.AccountView }))
-);
-const AdminView = lazy(() =>
-  import('./components/AdminView.tsx').then((m) => ({ default: m.AdminView }))
-);
-const OrderTrackingView = lazy(() =>
-  import('./components/OrderTrackingView.tsx').then((m) => ({ default: m.OrderTrackingView }))
-);
-const InfoPagesView = lazy(() =>
-  import('./components/InfoPagesView.tsx').then((m) => ({ default: m.InfoPagesView }))
-);
-
-function getInitialViewFromUrl(): AppView {
+export function getInitialViewFromUrl(): AppView {
   if (window.location.hash) {
     const legacy = legacyHashToView(window.location.hash);
     if (legacy) return legacy;
@@ -69,16 +57,8 @@ function getInitialViewFromUrl(): AppView {
   return pathToView(window.location.pathname, window.location.search);
 }
 
-function snapPageToTop(anchorEl?: HTMLElement | null) {
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-  if (document.scrollingElement) {
-    document.scrollingElement.scrollTop = 0;
-  }
-  document.documentElement.scrollTop = 0;
-  document.body.scrollTop = 0;
-  if (anchorEl) {
-    anchorEl.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
-  }
+function scrollPageTo(top: number) {
+  window.scrollTo({ top, left: 0, behavior: 'instant' as ScrollBehavior });
 }
 
 type CompletedOrderPayload = {
@@ -87,8 +67,7 @@ type CompletedOrderPayload = {
   proformaInstructions?: string;
 };
 
-export default function App() {
-  const topAnchorRef = useRef<HTMLDivElement | null>(null);
+export default function App({ initialStore = null }: { initialStore?: StoreData | null }) {
   const [view, setView] = useState<AppView>(getInitialViewFromUrl);
   const [lastCompletedOrder, setLastCompletedOrder] = useState<CompletedOrderPayload | null>(() => {
     try {
@@ -98,12 +77,14 @@ export default function App() {
       return null;
     }
   });
-  const [runtimeConfig, setRuntimeConfig] = useState<PublicRuntimeConfig | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [shippingZones, setShippingZones] = useState<ShippingZone[]>([]);
-  const [cmsPages, setCmsPages] = useState<CmsPage[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [runtimeConfig, setRuntimeConfig] = useState<PublicRuntimeConfig | null>(
+    initialStore?.config ?? null
+  );
+  const [categories, setCategories] = useState<Category[]>(initialStore?.catalogue.categories ?? []);
+  const [products, setProducts] = useState<Product[]>(initialStore?.catalogue.products ?? []);
+  const [shippingZones, setShippingZones] = useState<ShippingZone[]>(initialStore?.catalogue.shippingZones ?? []);
+  const [cmsPages, setCmsPages] = useState<CmsPage[]>(initialStore?.catalogue.cmsPages ?? []);
+  const [loading, setLoading] = useState(!initialStore);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [selectedCountry, setSelectedCountry] = useState<string>(() => {
@@ -132,6 +113,10 @@ export default function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   // Where to go back to after logging in from a product, the shop or the cart
   const returnAfterLoginRef = useRef<AppView | null>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  // Only the newest click counts when several land while a page is still loading
+  const navigationRef = useRef(0);
 
   const [basket, setBasket] = useState<BasketItem[]>(() => {
     try {
@@ -183,57 +168,68 @@ export default function App() {
     const targetPath = viewToPath(view);
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (currentUrl !== targetPath) {
-      window.history.replaceState({ view }, '', targetPath);
+      window.history.replaceState({ view, idx: 0 }, '', targetPath);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync browser Back / Forward buttons cleanly using real History API pathnames
-  useEffect(() => {
-    const syncFromUrl = (event?: PopStateEvent) => {
-      const stateView =
-        event && event.state && typeof event.state === 'object' && 'view' in event.state
-          ? (event.state.view as AppView)
-          : null;
-      const next =
-        stateView ||
-        (window.location.hash
-          ? legacyHashToView(window.location.hash)
-          : null) ||
-        pathToView(window.location.pathname, window.location.search);
-      flushSync(() => {
-        setBasketOpen(false);
-        setWishlistOpen(false);
-        setCompareOpen(false);
-        setQuickViewProduct(null);
-        setView(next);
+  /** Waits for the page's code if needed, then swaps pages with a transition. */
+  const showView = useCallback(
+    async (next: AppView, direction: 'forward' | 'back', scrollTop: number, onStart?: () => void) => {
+      const ticket = ++navigationRef.current;
+      if (!isViewReady(next.name)) {
+        await preloadView(next.name).catch(() => undefined);
+        if (ticket !== navigationRef.current) return;
+      }
+      onStart?.();
+      changePage({
+        from: viewRef.current,
+        to: next,
+        direction,
+        update: () => {
+          setBasketOpen(false);
+          setWishlistOpen(false);
+          setCompareOpen(false);
+          setQuickViewProduct(null);
+          setView(next);
+        },
+        afterUpdate: () => scrollPageTo(scrollTop),
       });
-      snapPageToTop(topAnchorRef.current);
+    },
+    []
+  );
+
+  // Browser Back / Forward: same transition the other way, at the place you left
+  const historyIndexRef = useRef<number>(window.history.state?.idx ?? 0);
+  useEffect(() => {
+    const syncFromUrl = (event: PopStateEvent) => {
+      const state = event.state as { view?: AppView; idx?: number; scrollTop?: number } | null;
+      const next =
+        state?.view ||
+        (window.location.hash ? legacyHashToView(window.location.hash) : null) ||
+        pathToView(window.location.pathname, window.location.search);
+      const index = state?.idx ?? 0;
+      const direction = index > historyIndexRef.current ? 'forward' : 'back';
+      historyIndexRef.current = index;
+      showView(next, direction, state?.scrollTop ?? 0);
     };
     window.addEventListener('popstate', syncFromUrl);
-    return () => {
-      window.removeEventListener('popstate', syncFromUrl);
-    };
-  }, []);
+    return () => window.removeEventListener('popstate', syncFromUrl);
+  }, [showView]);
 
   // Update document title, meta description, canonical, og:* and JSON-LD on every route
   useEffect(() => {
-    applyPageSeo(view, categories, products, cmsPages);
-  }, [view, categories, products, cmsPages]);
-
-  // Snap immediately to top (y=0) synchronously before paint on every view transition
-  useLayoutEffect(() => {
-    snapPageToTop(topAnchorRef.current);
-  }, [view]);
+    if (!loading) applyPageSeo(view, { categories, products, cmsPages });
+  }, [loading, view, categories, products, cmsPages]);
 
   const loadStoreData = useCallback(async () => {
     try {
-      const [cfg, catData] = await Promise.all([api.getPublicConfig(), api.getCatalogue()]);
-      setRuntimeConfig(cfg);
-      setCategories(catData.categories);
-      setProducts(catData.products);
-      setShippingZones(catData.shippingZones);
-      setCmsPages(catData.cmsPages);
+      const { config, catalogue } = await loadStore();
+      setRuntimeConfig(config);
+      setCategories(catalogue.categories);
+      setProducts(catalogue.products);
+      setShippingZones(catalogue.shippingZones);
+      setCmsPages(catalogue.cmsPages);
       setLoadError(null);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Unable to load store catalogue.');
@@ -243,8 +239,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    loadStoreData();
-  }, [loadStoreData]);
+    if (!initialStore) loadStoreData();
+  }, [initialStore, loadStoreData]);
 
   useEffect(() => {
     try {
@@ -299,31 +295,32 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const commitNavigation = useCallback((next: AppView, replace?: boolean) => {
-    if (next.name === 'product') {
-      setRecentlyViewedSlugs((prev) =>
-        [next.slug, ...prev.filter((s) => s !== next.slug)].slice(0, 8)
-      );
-    }
+  const commitNavigation = useCallback(
+    (next: AppView, replace?: boolean) => {
+      if (next.name === 'product') {
+        setRecentlyViewedSlugs((prev) =>
+          [next.slug, ...prev.filter((s) => s !== next.slug)].slice(0, 8)
+        );
+      }
 
-    const nextPath = viewToPath(next);
-    const currentUrl = `${window.location.pathname}${window.location.search}`;
-    if (replace) {
-      window.history.replaceState({ view: next }, '', nextPath);
-    } else if (currentUrl !== nextPath) {
-      window.history.pushState({ view: next }, '', nextPath);
-    }
-
-    // Commit the new view DOM synchronously before the next paint, then snap to top=0 immediately
-    flushSync(() => {
-      setBasketOpen(false);
-      setWishlistOpen(false);
-      setCompareOpen(false);
-      setQuickViewProduct(null);
-      setView(next);
-    });
-    snapPageToTop(topAnchorRef.current);
-  }, []);
+      showView(next, 'forward', 0, () => {
+        const nextPath = viewToPath(next);
+        const currentUrl = `${window.location.pathname}${window.location.search}`;
+        if (replace) {
+          window.history.replaceState({ view: next, idx: historyIndexRef.current }, '', nextPath);
+        } else if (currentUrl !== nextPath) {
+          // Remember where this page was scrolled to, for the Back button
+          window.history.replaceState(
+            { view: viewRef.current, idx: historyIndexRef.current, scrollTop: window.scrollY },
+            ''
+          );
+          historyIndexRef.current += 1;
+          window.history.pushState({ view: next, idx: historyIndexRef.current }, '', nextPath);
+        }
+      });
+    },
+    [showView]
+  );
 
   const navigate = useCallback(
     (next: AppView, options?: { replace?: boolean }) => {
@@ -434,6 +431,7 @@ export default function App() {
       product.pricingMode === 'fixed_price' &&
       variant.priceMinor !== null;
     handleAddToBasket(product, variant, 1, isOnlineOrder ? 'order' : 'quote', false);
+    flyToCart(product.slug);
     setCartToast({ id: Date.now(), name: product.name });
   };
 
@@ -509,13 +507,12 @@ export default function App() {
       : view.name === 'policy'
         ? `policy:${view.slug}`
         : view.name === 'catalogue'
-          ? `catalogue:${view.category || 'all'}`
+          ? 'catalogue'
           : view.name;
 
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col bg-[#F3F6FA] text-[#0A1E33]">
-      <div ref={topAnchorRef} aria-hidden="true" className="h-0 w-0" />
       <Header
         currentView={view}
         products={products}
@@ -530,12 +527,7 @@ export default function App() {
       />
 
       <main className="flex-1 pt-[112px] lg:pt-[116px]">
-        <motion.div
-          key={viewTransitionKey}
-          initial={view.name === 'checkout' ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.25 }}
-        >
+        <div key={viewTransitionKey}>
         <Suspense fallback={<CatalogueSkeleton />}>
         {loading && view.name !== 'home' ? (
           <CatalogueSkeleton />
@@ -587,6 +579,7 @@ export default function App() {
             onRequireAuth={requireLogin}
             wishlistIds={wishlistIds}
             onChangeCountry={setSelectedCountry}
+            onOpenCategory={(category, search) => navigate({ name: 'catalogue', category, search })}
             onSelectProduct={(slug) => navigate({ name: 'product', slug })}
             onAddToCart={handleAddToCartProduct}
             onBuyNow={handleBuyNowProduct}
@@ -619,6 +612,8 @@ export default function App() {
             onToggleCompare={handleToggleCompare}
             onRequestQuote={(productName) => navigate({ name: 'contact', prefillProduct: productName })}
           />
+        ) : view.name === 'not-found' || view.name === 'product' ? (
+          <NotFoundView onNavigate={navigate} />
         ) : view.name === 'track-order' ? (
           <OrderTrackingView onContactSupport={() => navigate({ name: 'contact' })} />
         ) : view.name === 'checkout' ? (
@@ -639,9 +634,10 @@ export default function App() {
                 // ignore storage errors
               }
               // Turn the current /checkout history entry into /, then push /order-confirmed on top.
-              window.history.replaceState({ view: { name: 'home' } }, '', '/');
+              window.history.replaceState({ view: { name: 'home' }, idx: historyIndexRef.current }, '', '/');
+              historyIndexRef.current += 1;
               window.history.pushState(
-                { view: { name: 'order-confirmed' }, orderNumber: result.order.orderNumber },
+                { view: { name: 'order-confirmed' }, idx: historyIndexRef.current, orderNumber: result.order.orderNumber },
                 '',
                 '/order-confirmed'
               );
@@ -653,7 +649,7 @@ export default function App() {
                 setQuickViewProduct(null);
                 setView({ name: 'order-confirmed' });
               });
-              snapPageToTop(topAnchorRef.current);
+              scrollPageTo(0);
             }}
             onConvertToQuote={() => navigate({ name: 'contact' })}
             onGoCatalogue={() => navigate({ name: 'catalogue' })}
@@ -859,7 +855,7 @@ export default function App() {
           />
         )}
         </Suspense>
-        </motion.div>
+        </div>
       </main>
 
       <Footer
@@ -982,7 +978,7 @@ export default function App() {
                 setCartToast(null);
                 setBasketOpen(true);
               }}
-              className="shrink-0 px-3 py-1.5 rounded-full bg-[#9ED0FF] hover:bg-white text-[11px] font-semibold text-[#073566] transition-colors cursor-pointer"
+              className="shrink-0 px-3 py-1.5 rounded-md bg-white hover:bg-[#DCEBFA] text-xs font-semibold text-[#073566] transition-colors cursor-pointer"
             >
               View Cart
             </button>

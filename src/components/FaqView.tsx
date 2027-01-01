@@ -11,7 +11,7 @@ export function FaqView({ onContact }: FaqViewProps) {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="mt-1.5 font-display text-3xl font-bold text-[#0B4C8C]">
+      <h1 className="mt-1.5 font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
         Frequently Asked Questions
       </h1>
       <p className="mt-2.5 text-sm sm:text-base text-[#4A5B70] leading-relaxed">
@@ -28,7 +28,7 @@ export function FaqView({ onContact }: FaqViewProps) {
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
                 aria-expanded={isOpen}
-                className="w-full flex items-center justify-between gap-4 text-left"
+                className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
               >
                 <span className="font-display text-base font-semibold text-[#0B4C8C]">
                   {item.question}
@@ -39,9 +39,14 @@ export function FaqView({ onContact }: FaqViewProps) {
                   }`}
                 />
               </button>
-              {isOpen && (
-                <p className="mt-3 text-sm text-[#3D4E63] leading-relaxed pr-8">{item.answer}</p>
-              )}
+              <div
+                className="grid transition-[grid-template-rows] duration-300 ease-out"
+                style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+              >
+                <div className="overflow-hidden" aria-hidden={!isOpen}>
+                  <p className="pt-3 pr-8 text-[15px] leading-relaxed text-[#3D4E63]">{item.answer}</p>
+                </div>
+              </div>
             </div>
           );
         })}

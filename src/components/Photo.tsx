@@ -36,6 +36,18 @@ function webpSources(src: string | undefined) {
   };
 }
 
+/** How wide the main photo on a product page is drawn. */
+export const PAGE_PHOTO_SIZES = '(min-width: 1024px) 50vw, 100vw';
+
+/** Fetches a photo early, at the size it is about to be shown. */
+export function preloadPhoto(src: string | null | undefined, sizes: string) {
+  const web = webpSources(src ?? undefined);
+  if (!web) return;
+  const image = new Image();
+  image.sizes = sizes;
+  image.srcset = web.srcSet;
+}
+
 /**
  * Drop-in `<img>` that serves the small WebP copies of our own photos and lets
  * the browser pick the size. Any other URL (e.g. one added in admin) is used as is.
@@ -56,7 +68,7 @@ export function Photo({
       sizes={web ? sizes : undefined}
       alt={alt}
       loading={loading}
-      decoding="async"
+      decoding={loading === 'eager' ? 'sync' : 'async'}
     />
   );
 }
