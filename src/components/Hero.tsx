@@ -11,6 +11,7 @@ import {
 } from 'motion/react';
 import type { AppView } from './Header.tsx';
 import { HOME_HERO } from '../shared/pageMeta.ts';
+import { DrapeCanvas } from './DrapeCanvas.tsx';
 import { EXPO_EASE } from './MotionPrimitives.tsx';
 import { NavLink } from './NavLink.tsx';
 
@@ -208,6 +209,7 @@ export function Hero({ onNavigate }: { onNavigate: (view: AppView) => void }) {
       }}
       className="drape relative flex min-h-[max(680px,calc(100svh-112px))] flex-col items-center overflow-hidden px-[var(--gutter)] text-center text-white sm:min-h-[680px] lg:h-[calc(100svh-116px)] lg:max-h-[860px] lg:min-h-[600px] lg:justify-center"
     >
+      <DrapeCanvas pointer={pointer} />
       <div aria-hidden="true" className="absolute inset-0">
         <motion.div
           ref={scissorsRef}

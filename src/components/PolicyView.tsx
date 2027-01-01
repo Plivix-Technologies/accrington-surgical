@@ -52,7 +52,7 @@ export function PolicyView({ page, shippingZones, onNavigatePolicy }: PolicyView
             : 'Draft, last updated'} {new Date(page.updatedAt).toLocaleDateString('en-GB')}
         </p>
 
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#0B4C8C]">{page.title}</h1>
+        <h1 className="page-heading mt-2 font-display text-3xl font-bold text-[#0B4C8C]"><span>{page.title}</span></h1>
 
         {page.approvalStatus !== 'approved_by_business' && (
           <div className="mt-5 p-4 rounded-md bg-[#F6F8FB] border border-[#CFD9E7] text-sm text-[#3D4E63] leading-relaxed">

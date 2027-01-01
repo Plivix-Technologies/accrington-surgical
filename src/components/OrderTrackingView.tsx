@@ -69,8 +69,8 @@ export function OrderTrackingView({ onContactSupport }: OrderTrackingViewProps) 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
       <div className="space-y-3">
-        <h1 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
-          Track your order
+        <h1 className="page-heading font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
+          <span>Track your order</span>
         </h1>
         <p className="text-sm text-[#4A5B70] max-w-[62ch] leading-relaxed">
           Enter your order number (for example{' '}

@@ -2,11 +2,15 @@ import { flushSync } from 'react-dom';
 import type { AppView } from '../components/Header.tsx';
 
 /**
- * Page changes use the browser's own View Transitions. The page slides the way
- * you are going, and a product photo travels between its card and its page.
+ * Page changes use the browser's own View Transitions, in two kinds:
+ * - "cut": a slanted edge crosses the screen with a strip of blue drape behind
+ *   it, uncovering the next page. For moving between parts of the site.
+ * - "slide": a short, quiet slide. For opening a product (its photo travels
+ *   from the card to the page), and login or checkout.
  * Browsers without it, and people who prefer less motion, get an instant change.
  */
 const PHOTO = 'product-photo';
+const QUIET = new Set<AppView['name']>(['account', 'checkout', 'admin']);
 const slugOf = (view: AppView) => (view.name === 'product' ? view.slug : null);
 
 export const prefersReducedMotion = () =>
@@ -39,7 +43,9 @@ export function changePage({ from, to, direction, update, afterUpdate }: Transit
     flushSync(update);
     afterUpdate();
   };
-  if (!document.startViewTransition || prefersReducedMotion() || document.hidden) {
+  // Inside the shop the products themselves move to their new places
+  const withinShop = from.name === 'catalogue' && to.name === 'catalogue';
+  if (withinShop || !document.startViewTransition || prefersReducedMotion() || document.hidden) {
     apply();
     return;
   }
@@ -58,10 +64,13 @@ export function changePage({ from, to, direction, update, afterUpdate }: Transit
 
   const start = toSlug ? cardPhoto(toSlug) : fromSlug ? pagePhoto() : null;
   name(start);
+  const quiet = Boolean(start) || from.name === to.name || QUIET.has(from.name) || QUIET.has(to.name);
   document.documentElement.dataset.nav = direction;
 
   const transition = document.startViewTransition(() => {
     clear();
+    // Set here, after the old page is captured, so its heading does not replay
+    document.documentElement.dataset.change = quiet ? 'slide' : 'cut';
     apply();
     if (start) name(toSlug ? pagePhoto() : fromSlug ? cardPhoto(fromSlug) : null);
   });

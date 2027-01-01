@@ -100,8 +100,8 @@ export function ContactEnquiryView({
   return (
     <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-12">
       <div className="max-w-xl mb-8">
-        <h1 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
-          Contact us
+        <h1 className="page-heading font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
+          <span>Contact us</span>
         </h1>
         <p className="mt-2 text-sm text-[#4A5B70]">
           Ask for a quote, check delivery abroad or ask about a product.

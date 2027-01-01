@@ -5,7 +5,7 @@ import {
   VERIFIED_COMPANY_INFO,
 } from '../shared/verifiedCatalogue.ts';
 import type { AppView } from './Header.tsx';
-import { SplitWordText } from './MotionPrimitives.tsx';
+import { SplitWordText, UncoverPhoto } from './MotionPrimitives.tsx';
 
 export type InfoPageSlug =
   | 'about'
@@ -84,7 +84,7 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
           <div
             className="lg:col-span-6"
           >
-            <div className="overflow-hidden rounded-lg bg-white">
+            <UncoverPhoto from="right">
               <Photo
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 src={ACCRINGTON_BRAND_ASSETS.premisesSignUrl}
@@ -92,7 +92,7 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
                 referrerPolicy="no-referrer"
                 className="aspect-[6/5] w-full object-cover"
               />
-            </div>
+            </UncoverPhoto>
           </div>
         </div>
 
@@ -137,13 +137,15 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
         <div className="space-y-12 sm:space-y-16">
           {VERIFIED_COMPANY_INFO.coreServices.map((svc, idx) => (
             <section key={svc.title} className="grid items-center gap-5 md:grid-cols-2 md:gap-12">
-              <Photo
-                sizes="(min-width: 768px) 50vw, 100vw"
-                src={svc.imageUrl}
-                alt={svc.imageAlt}
-                referrerPolicy="no-referrer"
-                className={`aspect-[4/3] w-full rounded-lg bg-white object-cover ${idx % 2 ? 'md:order-2' : ''}`}
-              />
+              <UncoverPhoto from={idx % 2 ? 'right' : 'left'} className={idx % 2 ? 'md:order-2' : ''}>
+                <Photo
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  src={svc.imageUrl}
+                  alt={svc.imageAlt}
+                  referrerPolicy="no-referrer"
+                  className="aspect-[4/3] w-full bg-white object-cover"
+                />
+              </UncoverPhoto>
               <div className="max-w-[30rem]">
                 <h2 className="font-display text-[clamp(1.45rem,2.3vw,2rem)] font-medium leading-tight text-[#0A1E33]">
                   {svc.title}
@@ -184,7 +186,7 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
           <div
             className="lg:col-span-6"
           >
-            <div className="overflow-hidden rounded-lg bg-white">
+            <UncoverPhoto from="right">
               <Photo
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 src={ACCRINGTON_BRAND_ASSETS.cleanroomTeamUrl}
@@ -192,7 +194,7 @@ export function InfoPagesView({ page, onNavigate }: InfoPagesViewProps) {
                 referrerPolicy="no-referrer"
                 className="aspect-[6/5] w-full object-cover"
               />
-            </div>
+            </UncoverPhoto>
           </div>
         </div>
 

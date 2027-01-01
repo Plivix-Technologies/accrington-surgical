@@ -11,8 +11,8 @@ export function FaqView({ onContact }: FaqViewProps) {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="mt-1.5 font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
-        Common questions
+      <h1 className="page-heading mt-1.5 font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight text-[#0A1E33]">
+        <span>Common questions</span>
       </h1>
       <p className="mt-2.5 text-sm sm:text-base text-[#4A5B70] leading-relaxed">
         Product codes, delivery, procedure packs and payment.

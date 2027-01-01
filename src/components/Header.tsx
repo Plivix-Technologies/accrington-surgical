@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { Heart, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
 import { formatDisplayMoney, type DisplayCurrency } from '../shared/money.ts';
 import type { AuthUser, Product } from '../shared/types.ts';
 import { BrandMark } from './BrandMark.tsx';
 import { CustomSelect } from './CustomSelect.tsx';
+import { EXPO_EASE } from './MotionPrimitives.tsx';
 import { NavLink } from './NavLink.tsx';
 import { Photo } from './Photo.tsx';
 
@@ -349,11 +351,18 @@ export function Header({
                 to={item.view}
                 onNavigate={go}
                 current={item.active}
-                className={`flex h-full items-center whitespace-nowrap border-b-[3px] pt-[3px] text-[14.5px] font-medium transition-colors focus-visible:outline-white ${
-                  item.active ? 'border-white' : 'border-transparent text-white/85 hover:text-white'
+                className={`relative flex h-full items-center whitespace-nowrap text-[14.5px] font-medium transition-colors focus-visible:outline-white ${
+                  item.active ? '' : 'text-white/85 hover:text-white'
                 }`}
               >
                 {item.label}
+                {item.active && (
+                  <motion.span
+                    layoutId="nav-marker"
+                    transition={{ duration: 0.5, ease: EXPO_EASE }}
+                    className="absolute inset-x-0 bottom-0 h-[3px] bg-white"
+                  />
+                )}
               </NavLink>
             ))}
           </nav>

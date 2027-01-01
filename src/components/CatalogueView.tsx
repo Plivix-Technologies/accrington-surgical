@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import type { DisplayCurrency } from '../shared/money.ts';
 import type { Category, Product, ShippingZone } from '../shared/types.ts';
+import { EXPO_EASE } from './MotionPrimitives.tsx';
 import { ProductCard } from './ProductCard.tsx';
 import { CustomSelect } from './CustomSelect.tsx';
 
@@ -163,8 +165,8 @@ export function CatalogueView({
 
   return (
     <div className="mx-auto max-w-[var(--container-max)] px-[var(--gutter)] py-7 sm:py-10">
-      <h1 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight">
-        {activeCategoryObj ? activeCategoryObj.name : 'Online shop'}
+      <h1 className="page-heading font-display text-[clamp(1.9rem,3.4vw,3rem)] font-medium leading-tight">
+        <span>{activeCategoryObj ? activeCategoryObj.name : 'Online shop'}</span>
       </h1>
       {activeCategoryObj?.description && (
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-[#485E75]">
@@ -290,21 +292,32 @@ export function CatalogueView({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3">
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  displayCurrency={displayCurrency}
-                  isAuthenticated={isAuthenticated}
-                  onRequireAuth={onRequireAuth}
-                  isSaved={wishlistIds.includes(product.id)}
-                  onSelect={onSelectProduct}
-                  onBuyNow={onBuyNow}
-                  onAddToCart={onAddToCart}
-                  onToggleSave={onToggleSave}
-                  onQuickView={onQuickView}
-                />
-              ))}
+              <AnimatePresence initial={false} mode="popLayout">
+                {filteredProducts.map((product) => (
+                  <motion.div
+                    key={product.id}
+                    layout="position"
+                    layoutDependency={filteredProducts}
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.15 } }}
+                    transition={{ duration: 0.45, ease: EXPO_EASE }}
+                  >
+                    <ProductCard
+                      product={product}
+                      displayCurrency={displayCurrency}
+                      isAuthenticated={isAuthenticated}
+                      onRequireAuth={onRequireAuth}
+                      isSaved={wishlistIds.includes(product.id)}
+                      onSelect={onSelectProduct}
+                      onBuyNow={onBuyNow}
+                      onAddToCart={onAddToCart}
+                      onToggleSave={onToggleSave}
+                      onQuickView={onQuickView}
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
           )}
         </div>

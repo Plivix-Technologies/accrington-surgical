@@ -159,6 +159,9 @@
 /* -------------------------------------------------------------------------- */
 /* Page transitions (see lib/pageTransition.ts)                               */
 /* -------------------------------------------------------------------------- */
+/* The next page can be clicked while the old one is still leaving */
+::view-transition { pointer-events: none; }
+
 ::view-transition-old(root) {
   animation: page-out 0.12s ease-in both;
 }
@@ -172,6 +175,41 @@
   from { opacity: 0; transform: translateX(calc(var(--page-from, 1) * 56px)); }
 }
 html[data-nav='back'] { --page-from: -1; }
+
+/* Cut: the strip between the two edges shows the drape colour of the group */
+html[data-change='cut']::view-transition-group(root) { background: var(--surface-drape); }
+html[data-change='cut']::view-transition-old(root) {
+  animation: cut-away 0.52s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+html[data-change='cut']::view-transition-new(root) {
+  animation: cut-open 0.52s 0.07s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+html[data-change='cut'][data-nav='back']::view-transition-old(root) { animation-name: cut-away-back; }
+html[data-change='cut'][data-nav='back']::view-transition-new(root) { animation-name: cut-open-back; }
+@keyframes cut-away {
+  from { clip-path: polygon(0 0, 124% 0, 100% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 0% 0, -24% 100%, 0 100%); }
+}
+@keyframes cut-open {
+  from { clip-path: polygon(124% 0, 124% 0, 100% 100%, 100% 100%); }
+  to { clip-path: polygon(0% 0, 124% 0, 100% 100%, -24% 100%); }
+}
+@keyframes cut-away-back {
+  from { clip-path: polygon(0% 0, 100% 0, 100% 100%, -24% 100%); }
+  to { clip-path: polygon(124% 0, 124% 0, 100% 100%, 100% 100%); }
+}
+@keyframes cut-open-back {
+  from { clip-path: polygon(-24% 0, 0% 0, -24% 100%, -24% 100%); }
+  to { clip-path: polygon(-24% 0, 124% 0, 100% 100%, -24% 100%); }
+}
+
+/* Page heading, when you arrive from another page of the site */
+.page-heading { overflow: hidden; padding-bottom: 0.12em; }
+html[data-change='cut'] .page-heading > span { animation: heading-rise 0.75s 0.3s var(--ease-expo) backwards; }
+.page-heading > span { display: block; }
+@keyframes heading-rise {
+  from { transform: translateY(110%); }
+}
 
 /* The header is the same on every page, so it stays put */
 ::view-transition-group(site-header) {
